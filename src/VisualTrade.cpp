@@ -889,64 +889,63 @@ int VisualTrade_GetIdentificationPrice( const Item* item )
     return priceOfIdentification;
 }
 
+//----- (thmod) -----------------------------------------------------------
+// The three services below change the item and return what it costs (0: nothing to do or not enough
+// gold); the caller pays afterwards. Paying first was a bug: an emptied gold pile leaves the inventory
+// array and the last item moves into its place (ClearInventorySlot), so the item pointer then showed a
+// dead copy -- the gold was gone and the real item was not repaired / recharged / identified.
+static int RepairItemForGold( Item* item, int gold )
+{
+    int price = VisualTrade_GetRepairPrice(item);
+    if( price == 0 || gold < price ) return 0;
+    item->CurDurability = item->BaseDurability;
+    return price;
+}
+
+static int RechargeItemForGold( Item* item, int gold )
+{
+    int price = VisualTrade_GetRechargePrice(item);
+    if( price == 0 || gold < price ) return 0;
+    item->CurCharges = item->BaseCharges;
+    return price;
+}
+
+static int IdentifyItemForGold( Item* item, int gold )
+{
+    int price = VisualTrade_GetIdentificationPrice(item);
+    if( price == 0 || gold < price ) return 0;
+    item->Identified = true;
+    UpdateItem( *item );
+    return price;
+}
+
+static bool PayForService( int price, int soundIndex )
+{
+    if( price == 0 ) return false;
+    ClearGoldByInventoryAsPrice(price);
+    PlayGlobalSound(soundIndex);
+    RecalcPlayer(CurrentPlayerIndex, 1);
+    return true;
+}
+
+const int RepairSound = 91;
+
 //----- (th2) -------------------------------------------------------------
 bool VisualTrade_RepairItem( Item* item )
 {
-    int price = VisualTrade_GetRepairPrice(item);
-    int gold = Players[CurrentPlayerIndex].TotalGold;
-    if( price == 0 ){
-        return false;
-    }
-    if( gold < price ){
-        return false;
-    }
-    
-    ClearGoldByInventoryAsPrice(price);
-    PlayGlobalSound(91);
-    item->CurDurability = item->BaseDurability;
-    
-	RecalcPlayer(CurrentPlayerIndex, 1);
-    return true;
+    return PayForService( RepairItemForGold( item, Players[CurrentPlayerIndex].TotalGold ), RepairSound );
 }
 
 //----- (th2) -------------------------------------------------------------
 bool VisualTrade_RechargeItem( Item* item )
 {
-    int price = VisualTrade_GetRechargePrice(item);
-    int gold = Players[CurrentPlayerIndex].TotalGold;
-    if( price == 0 ){
-        return false;
-    }
-    if( gold < price ){
-        return false;
-    }
-    
-    ClearGoldByInventoryAsPrice(price);
-    PlayGlobalSound(S_47_I_GOLD);
-    item->CurCharges = item->BaseCharges;
-    
-	RecalcPlayer(CurrentPlayerIndex, 1);
-    return true;
+    return PayForService( RechargeItemForGold( item, Players[CurrentPlayerIndex].TotalGold ), S_47_I_GOLD );
 }
 
 //----- (th2) -------------------------------------------------------------
 bool VisualTrade_IdentifyItem( Item* item )
 {
-    int price = VisualTrade_GetIdentificationPrice(item);
-    int gold = Players[CurrentPlayerIndex].TotalGold;
-    if( price == 0 ){
-        return false;
-    }
-    if( gold < price ){
-        return false;
-    }
-    
-    ClearGoldByInventoryAsPrice(price);
-    PlayGlobalSound(S_47_I_GOLD);
-    item->Identified = true;
-    UpdateItem( *item );
-	RecalcPlayer(CurrentPlayerIndex, 1);
-    return true;
+    return PayForService( IdentifyItemForGold( item, Players[CurrentPlayerIndex].TotalGold ), S_47_I_GOLD );
 }
 
 //----- (th2) -------------------------------------------------------------
@@ -1076,39 +1075,39 @@ int VisualTrade_GetIdentifyAllPrice()
 }
 
 //----- (th2) -------------------------------------------------------------
+// (thmod) The "all" buttons pay once, after the loop: paying moves items inside the inventory array
 void VisualTrade_RepairAll()
 {
-    VisualTrade_ForEachPlayerItem( []( Item* item )
-                                   {
-                                        VisualTrade_RepairItem( item );
-                                   } );
+    const int gold = Players[CurrentPlayerIndex].TotalGold;
+    int paid = 0;
+    VisualTrade_ForEachPlayerItem( [&]( Item* item ){ paid += RepairItemForGold( item, gold - paid ); } );
+    PayForService( paid, RepairSound );
 }
 
 //----- (th2) -------------------------------------------------------------
 void VisualTrade_RechargeAll()
 {
-    VisualTrade_ForEachPlayerItem( []( Item* item )
-                                   {
-                                        VisualTrade_RechargeItem( item );
-                                   } );
+    const int gold = Players[CurrentPlayerIndex].TotalGold;
+    int paid = 0;
+    VisualTrade_ForEachPlayerItem( [&]( Item* item ){ paid += RechargeItemForGold( item, gold - paid ); } );
+    PayForService( paid, S_47_I_GOLD );
 }
 
 //----- (th2) -------------------------------------------------------------
 void VisualTrade_IdentifyAll()
 {
     extern bool IsSigilInventoryOpen;
+    Player& player = Players[CurrentPlayerIndex];
+    const int gold = player.TotalGold;
+    int paid = 0;
+    auto identify = [&]( Item* item ){ paid += IdentifyItemForGold( item, gold - paid ); };
     if( IsSigilInventoryOpen ){
         // Only identify sigils in the sigil inventory
-        Player& player = Players[CurrentPlayerIndex];
-        for( int i = 0; i < player.TalItemCount; ++i ){
-            VisualTrade_IdentifyItem( &player.TalismanSlots[i] );
-        }
-    } else {
-        VisualTrade_ForEachPlayerItem( []( Item* item )
-                                       {
-                                            VisualTrade_IdentifyItem( item );
-                                       } );
+        for( int i = 0; i < player.TalItemCount; ++i ) identify( &player.TalismanSlots[i] );
+    }else{
+        VisualTrade_ForEachPlayerItem( identify );
     }
+    PayForService( paid, S_47_I_GOLD );
 }
 
 //----- (th2) -------------------------------------------------------------
