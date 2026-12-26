@@ -171,6 +171,8 @@ _________________
 - [ ] Lift ban on moving spells after fully clearing quest area (idea from StArchon/Godroll)
 - [ ] Further improvements to Monster tracking on the minimap
 - [ ] Update languages packs with missing strings
+- [ ] Custom crit sounds (ideally, for each weapon type)
+- [ ] Minimap in top-right corner of the screen, as an option
 
 ## Under Consideration
 
@@ -197,7 +199,6 @@ _________________
 - [ ] Inventory sorting
 - [ ] Allow teleport in Town
 - [ ] More statpoints for shrooms on each difficulty
-- [ ] Quick identify-all and repair-all through hotkeys (for example shift+lclick)
 - [ ] Battle log ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575430028798468129))
 - [ ] Shared stash/loot for Multiplayer
 - [ ] Cow level
@@ -231,6 +232,7 @@ and more.
 - [x] ~~Double-pistol/Shield for Pistoleer~~ mostly done: https://github.com/Nikodemsky/sanctuary/pull/15, still considering the shield
 - [x] ~~Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))~~ done: https://github.com/Nikodemsky/sanctuary/pull/23
 - [x] ~~Redesign of the ingame UI (the always visible one)~~ done: https://github.com/Nikodemsky/sanctuary/pull/26 / https://github.com/Nikodemsky/sanctuary/pull/27
+- [x] ~~Quick identify-all and repair-all through hotkeys (for example shift+lclick)~~ done: https://github.com/Nikodemsky/sanctuary/pull/29
 
 _________________
 
@@ -239,6 +241,27 @@ _________________
 * Possible issues on Cosmic desktop Enviroment (linux); might be fixed later, for now use "Emulate desktop" option for your compability layer of choosing (be it Proton or Wine)
 * Some of the bugs, that was left in TH4 v.744+ might be still in here; those will be either fixed later with the new source or plucked by hand
 * There might be some issues with languages other than english - there's a lot of new texts, that might not be covered in non-standard language of your choosing - if you find any, please report those as issues tagged appropriately
+
+_________________
+
+### FAQ
+
+<details>
+<summary>Will my savegames from vanilla The Hell 4 or any other mod will work?</summary>
+Probably not. Even, if they would - probably bunch of items would morph or you could loose some progression.<br>
+Please create new character.
+</details>
+
+<details>
+<summary>Do you accept suggestions?</summary>
+Sure. Not saying, it WILL be implemented, but I happily consider anything put as suggestion.
+</details>
+
+<details>
+<summary>Progression feels different, than in vanilla TH4 - is that normal?</summary>
+Yes, by design. As player, I operate on different principle - fully developed character shouldn't take year+ to grind in my opinion; progression shouldn't be crippled by sudden difficulty spike, but rather new content to finish, that you would actually like to repeat/farm.
+</details>
+
 _________________
 
 ### Roadmap
