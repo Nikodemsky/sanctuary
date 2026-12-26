@@ -529,7 +529,7 @@ static __forceinline int HM_TownBlock( const uchar* w0, const uchar* w1, const u
 // one texel per 2 x 2 game px (this world/UI mask). Without MapBlend the lines are 8-bit pixels and need nothing.
 extern unsigned int AutomapPointsCount;
 extern unsigned int AutomapLinePointsCount;
-extern line_vertex AutomapPoints[20000];
+extern line_vertex AutomapPoints[52000]; // (thmod) was 20000: a whole level is 40 x 40 cells x 16 dots x 2 (shadow)
 extern line_vertex AutomapLines[10000];
 // (thmod) one map pixel ( x, y ) and the pixels around it: the texels ( x - 1 .. x + 1 ) >> sh, ( y - 1 .. y + 1 ) >> sh.
 // Once per pixel of every map line, twice a frame: up to 0.7 ms with much of Ravenholm explored (profiler, 2026-12-24).
@@ -4198,7 +4198,7 @@ struct TransformedVertex { vec4 pos;	vec2 tex; };
 
 extern unsigned int AutomapPointsCount;
 extern unsigned int AutomapLinePointsCount;
-extern line_vertex AutomapPoints[20000];
+extern line_vertex AutomapPoints[52000]; // (thmod) was 20000: a whole level is 40 x 40 cells x 16 dots x 2 (shadow)
 extern line_vertex AutomapLines[10000];
 
 bool D3dRef = false;

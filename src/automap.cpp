@@ -17,7 +17,7 @@ int AutomapZoom2;// 004D0E2C
 
 unsigned int AutomapPointsCount = 0;
 unsigned int AutomapLinePointsCount = 0;
-line_vertex AutomapPoints[20000];
+line_vertex AutomapPoints[52000]; // (thmod) was 20000: a whole level is 40 x 40 cells x 16 dots x 2 (shadow)
 line_vertex AutomapLines[10000];
 
 int AutomapRotated;
@@ -208,6 +208,137 @@ int MiniMapSmallX = Default_MiniMapSmallX + 64;
 int MiniMapSmallY = Default_MiniMapSmallY;
 uint AutomapTransparency = Default_AutomapTransparency;
 
+// (thmod) CORNER MAP: AutomapMode 3, the third map under Tab (big map -> minimap -> corner map -> off). A frame in the
+// upper right corner of the screen, the hero always in its centre, with its own zoom: Ctrl + mouse wheel, the + / - keys
+// or the two buttons under the frame. Local only: AutomapMode is saved as before (the original game takes a 3 for
+// the big map, so AutomapZoomFactor stays a valid 50 here), the zoom is kept in the registry with the minimap's places.
+//   - the map is mode 1's (centred on the hero) with another centre and zoom: MapCenterX / Y, MapScrollOfs;
+//   - which items, chests and monsters it shows: mode 2's rules (the whole explored level);
+//   - AutomapDrawLine and AutomapDrawPoint1 cut everything at the frame (CornerMap_ClipLine);
+//   - the zoom is AutomapZoom32, the width of a map cell in pixels. Multiples of 8 only: the walls step by
+//     AutomapZoom32 / 16 and the markers by AutomapZoom8 / 4 (integer divisions), other values pull them apart;
+//   - the lines on the right (DrawInfoRight: monsters left, weapon slot ...) start under the buttons. They stay there
+//     while a panel hides the map, so they do not jump.
+const int CornerZooms[] = { 8, 16, 24, 32, 40, 48, 64 };
+static int CornerZoomIndex = 1;                      // 16 = the size of the bigger minimap
+static bool CornerMapDrawn = false;                  // the last frame had it (no panel or menu hid it)
+static int CornerButtonHeld = 0;                     // 1 = plus, 2 = minus
+static DisplayObject CornerButtons[ 2 ];             // plus, minus
+enum { CORNER_BTN_W = 32, CORNER_BTN_H = 31, CORNER_BTN_CEL_W = 33, CORNER_MARGIN = 14, CORNER_GAP = 4 }; // the art is 33 x 32 with an empty last column and row
+
+struct CornerRect { int x0, y0, x1, y1; }; // screen pixels, x1 / y1 exclusive
+
+static CornerRect CornerMap_Frame()
+{
+	int w = max( ScreenWidth * 26 / 100, 240 );
+	w = min( w, ScreenWidth / 2 - 181 );               // right of the monster bar (354 px in the middle of the top)
+	const int h = max( ScreenHeight * 29 / 100 - CORNER_BTN_H, 130 );
+	return { ScreenWidth - w, 0, ScreenWidth, h };
+}
+
+static bool CornerMap_IsOn() // chosen, on a level that has a map
+{
+	return AutomapMode == 3 && ( DevelopMode || Dungeon->genType || Dungeon->isQuest );
+}
+
+static int MapCenterX(){ if( AutomapMode != 3 ) return Xofs; const CornerRect f = CornerMap_Frame(); return ( f.x0 + f.x1 ) / 2 + Screen_LeftBorder; }
+static int MapCenterY(){ if( AutomapMode != 3 ) return Yofs; const CornerRect f = CornerMap_Frame(); return ( f.y0 + f.y1 ) / 2 + Screen_TopBorder; }
+
+// a walking offset in world pixels -> map pixels
+static int MapScrollOfs( int ofs )
+{
+	return AutomapMode == 3 ? ofs * AutomapZoom32 >> 7 : AutomapZoomFactor * ofs / 100 >> 1;
+}
+
+// Cuts a line (working surface coordinates) at the frame; false = nothing of it is inside
+static bool CornerMap_ClipLine( int& x1, int& y1, int& x2, int& y2 )
+{
+	const CornerRect f = CornerMap_Frame();
+	const int left = f.x0 + Screen_LeftBorder, right = f.x1 - 1 + Screen_LeftBorder, top = f.y0 + Screen_TopBorder, bottom = f.y1 - 1 + Screen_TopBorder;
+	const double dx = x2 - x1, dy = y2 - y1;
+	double t0 = 0, t1 = 1;
+	const double p[ 4 ] = { -dx, dx, -dy, dy }, q[ 4 ] = { double( x1 - left ), double( right - x1 ), double( y1 - top ), double( bottom - y1 ) };
+	for( int i = 0; i < 4; ++i ){
+		if( p[ i ] == 0 ){ if( q[ i ] < 0 ) return false; continue; }
+		const double t = q[ i ] / p[ i ];
+		if( p[ i ] < 0 ){ if( t > t0 ) t0 = t; }else{ if( t < t1 ) t1 = t; }
+	}
+	if( t0 > t1 ) return false;
+	const int ax = x1, ay = y1;
+	if( t1 < 1 ){ x2 = ax + (int) floor( dx * t1 + 0.5 ); y2 = ay + (int) floor( dy * t1 + 0.5 ); }
+	if( t0 > 0 ){ x1 = ax + (int) floor( dx * t0 + 0.5 ); y1 = ay + (int) floor( dy * t0 + 0.5 ); }
+	return true;
+}
+
+static bool CornerMap_ClipPoint( int x, int y )
+{
+	const CornerRect f = CornerMap_Frame();
+	x -= Screen_LeftBorder; y -= Screen_TopBorder;
+	return x >= f.x0 && x < f.x1 && y >= f.y0 && y < f.y1;
+}
+
+void SetAutoMapZoom();
+
+static void CornerMap_Zoom( int step )
+{
+	CornerZoomIndex += step;
+	LimitToRange( CornerZoomIndex, 0, (int)countof(CornerZooms) - 1 );
+	SetAutoMapZoom();
+}
+
+static void CornerMap_SetupButtons()
+{
+	const CornerRect f = CornerMap_Frame();
+	for( int i = 0; i < 2; ++i ) SetupDisplayObject( CornerButtons[ i ], ScreenWidth - CORNER_MARGIN - ( 2 - i ) * CORNER_BTN_W, f.y1 + CORNER_GAP, CORNER_BTN_W, CORNER_BTN_H );
+}
+
+static int CornerMap_ButtonAtCursor() // 0 = none, 1 = plus, 2 = minus
+{
+	if( ! CornerMapDrawn || ! IsInterface || ! CornerMap_IsOn() ) return 0;
+	for( int i = 0; i < 2; ++i ) if( CursorIntoDisplayObject( CornerButtons[ i ] ) ) return i + 1;
+	return 0;
+}
+
+bool CursorIntoCornerMapButtons(){ return CornerMap_ButtonAtCursor() != 0; }
+
+// Mouse_LButtonDown, before the world gets the click; true = it was on a button
+bool CornerMap_MouseDown()
+{
+	const int button = CornerMap_ButtonAtCursor();
+	CornerButtonHeld = button;
+	if( ! button ) return false;
+	PlayGlobalSound( S_75_I_TITLEMOV );
+	CornerMap_Zoom( button == 1 ? 1 : -1 );
+	return true;
+}
+
+// OnMouseWheel with Ctrl held; true = the wheel was used
+bool CornerMap_OnWheel( int wheelDelta )
+{
+	if( ! CornerMapDrawn || ! CornerMap_IsOn() ) return false;
+	static int sum = 0;                                // touchpads send parts of a notch
+	if( ( sum > 0 ) != ( wheelDelta > 0 ) ) sum = 0;
+	sum += wheelDelta;
+	if( const int steps = sum / WHEEL_DELTA ){ CornerMap_Zoom( steps ); sum -= steps * WHEEL_DELTA; }
+	return true;
+}
+
+static void CornerMap_DrawButtons()
+{
+	if( ! IsInterface ) return;
+	const int held = MouseButtonPressed == MBP_1_LEFT && CornerMap_ButtonAtCursor() == CornerButtonHeld ? CornerButtonHeld : 0;
+	for( int i = 0; i < 2; ++i ){
+		const DisplayObject& b = CornerButtons[ i ];
+		// frames 11, 12 = plus, plus pressed; 13, 14 = minus, minus pressed
+		Surface_DrawCEL( b.Left + Screen_LeftBorder, b.Down + Screen_TopBorder, VisualTradeBtnsCEL, 11 + i * 2 + ( held == i + 1 ), CORNER_BTN_CEL_W );
+		HeatMask_AddUiRect( b );
+	}
+}
+
+// DrawInfoRight: where its lines go
+int InfoRight_FirstLine(){ return CornerMap_IsOn() ? CornerMap_Frame().y1 + CORNER_GAP + CORNER_BTN_H + 20 : 25; }
+int InfoRight_Margin(){ return CornerMap_IsOn() ? CORNER_MARGIN : 3; }
+
 void LoadMapConfig()
 {
 	bool loaded = SRegLoadValue( "Hellfire", "Minimap Big X",   0, &MiniMapBigX);
@@ -221,6 +352,9 @@ void LoadMapConfig()
 	if( ! SRegLoadValue( "Hellfire", "Minimap Small Y", 0, &MiniMapSmallY ) || MiniMapSmallY < 0 || MiniMapSmallY > ScreenHeight ) MiniMapSmallY = Default_MiniMapSmallY;
 
 	if( !SRegLoadValue( "Hellfire", "Automap Transparency", 0, (int*)&AutomapTransparency ) ) AutomapTransparency = Default_AutomapTransparency;
+
+	int cornerZoom = 0; // (thmod) CORNER MAP
+	if( SRegLoadValue( "Hellfire", "Corner Map Zoom", 0, &cornerZoom ) ) for( int i = 0; i < (int)countof(CornerZooms); ++i ) if( CornerZooms[ i ] == cornerZoom ) CornerZoomIndex = i;
 }
 
 void SaveMapConfig()
@@ -230,6 +364,7 @@ void SaveMapConfig()
 	SRegSaveValue( "Hellfire", "Minimap Small X", 0, MiniMapSmallX - 64 );
 	SRegSaveValue( "Hellfire", "Minimap Small Y", 0, MiniMapSmallY );
 	SRegSaveValue( "Hellfire", "Automap Transparency", 0, AutomapTransparency );
+	SRegSaveValue( "Hellfire", "Corner Map Zoom", 0, CornerZooms[ CornerZoomIndex ] ); // (thmod) CORNER MAP
 }
 
 //----- (00401D1D) --------------------------------------------------------
@@ -444,6 +579,7 @@ static void RavenMap_BuildLists()	// (thmod) see RavenMapEdge
 
 static bool AutomapOnScreen( int x, int y )	// AutomapDrawLine's own bounds
 {
+	if( AutomapMode == 3 ) return true; // (thmod) CORNER MAP: the line is cut at the frame, not dropped
 	return x >= Screen_LeftBorder && x < WorkingWidth - Screen_RightBorder && y >= Screen_TopBorder && y < WorkingHeight - Screen_BottomBorder;
 }
 
@@ -555,6 +691,7 @@ void InitDungeonAutomapData()
 //----- (00401EC2) --------------------------------------------------------
 void ShiftAutomapUp()
 {
+	if( AutomapMode == 3 ) return; // (thmod) CORNER MAP: always centred on the hero
 	if( AutomapZoomFactor == 15 ){
 		if( MiniMapSmallY > 0 ) --MiniMapSmallY;
 	}else if( AutomapZoomFactor == 25 ){
@@ -568,6 +705,7 @@ void ShiftAutomapUp()
 //----- (00401ECF) --------------------------------------------------------
 void ShiftAutomapDown()
 {
+	if( AutomapMode == 3 ) return; // (thmod) CORNER MAP: always centred on the hero
 	if( AutomapZoomFactor == 15 ){
 		if( MiniMapSmallY < ScreenHeight ) ++MiniMapSmallY;
 	}else if( AutomapZoomFactor == 25 ){
@@ -581,6 +719,7 @@ void ShiftAutomapDown()
 //----- (00401EDC) --------------------------------------------------------
 void ShiftAutomapLeft()
 {
+	if( AutomapMode == 3 ) return; // (thmod) CORNER MAP: always centred on the hero
 	if( AutomapZoomFactor == 15 ){
 		if( MiniMapSmallX > 0 ) --MiniMapSmallX;
 	}else if( AutomapZoomFactor == 25 ){
@@ -594,6 +733,7 @@ void ShiftAutomapLeft()
 //----- (00401EE9) --------------------------------------------------------
 void ShiftAutomapRight()
 {
+	if( AutomapMode == 3 ) return; // (thmod) CORNER MAP: always centred on the hero
 	if( AutomapZoomFactor == 15 ){
 		if( MiniMapSmallX < ScreenWidth ) ++MiniMapSmallX;
 	}else if( AutomapZoomFactor == 25 ){
@@ -608,6 +748,7 @@ void ShiftAutomapRight()
 void SetAutoMapZoom()
 {
 	int automapZoom = AutomapZoomFactor == 15 ? (25 * 64) / 100 / 2: (AutomapZoomFactor * 64) / 100;
+	if( AutomapMode == 3 ) automapZoom = CornerZooms[ CornerZoomIndex ]; // (thmod) CORNER MAP
 	AutomapZoom32 = automapZoom;
 	AutomapZoom16 = automapZoom / 2;
 	AutomapZoom8 = automapZoom / 4;
@@ -629,6 +770,8 @@ void ZoomAutomapPlus()
 			AutomapZoomFactor += 5;
 			SetAutoMapZoom();
 		}
+	}else if( AutomapMode == 3 ){ // (thmod)
+		CornerMap_Zoom( 1 );
 	}else{
 		if( AutomapZoomFactor < 25 ){
 			AutomapZoomFactor = 25;
@@ -651,6 +794,8 @@ void ZoomAutomapMinus()
 			AutomapZoomFactor -= 5;
 			SetAutoMapZoom();
 		}
+	}else if( AutomapMode == 3 ){ // (thmod)
+		CornerMap_Zoom( -1 );
 	}else{
 		if( AutomapZoomFactor > 15 ){
 			AutomapZoomFactor = 15;
@@ -673,6 +818,7 @@ static void AutomapDrawBattleMarkers(); // (thmod) BATTLE MARKERS, defined below
 void DrawAutoMap()
 {
 	CleanAutoMapGraphics();
+	CornerMapDrawn = false; // (thmod)
 	
 	bool needDisableAutoMap =
                 CurrentDialogIndex
@@ -716,6 +862,10 @@ void DrawAutoMap()
 		//(rt) MapRowPos = fullMapRowPos;// Assigned, but never read
 		//(rt) MapColPos = fullMapColPos;// Again assigned, but not used
 
+		if( AutomapMode == 3 ){ // (thmod) CORNER MAP: no panning
+			AutomapRow = AutomapCol = 0;
+			fullMapRowPos = playerMapRowOffset; fullMapColPos = playerMapColOffset;
+		}
 		if( fullMapRowPos < 0 ){ //(rt) south-east clamp: x must not exceed the maximum value
 			AutomapRow = -playerMapRowOffset;// (rt) If the player's position plus the offset is negative, make it positive
 		}else if( fullMapRowPos >= 40 ){ // (rt) north-west clamp: x must not go below 0
@@ -737,6 +887,10 @@ void DrawAutoMap()
 		if( (Scroll.yOfs + PlayerShiftX) + (Scroll.xOfs + PlayerShiftY) ){// (rt) Offset related to the player's current movement
 			automapZoomOffset++;
 		}
+		const CornerRect frame = CornerMap_Frame();
+		if( AutomapMode == 3 ){ // (thmod) CORNER MAP: enough cells to fill the frame (the level has 40 x 40)
+			automapZoomOffset = 2 * min( 42, max( ( frame.x1 - frame.x0 ) / 2 / AutomapZoom32, ( frame.y1 - frame.y0 ) / 2 / AutomapZoom16 ) + 2 );
+		}
 
 		int mapRowOnPlayer = fullMapRowPos - automapZoomOffset;// (rt) The map x coordinate currently drawn under the player. 0 means the centre of the map
 		int mapColOnPlayer = fullMapColPos - 1; // (rt) The map y coordinate currently drawn under the player. 0 means the edge of the map
@@ -744,11 +898,11 @@ void DrawAutoMap()
 		int landY = 0;
 
 		if( automapZoomOffset & 1 ){
-			landX = Xofs - AutomapZoom32 * ((automapZoomOffset - 1) >> 1);
-			landY = Yofs - AutomapZoom16 * ((automapZoomOffset + 1) >> 1);
+			landX = MapCenterX() - AutomapZoom32 * ((automapZoomOffset - 1) >> 1);
+			landY = MapCenterY() - AutomapZoom16 * ((automapZoomOffset + 1) >> 1);
 		}else{
-			landX = Xofs + AutomapZoom16 - (automapZoomOffset >> 1) * AutomapZoom32;
-			landY = Yofs - (automapZoomOffset >> 1) * AutomapZoom16 - AutomapZoom8;
+			landX = MapCenterX() + AutomapZoom16 - (automapZoomOffset >> 1) * AutomapZoom32;
+			landY = MapCenterY() - (automapZoomOffset >> 1) * AutomapZoom16 - AutomapZoom8;
 		}
 
 		if( PlayerRowPos & 1 ){
@@ -760,8 +914,8 @@ void DrawAutoMap()
 			landX += AutomapZoom8;
 			landY -= AutomapZoom4;
 		}
-		int xCenter = (AutomapZoomFactor * (Scroll.xOfs + PlayerShiftY) / 100 >> 1) + landX;
-		int yCenter = (AutomapZoomFactor * (Scroll.yOfs + PlayerShiftX) / 100 >> 1) + landY;
+		int xCenter = MapScrollOfs(Scroll.xOfs + PlayerShiftY) + landX;
+		int yCenter = MapScrollOfs(Scroll.yOfs + PlayerShiftX) + landY;
 
 		if( ScreenWidth == GUI_Width ){
 			if( IsINVPanelVisible || IsSpellBookVisible ){
@@ -787,6 +941,7 @@ void DrawAutoMap()
 		mapRowOnPlayer = shadowRow0; mapColOnPlayer = shadowCol0; yCenter = shadowY0;
 		StairLabelCount = 0; // (thmod) STAIR LABELS: re-collected each pass
 		for( int j = 0; j < automapZoomOffset * 2; j++){
+			if( AutomapMode == 3 && yCenter - AutomapZoom16 >= frame.y1 + Screen_TopBorder ) break; // (thmod) CORNER MAP: the rest is below the frame
 			int screenx = xCenter;
 			for( int i = 0; i < automapZoomOffset; screenx += AutomapZoom32, i++ ){// (rt) Draw half of the map, in a checkerboard pattern
 				int mapX = mapRowOnPlayer + i;
@@ -838,6 +993,11 @@ void DrawAutoMap()
 		}
 		if( AutomapMode && (Dungeon->genType || Dungeon->isQuest) ){
 			AutomapDrawBattleMarkers(); // (thmod) BATTLE MARKERS (config ShowBattleMarkers), on top of the items
+		}
+		if( AutomapMode == 3 ){ // (thmod) CORNER MAP
+			CornerMapDrawn = true;
+			CornerMap_SetupButtons();
+			CornerMap_DrawButtons();
 		}
 		DrawLevelInfo();
 		//AutomapZoomFactor = oldAutomapZoomFactor;
@@ -992,8 +1152,8 @@ void AutoMapIsometricCalc(int row, int col, int& x, int& y)
 	}else{
 		row = row - 2 * AutomapRow - PlayerRowPos;
 		col = col - 2 * AutomapCol - PlayerColPos;
-		x = AutomapZoom8 * (row - col) + (AutomapZoomFactor * (Scroll.xOfs + PlayerShiftY) / 100 >> 1) + Xofs;
-		y = AutomapZoom4 * (row + col) + (AutomapZoomFactor * (Scroll.yOfs + PlayerShiftX) / 100 >> 1) + Yofs - AutomapZoom4;
+		x = AutomapZoom8 * (row - col) + MapScrollOfs(Scroll.xOfs + PlayerShiftY) + MapCenterX();
+		y = AutomapZoom4 * (row + col) + MapScrollOfs(Scroll.yOfs + PlayerShiftX) + MapCenterY() - AutomapZoom4;
 		if (ScreenWidth == GUI_Width) {
 			if (IsINVPanelVisible || IsSpellBookVisible) {
 				x -= 160;
@@ -1103,7 +1263,7 @@ void AutomapDrawItems()
 	LimitToRange(yMin, 0, 112);
 	LimitToRange(yMax, 0, 112);
 
-	if( AutomapMode == 2 ){ if( Dungeon->genType || Dungeon->isQuest ){ xMin = 16; xMax = 96; yMin = 16; yMax = 96; }else{ xMin = 0; xMax = 112; yMin = 0; yMax = 112; } }
+	if( AutomapMode >= 2 ){ if( Dungeon->genType || Dungeon->isQuest ){ xMin = 16; xMax = 96; yMin = 16; yMax = 96; }else{ xMin = 0; xMax = 112; yMin = 0; yMax = 112; } }
 	// (th4) THE LAST MONSTERS MARKER (above): the count, once per frame -- it was counted again for every map cell
 	const int monstersLeft = GetNumberOfMonstersInDungeon();
 	for( int r = xMin; r < xMax; r++ ){
@@ -1113,7 +1273,7 @@ void AutomapDrawItems()
 
 			// (th4) the minimap skips cells the player has not explored (AutoMap[] is the 40 x 40 map of them, hence
 			// (r - 16) / 2): no items or chests there -- but THE LAST MONSTERS MARKER is drawn there too (above)
-			if( AutomapMode == 2 && IsNotMapOpen && (Dungeon->genType || Dungeon->isQuest) && !AutoMap[(r-16)/2][(c-16)/2] ){
+			if( AutomapMode >= 2 && IsNotMapOpen && (Dungeon->genType || Dungeon->isQuest) && !AutoMap[(r-16)/2][(c-16)/2] ){
 				AutomapDrawLastMonster( r, c, monstersLeft );
 				continue;
 			}
@@ -1412,8 +1572,8 @@ void __fastcall AutomapDrawOnePlayer(int playerIndex)
     else {
         row = xPos - 2 * AutomapRow - PlayerRowPos;
         col = yPos - 2 * AutomapCol - PlayerColPos;
-        x = (AutomapZoomFactor * player.xOfs / 100 >> 1) + AutomapZoom8 * (row - col) + (AutomapZoomFactor * Scroll.xOfs / 100 >> 1) + Xofs;
-        y = (AutomapZoomFactor * player.yOfs / 100 >> 1) + AutomapZoom4 * (col + row) + (AutomapZoomFactor * Scroll.yOfs / 100 >> 1) + Yofs - AutomapZoom4;
+        x = MapScrollOfs(player.xOfs) + AutomapZoom8 * (row - col) + MapScrollOfs(Scroll.xOfs) + MapCenterX();
+        y = MapScrollOfs(player.yOfs) + AutomapZoom4 * (col + row) + MapScrollOfs(Scroll.yOfs) + MapCenterY() - AutomapZoom4;
         if (ScreenWidth == GUI_Width) {
             if (IsINVPanelVisible || IsSpellBookVisible) {
                 x -= 160;
@@ -1497,8 +1657,8 @@ void AutomapDrawOneMonster( int monsterIndex, int color )
     else {
         row = xPos - 2 * AutomapRow - PlayerRowPos;
         col = yPos - 2 * AutomapCol - PlayerColPos;
-        x = (AutomapZoomFactor * 0 / 100 >> 1) + AutomapZoom8 * (row - col) + (AutomapZoomFactor * Scroll.xOfs / 100 >> 1) + Xofs;
-        y = (AutomapZoomFactor * 0 / 100 >> 1) + AutomapZoom4 * (col + row) + (AutomapZoomFactor * Scroll.yOfs / 100 >> 1) + Yofs - AutomapZoom4;
+        x = AutomapZoom8 * (row - col) + MapScrollOfs(Scroll.xOfs) + MapCenterX();
+        y = AutomapZoom4 * (col + row) + MapScrollOfs(Scroll.yOfs) + MapCenterY() - AutomapZoom4;
         if (ScreenWidth == GUI_Width) {
             if (IsINVPanelVisible || IsSpellBookVisible) {
                 x -= 160;
@@ -1725,9 +1885,12 @@ void ToggleAutomap()
 					MiniMapSmallY = Default_MiniMapSmallY;
 				}
 			}else{
-				if( ++AutomapMode > 2 ) AutomapMode = 0;
+				if( ++AutomapMode > 3 ) AutomapMode = 0; // (thmod) 3 = CORNER MAP
 				if( AutomapMode == 2 ){
 					AutomapZoomFactor = 25; //set to MinimapZoom for default, small minimap size
+					SetAutoMapZoom();
+				}else if( AutomapMode == 3 ){ // (thmod)
+					AutomapZoomFactor = 50;
 					SetAutoMapZoom();
 				}
 			}
@@ -1778,6 +1941,7 @@ bool isPointInPanel( int x, int y )
 void __fastcall AutomapDrawPoint1( int xPos, int yPos, uchar color )
 {
 	if( AutomapShadowPass ){ ++xPos; ++yPos; color = 0; }	// (th4) AUTOMAP SHADOW (entry 0 = black)
+	if( AutomapMode == 3 && ! CornerMap_ClipPoint( xPos, yPos ) ) return; // (thmod)
 	if( yPos >= Screen_TopBorder && yPos < Screen_TopBorder + ScreenHeight && xPos >= Screen_LeftBorder && xPos < WorkingWidth - Screen_LeftBorder ){
 		//if( curPixel < WorkingSurfaceEnd ){
 		if( MapBlend && DrawMode ){
@@ -1857,6 +2021,7 @@ static void AutomapDrawLinePart( int x1, int y1, int x2, int y2, uchar color )
 {
 	if( AutomapShadowPass ){ ++x1; ++y1; ++x2; ++y2; color = 0; }	// (th4) AUTOMAP SHADOW (entry 0 = black)
 	AutomapCurrentDrawColor = color;
+	if( AutomapMode == 3 && ! CornerMap_ClipLine( x1, y1, x2, y2 ) ) return; // (thmod)
 	if( x1 < Screen_LeftBorder || x1 >= WorkingWidth - Screen_RightBorder ){
 		return;
 	}
