@@ -539,6 +539,7 @@ LABEL_44:
 			PopUpHelpOnButton();
 			return;
 		}
+		if( CursorIntoCornerMapButtons() ) return; // (thmod) they cover the world under them
 		if( IsPopupScreenOpen ){
 		    return;
         }
@@ -4014,6 +4015,7 @@ int __stdcall GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
  int __fastcall Mouse_LButtonDown(int wParam)
 {
 	TownerClickHeld = false; // (thmod)
+	if( CornerMap_MouseDown() ) return 0; // (thmod) + / - of the corner map
 	if( ForceMove && IsNoNeedToDropItemUsingCtrl()) {
 		return true;
 	}
@@ -4484,6 +4486,7 @@ bool __fastcall SpellCasting()
 		if (CursorInMainPanel() // (rt) The cursor is over the main panel
 			|| (IsCHARPanelVisible && CursorIntoDisplayObject(CharPanelRect)) // (rt) The cursor is over the character panel
 			|| CursorIntoCharPanelTabs() // (thmod) ... or its tabs
+			|| CursorIntoCornerMapButtons() // (thmod)
 			|| (IsINVPanelVisible && CursorIntoDisplayObject(InventoryPanelRect)) // (rt) The cursor is over the inventory
 			|| (IsPerksPanelVisible && CursorIntoDisplayObject(PerksPanelPos)) // (rt) The cursor is over the perks panel
 			|| (IsQUESTPanelVisible && CursorIntoDisplayObject(QuestPanelRect)) // (rt) The cursor is over the quests panel

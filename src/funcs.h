@@ -2600,6 +2600,11 @@ void CharPanelMore_FreeGfx();
 void CharPanelTabs_Setup();
 bool CharPanelTabs_Visible();
 bool CursorIntoCharPanelTabs();
+bool CursorIntoCornerMapButtons(); // (thmod) automap.cpp CORNER MAP
+bool CornerMap_MouseDown();
+bool CornerMap_OnWheel( int wheelDelta );
+int InfoRight_FirstLine();
+int InfoRight_Margin();
 void CharPanelTabs_Draw();
 void CharPanelTabs_Click();
 void CharPanelTabs_Tooltip();

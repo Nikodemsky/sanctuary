@@ -2736,10 +2736,10 @@ array Cooldowns = {
 void DrawInfoRight()
 {
 	const Player& player = Players[CurrentPlayerIndex];
-	int curY = 25;
+	int curY = InfoRight_FirstLine(); // (thmod) 25, or under the corner map
 	auto draw = [&](int color, const char* text, auto... a) {
 		sprintf(InfoPanelBuffer, L(text), a...);	// (th4) every line of this panel is localizable; L() returns the English when no entry exists
-		DrawLevelInfoText(ScreenWidth - GetTextWidth(InfoPanelBuffer) - 3, curY, InfoPanelBuffer, color, OnScreenTextOutline);
+		DrawLevelInfoText(ScreenWidth - GetTextWidth(InfoPanelBuffer) - InfoRight_Margin(), curY, InfoPanelBuffer, color, OnScreenTextOutline);
 		curY += 15;
 		};
 
@@ -3614,6 +3614,7 @@ void CheckPanelClick()
 	 || IsQUESTPanelVisible       && CursorIntoDisplayObject(QuestPanelRect)
 	 || IsCHARPanelVisible        && CursorIntoDisplayObject(CharPanelRect)
 	 || CursorIntoCharPanelTabs() // (thmod)
+	 || CursorIntoCornerMapButtons() // (thmod)
 	 || IsINVPanelVisible         && CursorIntoDisplayObject(InventoryPanelRect)
 	 || IsSpellBookVisible        && CursorIntoDisplayObject(SpellBookRect)
 	 || IsStashPanelVisible       && CursorIntoDisplayObject(VisualStashPanel)
@@ -3758,6 +3759,7 @@ void __fastcall OnMouseWheel (uint wParam)
 	// spell swap below does NOT also run -- provisional, Mordor will decide how the two share the wheel; this
 	// is the one place to change it. (Before: a Transmute panel without its recipe list let the spell swap run;
 	// it still does, because `used` stays false there.)
+	if( !used && ( wParam & MK_CONTROL ) && CornerMap_OnWheel( wheelDelta ) ) return; // (thmod) Ctrl + wheel: the corner map's zoom
 	if( !used && DynZoom_OnWheel( wheelDelta ) ) return;
 	if (SwapSpellsOnScroll) {
 		HandleSwapSpellOnScroll(wheelDelta);

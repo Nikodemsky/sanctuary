@@ -109,6 +109,7 @@ void XinputHandleAButtonLeftClick()
 			ClosePopupScreen();
 		}else if( SelectCurSpellMode ){ 
 			SelectCurrentSpell();
+		}else if( CornerMap_MouseDown() ){ // (thmod)
 		}else if( CursorInMainPanel() ){
 			if( HasTrait(CurrentPlayerIndex, TraitId::Psychotic) && (Players[CurrentPlayerIndex].activeBuffFlag & BF_2_FURY_ACTIVE) && Dungeon != DUN_0_TOWN ){
 			}else if( !TalkPanelMode && !IsGoldSplitPanelVisible && !IsGameMenuActive() ){
@@ -230,7 +231,7 @@ void XinputMain()
 		if (curXboxController.GetXInputGetKeystroke(XINPUT_GAMEPAD_DPAD_DOWN)) if (AutomapMode && AltHighlight && !(CurrentMenuWindowPtr || CurrentDialogIndex)) KeyPressHandler(VK_40_DOWN_ARROW_KEY);
 		if (curXboxController.GetXInputGetKeystroke(XINPUT_GAMEPAD_DPAD_LEFT)) if (AutomapMode && AltHighlight && !(CurrentMenuWindowPtr || CurrentDialogIndex)) KeyPressHandler(VK_37_LEFT_ARROW_KEY);
 		if (curXboxController.GetXInputGetKeystroke(XINPUT_GAMEPAD_DPAD_RIGHT)) if (AutomapMode && AltHighlight && !(CurrentMenuWindowPtr || CurrentDialogIndex)) KeyPressHandler(VK_39_RIGHT_ARROW_KEY);
-		if (curXboxController.GetXInputGetKeystroke(XINPUT_GAMEPAD_BACK) == XINPUT_KEYSTROKE_KEYDOWN) if ((AutomapMode < 2 || AutomapZoomFactor == 15)) { ToggleAutomap(); } else { ZoomAutomapMinus(); };
+		if (curXboxController.GetXInputGetKeystroke(XINPUT_GAMEPAD_BACK) == XINPUT_KEYSTROKE_KEYDOWN) if ((AutomapMode != 2 || AutomapZoomFactor == 15)) { ToggleAutomap(); } else { ZoomAutomapMinus(); };
 		if (curXboxController.GetXInputGetKeystroke(XINPUT_GAMEPAD_A) == XINPUT_KEYSTROKE_KEYDOWN) XinputHandleAButtonLeftClick();
 		if (curXboxController.GetXInputGetKeystroke(XINPUT_GAMEPAD_X) == XINPUT_KEYSTROKE_KEYDOWN) 
 			if (Cur.InventoryCellID != -1) {
@@ -707,6 +708,7 @@ bool XinputDontHideCursor()
 		|| IsSpellBookVisible        && CursorIntoDisplayObject(SpellBookRect)
 		|| IsCHARPanelVisible        && CursorIntoDisplayObject(CharPanelRect)
 		|| CursorIntoCharPanelTabs() // (thmod)
+		|| CursorIntoCornerMapButtons() // (thmod)
 		|| CursorInMainPanel()       && (Cur.InventoryCellID != -1 || InfoPanelUsed)
 		|| CursorIntoLevelUpButton()
 		|| CursorIntoPerkUpButton()
