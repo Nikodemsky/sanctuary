@@ -1472,3 +1472,121 @@ int VisualTrade_GetGriswoldUpgradePrice()
     upgradePrice = BuyPrice(upgradePrice);
 	return upgradePrice;
 }
+
+//----- (thmod) -----------------------------------------------------------
+// TOWNER SERVICE: Shift + left click on Cain identifies everything the hero carries (worn, all weapon
+// sets, inventory, belt, sigils), on Griswold repairs the worn gear (all weapon sets, not the inventory).
+// All or nothing: without the gold for everything there is only a message. The price is in a tooltip
+// while Shift is held over them. Off (= the click is an ordinary talk) while any townsfolk window is
+// open, while a quest speech is waiting, and when there is nothing to do.
+
+static int TownerServicePending = -1; // the towner the hero walks to after a service click
+
+static bool TownerService_IsAvailable( int townerIndex )
+{
+    if( (uint)townerIndex >= countof(Towners) || Dungeon->genType || Dungeon->isQuest ) return false;
+    if( not(Towners[townerIndex].TownerIdentificator, TI_0_GRISWOLD, TI_4_CAIN) ) return false;
+    if( ! ActionClick() ) return false; // a dialog, a speech, the menu, the chat, an item or a skill on the cursor...
+    if( IsVisualTradePanelVisible || IsStashPanelVisible || IsCraftPanelVisible || IsEnchantPanelVisible
+     || IsQuenchPanelVisible || IsTransmutePanelVisible || IsPowerupPanelVisible ) return false;
+    if( HasTrait(CurrentPlayerIndex, TraitId::Leper) ) return false; // they do not talk to him
+    return ! IsTownerHasActiveSpeech( CurrentPlayerIndex, townerIndex );
+}
+
+// apply == false: only the price
+static int TownerService_Run( int townerIndex, bool apply )
+{
+    const bool repair = Towners[townerIndex].TownerIdentificator == TI_0_GRISWOLD;
+    Player& player = Players[CurrentPlayerIndex];
+    int price = 0;
+    auto serve = [&]( Item& item )
+    {
+        const int itemPrice = repair ? VisualTrade_GetRepairPrice( &item ) : VisualTrade_GetIdentificationPrice( &item );
+        if( apply && itemPrice ){
+            if( repair ) RepairItemForGold( &item, itemPrice ); else IdentifyItemForGold( &item, itemPrice );
+        }
+        price += itemPrice;
+        return itemPrice != 0;
+    };
+
+    // LoadItem and UpdateItem rebuild the item from its seed
+    auto randUsingCounter = RandUsingCounter;
+    auto randomSeed = RandomSeed;
+    auto lastSeed = LastSeed;
+
+    for( auto& item : player.OnBodySlots ) serve( item );
+    for( auto& swapItem : WeaponSwapItems ){
+        Item item;
+        LoadItem( &swapItem, &item );
+        if( serve( item ) && apply ){
+            if( repair ) swapItem.curDurability = swapItem.baseDurability; else swapItem.magicLevelAndIdentified |= 1;
+        }
+    }
+    if( ! repair ){
+        for( int i = 0; i < player.InvItemCount; ++i ) serve( player.InventorySlots[i] );
+        for( auto& item : player.BeltInventory ) serve( item );
+        for( int i = 0; i < player.TalItemCount; ++i ) serve( player.TalismanSlots[i] );
+    }
+
+    RandUsingCounter = randUsingCounter;
+    RandomSeed = randomSeed;
+    LastSeed = lastSeed;
+    return price;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Every click on a towner comes here, so an ordinary click also cancels a service on its way
+void TownerService_Click( int townerIndex, bool isServiceClick )
+{
+    TownerServicePending = isServiceClick && TownerService_IsAvailable( townerIndex )
+                        && TownerService_Run( townerIndex, false ) ? townerIndex : -1;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// The hero has reached the towner. false: talk as usual
+bool TownerService_Arrived( int townerIndex )
+{
+    const bool pending = TownerServicePending == townerIndex;
+    TownerServicePending = -1;
+    if( ! pending || ! TownerService_IsAvailable( townerIndex ) ) return false;
+
+    const int price = TownerService_Run( townerIndex, false );
+    if( price == 0 ) return false;
+    if( (uint)price > CalcTotalGold(CurrentPlayerIndex) ){
+        AddOnScreenMessage( OM_114_Not_enough_gold );
+        return true;
+    }
+    TownerService_Run( townerIndex, true );
+    PayForService( price, Towners[townerIndex].TownerIdentificator == TI_0_GRISWOLD ? RepairSound : S_47_I_GOLD );
+    return true;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Called right before the tooltips are drawn. true: its line was added, remove it after drawing
+bool TownerService_AddTooltip()
+{
+    if( ! IsShiftPressed || CurMon == -1 || PanelClick || ForceMove || ! Tooltip_IsEmpty() ) return false;
+    if( IsController() && ! XinputAutoTargettingOff ) return false;
+    if( Cur.ItemID != -1 || (IsAltPressed || AltHighlight) && HighlightedItem.ItemID != -1 ) return false; // the click takes the item
+    if( ! TownerService_IsAvailable( CurMon ) ) return false;
+
+    // the price rebuilds the items of the other weapon sets, so not in every frame
+    static int cachedTowner = -1, cachedPrice = 0;
+    static i64 cachedTime = 0;
+    const i64 now = GetTickCountTh();
+    if( cachedTowner != CurMon || now < cachedTime || now - cachedTime >= 200 ){
+        cachedTowner = CurMon;
+        cachedPrice = TownerService_Run( CurMon, false );
+        cachedTime = now;
+    }
+    if( cachedPrice == 0 ) return false;
+
+    const bool repair = Towners[CurMon].TownerIdentificator == TI_0_GRISWOLD;
+    const bool tooExpensive = (uint)cachedPrice > CalcTotalGold(CurrentPlayerIndex);
+    const int color = 128 + (tooExpensive ? C_2_Red : C_3_Gold); // the same byte again ends the colour
+    char text[256];
+    sprintf_s( text, repair ? L("Full gear repair service: %c%i%c gold") : L("Full identification service: %c%i%c gold"), color, cachedPrice, color );
+    Tooltip_SetOffsetTop();
+    Tooltip_AddLine( text, tooExpensive ? C_2_Red : C_0_White );
+    return true;
+}

@@ -2682,6 +2682,9 @@ int VisualTrade_GetIdentifyAllPrice();
 void VisualTrade_RepairAll();
 void VisualTrade_RechargeAll();
 void VisualTrade_IdentifyAll();
+void TownerService_Click( int townerIndex, bool isServiceClick ); // (thmod) Shift + click on Cain / Griswold
+bool TownerService_Arrived( int townerIndex );
+bool TownerService_AddTooltip();
 void VisualTrade_AddGoldToInventory( int value );
 bool VisualTrade_IsItemAllowedForSell( const Item* item );
 void VisualTrade_SellItem( int slotId = -1 );
@@ -2712,6 +2715,8 @@ void Tooltip_ResetLiftRects( );//	Tooltip
 void __fastcall Tooltip_Draw_2();
 void __fastcall Tooltip_Draw_3();
 void __fastcall Tooltip_Clear();
+bool Tooltip_IsEmpty();       // (thmod)
+void Tooltip_RemoveLines();   // (thmod) without touching the drawn-area rect
 void __fastcall Tooltip_AddLine( const char* text, int color = C_0_White );
 void __fastcall Tooltip_AddWrapped( const char* text, int color, int maxWidth );   // (th4) wraps to maxWidth px, one Tooltip_AddLine per line
 void __fastcall Tooltip_AddLine_2( const char* text, int color = C_0_White );

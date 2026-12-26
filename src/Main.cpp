@@ -8,6 +8,7 @@ bool MouseMoved = false;
 bool IsMainDraw = false;
 bool Berserk = false;
 bool ForceMove = false;
+bool TownerClickHeld = false; // (thmod) the left button is still down after a click on a towner
 
 // ╔═════════════════════════════════════════════════════════════════════════════╗
 // ║                           jmp inline chunks                                 ║
@@ -4012,6 +4013,7 @@ int __stdcall GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 //----- (00409C92) -------------------------------------------------------- interface
  int __fastcall Mouse_LButtonDown(int wParam)
 {
+	TownerClickHeld = false; // (thmod)
 	if( ForceMove && IsNoNeedToDropItemUsingCtrl()) {
 		return true;
 	}
@@ -4200,6 +4202,8 @@ int __fastcall IsoLand_CheckLButtonClick(int shiftPressed, int repeat)
             NetSendCmdLocParam1( 1, IsINVPanelVisible ? CMD_41_GOTOGETITEM : CMD_42_GOTOAGETITEM, Cur.Row, Cur.Col, itemId ); // (rt) Picking up an item from the town floor. Works with shift too
 			ShiftReleasedEvent = false; // try to fix not getting item after shift
 		}else if( CurMon != -1 && !repeat ){
+			TownerService_Click( CurMon, IsShiftPressed ); // (thmod) before the command: the hero may stand next to him
+			TownerClickHeld = true;
             NetSendCmdLocParam1( 1, CMD_29_TALKXY, Cur.Row, Cur.Col, CurMon ); // (rt) Click on a townsperson
 		}else{
 			return all( -1, itemId, CurMon, Cur.playerIndex ); // (rt) movement if floor

@@ -98,6 +98,7 @@ void XinputHandleAButtonLeftClick()
 		IsShiftPressed = false;
 	}
 	if( CurMon != -1 && Dungeon == DUN_0_TOWN && !Dungeon->isQuest && !CurrentDialogIndex && !IsVisualTradePanelVisible && !IsStashPanelVisible && !IsCraftPanelVisible && !IsEnchantPanelVisible && !IsQuenchPanelVisible && !IsTransmutePanelVisible) {
+		TownerService_Click(CurMon, false); // (thmod) the pad always talks
 		NetSendCmdLocParam1(1, CMD_29_TALKXY, Cur.Row, Cur.Col, CurMon);
 	}else if( true ){
 		if( Menu_CheckMouseClick(MOUSE_BUTTON_DOWN) || TalkPanel_CheckMouseClick() || NetCursorItemId ){

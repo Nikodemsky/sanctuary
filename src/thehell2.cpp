@@ -3638,6 +3638,9 @@ void CheckPanelClick()
 //----(00719220)--------------------------------------------------------
 void Repeat_Mouse_LButtonDown()
 {
+	// (thmod) Easy click: letting go of Shift before the button sent a second click and a plain walk, which
+	// cancelled the way to the towner. Nothing repeats on a towner anyway, so wait for the next click.
+	if( TownerClickHeld ) return;
 	if( MouseButtonPressed == MBP_1_LEFT ){
 		if( ! RButtonEvent && (EasyClick || IsShiftPressed) ){ // (rt) sort out these conditions below; possibly move !EasyClick higher
 			// (rt) Mouse_LButtonDown handles interface clicks even with the "special" check; trying to fix it

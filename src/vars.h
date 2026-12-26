@@ -1855,6 +1855,7 @@ extern PERK_TYPE CurPerkPanel;
 extern bool ShowSystemTime;
 extern bool ForceMoveOnCtrl;
 extern bool ForceMove;
+extern bool TownerClickHeld;
 extern bool DropItemOnCtrl;
 extern bool IsCtrlPressed;
 extern bool KeepSpellsOnCtrls;
