@@ -8264,6 +8264,7 @@ enum ONSCREEN_MESSAGE
 	OM_111_Only_Arena, // "Only arena is available in coliseum mode"
 	OM_112_DC_Exit_Portal, // (th4) "Exit portal has arrived"
 	OM_113_DC_Mission_Failed, // (th4) "Mission failed!"
+	OM_114_Not_enough_gold, // (thmod) "Not enough gold"
 };
 
 enum AI: uchar

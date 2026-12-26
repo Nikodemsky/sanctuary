@@ -7790,9 +7790,11 @@ void MainDrawFunc() // DrawAndBlit
 			}
 		}
 		if (!CurrentMenuWindowPtr && !GamePaused) {
+			const bool serviceTip = TownerService_AddTooltip(); // (thmod)
 			Tooltip_ResetLiftRects();   // (th4) clear last frame's lift rects before republishing
 			HudCompact_DrawInfoTip(); // (thmod)
 			Tooltip_Draw(); Tooltip_Draw_2(); Tooltip_Draw_3();
+			if( serviceTip ) Tooltip_RemoveLines();
 		}
 		Menu_Draw();
 

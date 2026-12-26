@@ -889,64 +889,63 @@ int VisualTrade_GetIdentificationPrice( const Item* item )
     return priceOfIdentification;
 }
 
+//----- (thmod) -----------------------------------------------------------
+// The three services below change the item and return what it costs (0: nothing to do or not enough
+// gold); the caller pays afterwards. Paying first was a bug: an emptied gold pile leaves the inventory
+// array and the last item moves into its place (ClearInventorySlot), so the item pointer then showed a
+// dead copy -- the gold was gone and the real item was not repaired / recharged / identified.
+static int RepairItemForGold( Item* item, int gold )
+{
+    int price = VisualTrade_GetRepairPrice(item);
+    if( price == 0 || gold < price ) return 0;
+    item->CurDurability = item->BaseDurability;
+    return price;
+}
+
+static int RechargeItemForGold( Item* item, int gold )
+{
+    int price = VisualTrade_GetRechargePrice(item);
+    if( price == 0 || gold < price ) return 0;
+    item->CurCharges = item->BaseCharges;
+    return price;
+}
+
+static int IdentifyItemForGold( Item* item, int gold )
+{
+    int price = VisualTrade_GetIdentificationPrice(item);
+    if( price == 0 || gold < price ) return 0;
+    item->Identified = true;
+    UpdateItem( *item );
+    return price;
+}
+
+static bool PayForService( int price, int soundIndex )
+{
+    if( price == 0 ) return false;
+    ClearGoldByInventoryAsPrice(price);
+    PlayGlobalSound(soundIndex);
+    RecalcPlayer(CurrentPlayerIndex, 1);
+    return true;
+}
+
+const int RepairSound = 91;
+
 //----- (th2) -------------------------------------------------------------
 bool VisualTrade_RepairItem( Item* item )
 {
-    int price = VisualTrade_GetRepairPrice(item);
-    int gold = Players[CurrentPlayerIndex].TotalGold;
-    if( price == 0 ){
-        return false;
-    }
-    if( gold < price ){
-        return false;
-    }
-    
-    ClearGoldByInventoryAsPrice(price);
-    PlayGlobalSound(91);
-    item->CurDurability = item->BaseDurability;
-    
-	RecalcPlayer(CurrentPlayerIndex, 1);
-    return true;
+    return PayForService( RepairItemForGold( item, Players[CurrentPlayerIndex].TotalGold ), RepairSound );
 }
 
 //----- (th2) -------------------------------------------------------------
 bool VisualTrade_RechargeItem( Item* item )
 {
-    int price = VisualTrade_GetRechargePrice(item);
-    int gold = Players[CurrentPlayerIndex].TotalGold;
-    if( price == 0 ){
-        return false;
-    }
-    if( gold < price ){
-        return false;
-    }
-    
-    ClearGoldByInventoryAsPrice(price);
-    PlayGlobalSound(S_47_I_GOLD);
-    item->CurCharges = item->BaseCharges;
-    
-	RecalcPlayer(CurrentPlayerIndex, 1);
-    return true;
+    return PayForService( RechargeItemForGold( item, Players[CurrentPlayerIndex].TotalGold ), S_47_I_GOLD );
 }
 
 //----- (th2) -------------------------------------------------------------
 bool VisualTrade_IdentifyItem( Item* item )
 {
-    int price = VisualTrade_GetIdentificationPrice(item);
-    int gold = Players[CurrentPlayerIndex].TotalGold;
-    if( price == 0 ){
-        return false;
-    }
-    if( gold < price ){
-        return false;
-    }
-    
-    ClearGoldByInventoryAsPrice(price);
-    PlayGlobalSound(S_47_I_GOLD);
-    item->Identified = true;
-    UpdateItem( *item );
-	RecalcPlayer(CurrentPlayerIndex, 1);
-    return true;
+    return PayForService( IdentifyItemForGold( item, Players[CurrentPlayerIndex].TotalGold ), S_47_I_GOLD );
 }
 
 //----- (th2) -------------------------------------------------------------
@@ -1076,39 +1075,39 @@ int VisualTrade_GetIdentifyAllPrice()
 }
 
 //----- (th2) -------------------------------------------------------------
+// (thmod) The "all" buttons pay once, after the loop: paying moves items inside the inventory array
 void VisualTrade_RepairAll()
 {
-    VisualTrade_ForEachPlayerItem( []( Item* item )
-                                   {
-                                        VisualTrade_RepairItem( item );
-                                   } );
+    const int gold = Players[CurrentPlayerIndex].TotalGold;
+    int paid = 0;
+    VisualTrade_ForEachPlayerItem( [&]( Item* item ){ paid += RepairItemForGold( item, gold - paid ); } );
+    PayForService( paid, RepairSound );
 }
 
 //----- (th2) -------------------------------------------------------------
 void VisualTrade_RechargeAll()
 {
-    VisualTrade_ForEachPlayerItem( []( Item* item )
-                                   {
-                                        VisualTrade_RechargeItem( item );
-                                   } );
+    const int gold = Players[CurrentPlayerIndex].TotalGold;
+    int paid = 0;
+    VisualTrade_ForEachPlayerItem( [&]( Item* item ){ paid += RechargeItemForGold( item, gold - paid ); } );
+    PayForService( paid, S_47_I_GOLD );
 }
 
 //----- (th2) -------------------------------------------------------------
 void VisualTrade_IdentifyAll()
 {
     extern bool IsSigilInventoryOpen;
+    Player& player = Players[CurrentPlayerIndex];
+    const int gold = player.TotalGold;
+    int paid = 0;
+    auto identify = [&]( Item* item ){ paid += IdentifyItemForGold( item, gold - paid ); };
     if( IsSigilInventoryOpen ){
         // Only identify sigils in the sigil inventory
-        Player& player = Players[CurrentPlayerIndex];
-        for( int i = 0; i < player.TalItemCount; ++i ){
-            VisualTrade_IdentifyItem( &player.TalismanSlots[i] );
-        }
-    } else {
-        VisualTrade_ForEachPlayerItem( []( Item* item )
-                                       {
-                                            VisualTrade_IdentifyItem( item );
-                                       } );
+        for( int i = 0; i < player.TalItemCount; ++i ) identify( &player.TalismanSlots[i] );
+    }else{
+        VisualTrade_ForEachPlayerItem( identify );
     }
+    PayForService( paid, S_47_I_GOLD );
 }
 
 //----- (th2) -------------------------------------------------------------
@@ -1472,4 +1471,122 @@ int VisualTrade_GetGriswoldUpgradePrice()
 
     upgradePrice = BuyPrice(upgradePrice);
 	return upgradePrice;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// TOWNER SERVICE: Shift + left click on Cain identifies everything the hero carries (worn, all weapon
+// sets, inventory, belt, sigils), on Griswold repairs the worn gear (all weapon sets, not the inventory).
+// All or nothing: without the gold for everything there is only a message. The price is in a tooltip
+// while Shift is held over them. Off (= the click is an ordinary talk) while any townsfolk window is
+// open, while a quest speech is waiting, and when there is nothing to do.
+
+static int TownerServicePending = -1; // the towner the hero walks to after a service click
+
+static bool TownerService_IsAvailable( int townerIndex )
+{
+    if( (uint)townerIndex >= countof(Towners) || Dungeon->genType || Dungeon->isQuest ) return false;
+    if( not(Towners[townerIndex].TownerIdentificator, TI_0_GRISWOLD, TI_4_CAIN) ) return false;
+    if( ! ActionClick() ) return false; // a dialog, a speech, the menu, the chat, an item or a skill on the cursor...
+    if( IsVisualTradePanelVisible || IsStashPanelVisible || IsCraftPanelVisible || IsEnchantPanelVisible
+     || IsQuenchPanelVisible || IsTransmutePanelVisible || IsPowerupPanelVisible ) return false;
+    if( HasTrait(CurrentPlayerIndex, TraitId::Leper) ) return false; // they do not talk to him
+    return ! IsTownerHasActiveSpeech( CurrentPlayerIndex, townerIndex );
+}
+
+// apply == false: only the price
+static int TownerService_Run( int townerIndex, bool apply )
+{
+    const bool repair = Towners[townerIndex].TownerIdentificator == TI_0_GRISWOLD;
+    Player& player = Players[CurrentPlayerIndex];
+    int price = 0;
+    auto serve = [&]( Item& item )
+    {
+        const int itemPrice = repair ? VisualTrade_GetRepairPrice( &item ) : VisualTrade_GetIdentificationPrice( &item );
+        if( apply && itemPrice ){
+            if( repair ) RepairItemForGold( &item, itemPrice ); else IdentifyItemForGold( &item, itemPrice );
+        }
+        price += itemPrice;
+        return itemPrice != 0;
+    };
+
+    // LoadItem and UpdateItem rebuild the item from its seed
+    auto randUsingCounter = RandUsingCounter;
+    auto randomSeed = RandomSeed;
+    auto lastSeed = LastSeed;
+
+    for( auto& item : player.OnBodySlots ) serve( item );
+    for( auto& swapItem : WeaponSwapItems ){
+        Item item;
+        LoadItem( &swapItem, &item );
+        if( serve( item ) && apply ){
+            if( repair ) swapItem.curDurability = swapItem.baseDurability; else swapItem.magicLevelAndIdentified |= 1;
+        }
+    }
+    if( ! repair ){
+        for( int i = 0; i < player.InvItemCount; ++i ) serve( player.InventorySlots[i] );
+        for( auto& item : player.BeltInventory ) serve( item );
+        for( int i = 0; i < player.TalItemCount; ++i ) serve( player.TalismanSlots[i] );
+    }
+
+    RandUsingCounter = randUsingCounter;
+    RandomSeed = randomSeed;
+    LastSeed = lastSeed;
+    return price;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Every click on a towner comes here, so an ordinary click also cancels a service on its way
+void TownerService_Click( int townerIndex, bool isServiceClick )
+{
+    TownerServicePending = isServiceClick && TownerService_IsAvailable( townerIndex )
+                        && TownerService_Run( townerIndex, false ) ? townerIndex : -1;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// The hero has reached the towner. false: talk as usual
+bool TownerService_Arrived( int townerIndex )
+{
+    const bool pending = TownerServicePending == townerIndex;
+    TownerServicePending = -1;
+    if( ! pending || ! TownerService_IsAvailable( townerIndex ) ) return false;
+
+    const int price = TownerService_Run( townerIndex, false );
+    if( price == 0 ) return false;
+    if( (uint)price > CalcTotalGold(CurrentPlayerIndex) ){
+        AddOnScreenMessage( OM_114_Not_enough_gold );
+        return true;
+    }
+    TownerService_Run( townerIndex, true );
+    PayForService( price, Towners[townerIndex].TownerIdentificator == TI_0_GRISWOLD ? RepairSound : S_47_I_GOLD );
+    return true;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Called right before the tooltips are drawn. true: its line was added, remove it after drawing
+bool TownerService_AddTooltip()
+{
+    if( ! IsShiftPressed || CurMon == -1 || PanelClick || ForceMove || ! Tooltip_IsEmpty() ) return false;
+    if( IsController() && ! XinputAutoTargettingOff ) return false;
+    if( Cur.ItemID != -1 || (IsAltPressed || AltHighlight) && HighlightedItem.ItemID != -1 ) return false; // the click takes the item
+    if( ! TownerService_IsAvailable( CurMon ) ) return false;
+
+    // the price rebuilds the items of the other weapon sets, so not in every frame
+    static int cachedTowner = -1, cachedPrice = 0;
+    static i64 cachedTime = 0;
+    const i64 now = GetTickCountTh();
+    if( cachedTowner != CurMon || now < cachedTime || now - cachedTime >= 200 ){
+        cachedTowner = CurMon;
+        cachedPrice = TownerService_Run( CurMon, false );
+        cachedTime = now;
+    }
+    if( cachedPrice == 0 ) return false;
+
+    const bool repair = Towners[CurMon].TownerIdentificator == TI_0_GRISWOLD;
+    const bool tooExpensive = (uint)cachedPrice > CalcTotalGold(CurrentPlayerIndex);
+    const int color = 128 + (tooExpensive ? C_2_Red : C_3_Gold); // the same byte again ends the colour
+    char text[256];
+    sprintf_s( text, repair ? L("Full gear repair service: %c%i%c gold") : L("Full identification service: %c%i%c gold"), color, cachedPrice, color );
+    Tooltip_SetOffsetTop();
+    Tooltip_AddLine( text, tooExpensive ? C_2_Red : C_0_White );
+    return true;
 }

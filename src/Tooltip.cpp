@@ -210,6 +210,18 @@ void __fastcall Tooltip_Clear()
     memset(&g_TooltipClearRect, 0, sizeof(g_TooltipClearRect));
 }
 
+// ---- (thmod) ---------------------------------------------------------------------------
+bool Tooltip_IsEmpty()
+{
+    return TooltipLines.empty();
+}
+
+void Tooltip_RemoveLines()
+{
+    TooltipLines.clear();
+    TooltipWidth = 0;
+}
+
 // ---- th2 -------------------------------------------------------------------------------
 void __fastcall Tooltip_AddLine( const char* text, int color )
 {

@@ -2766,6 +2766,9 @@ void __fastcall TalkToTowner(int playerIndex, int townerIndex)
 	if (HasTrait(playerIndex, TraitId::Leper) && not(towner.TownerIdentificator, TI_7_GILLIAN, TI_9_COWS)) {
 		return;
 	}
+	if( TownerService_Arrived(townerIndex) ){ // (thmod) Shift + click: identify / repair everything at once
+		return;
+	}
 	switch (towner.TownerIdentificator) {
 	case TI_0_GRISWOLD:					GriswoldGreeting(playerIndex, townerIndex);	return;
 	case TI_1_PEPIN:					PepinGreeting(playerIndex, townerIndex);		return;

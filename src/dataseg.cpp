@@ -1190,6 +1190,7 @@ char* OnScreenMessages[120] = {
 /* 111	*/	"Only arena is available in Coliseum mode",
 /* 112	*/	"Exit portal has arrived",
 /* 113	*/	"Mission failed!",
+/* 114	*/	"Not enough gold", // (thmod)
 };
 
 int IsFastWalkEnabled = 0;
