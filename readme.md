@@ -68,7 +68,7 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 
 ![Custom config settings ingame](/github-repo-assets/img/custom-config-menu.png)
 
-10. Quick character info on ~ hotkey
+10. **Quick character info on ~ hotkey**
 
 * Shows much more info
 * Allows to quickly share build info with others
@@ -76,7 +76,7 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 
 ![Quick character info](/github-repo-assets/img/quick-info-char.png)
 
-11. Custom bottom HUD/UI ingame
+11. **Custom bottom HUD/UI ingame**
 
 * Comes with two versions: with no black box and compact
 * Both versions uses tooltips as replacements for infos about chests/shrines/barells etc.
@@ -84,15 +84,20 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 ![Custom HUD 01](/github-repo-assets/img/custom-bottom-hud-01.png)<br>
 ![Custom HUD 02](/github-repo-assets/img/custom-bottom-hud-02.png)
 
-12. Three, new custom made quest markers
+12. **Three, new custom made quest markers**
 
 * Comes in two versions - static and animated
 
-13. Corner minimap
+13. **Corner minimap**
 
 POE-like corner minimap, with zooming option.
 
 ![Corner minimap](/github-repo-assets/img/corner-minimap.png)
+
+14. **Quick identify-all and repair-all** (repair-all works only on equiped items)
+
+* Trigger by shift + left mouse click
+* If you press shift and hover on Cain or Griswold, the tooltip will show total cost for the service
 
 ### Mechanics:
 
