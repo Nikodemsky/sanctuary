@@ -88,6 +88,12 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 
 * Comes in two versions - static and animated
 
+13. Corner minimap
+
+POE-like corner minimap, with zooming option.
+
+![Corner minimap](/github-repo-assets/img/corner-minimap.png)
+
 ### Mechanics:
 
 01. **New GC for Hydramancer - Inquisitor's favour**, converts Acid element to holy one for hydras;
