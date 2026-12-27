@@ -172,7 +172,6 @@ _________________
 - [ ] Further improvements to Monster tracking on the minimap
 - [ ] Update languages packs with missing strings
 - [ ] Custom crit sounds (ideally, for each weapon type)
-- [ ] Minimap in top-right corner of the screen, as an option
 
 ## Under Consideration
 
@@ -233,6 +232,7 @@ and more.
 - [x] ~~Allow destroying barrels with arrows in normal diff ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575349238483648533))~~ done: https://github.com/Nikodemsky/sanctuary/pull/23
 - [x] ~~Redesign of the ingame UI (the always visible one)~~ done: https://github.com/Nikodemsky/sanctuary/pull/26 / https://github.com/Nikodemsky/sanctuary/pull/27
 - [x] ~~Quick identify-all and repair-all through hotkeys (for example shift+lclick)~~ done: https://github.com/Nikodemsky/sanctuary/pull/29
+- [x] ~~Minimap in top-right corner of the screen, as an option~~ done: https://github.com/Nikodemsky/sanctuary/pull/30
 
 _________________
 
@@ -268,13 +268,13 @@ _________________
 
 Currently on the scope:
 
-1. Ground work for v.10 of the mod
+1. Ground work for v0.10 of the mod
 
 > [!NOTE]
 > Siegemaster is currently on hold and is temporarily hidden.<br>
 > As for now there was just some ground-work and aside from that, it was just classic Guardian class, gonna get back to him sometime later - ideally, as whole new class.
 
-\+ sometime in the future, update mod base along with newly provided source (for now latest is v.744).
+\+ sometime in the future, update mod base along with newly provided source (for now latest is v.774).
 
 _________________
 
