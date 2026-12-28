@@ -183,6 +183,9 @@ _________________
 - [ ] Further improvements to Monster tracking on the minimap
 - [ ] Update languages packs with missing strings
 - [ ] Custom crit sounds (ideally, for each weapon type)
+- [ ] Further optimizations on native TH assets package - meaning mostly duplicates removal at this point
+- [ ] Blender export template for easy batching of spritesheets
+- [ ] Share source models/anims for easy edits
 
 ## Under Consideration
 
@@ -198,7 +201,6 @@ _________________
 - [ ] High-level drops
 - [ ] Custom works on Gladiatrix, possibly give better chance to drop sigils, in certain circumstances
 - [ ] Custom works on Psion
-- [ ] Custom sprites for characters, along with Blender export template for easy batching of spritesheets
 - [ ] Custom UI icons for vulnerabilities
 - [ ] New biomes
 - [ ] New monsters (with custom/unique sprites)
@@ -212,6 +214,7 @@ _________________
 - [ ] Battle log ([via suggestion on TH4 Discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1575430028798468129))
 - [ ] Shared stash/loot for Multiplayer
 - [ ] Cow level
+- [ ] Playable succub [initial idea](https://discord.com/channels/1261720897975357460/1486246939769962558/1587199632172257382)
 
 <br>
 and more.
@@ -270,9 +273,16 @@ Sure. Not saying, it WILL be implemented, but I happily consider anything put as
 
 <details>
 <summary>Progression feels different, than in vanilla TH4 - is that normal?</summary>
-Yes, by design. As player, I operate on different principle - fully developed character shouldn't take year+ to grind in my opinion; progression shouldn't be crippled by sudden difficulty spike, but rather new content to finish, that you would actually like to repeat/farm.
+Yes, by design. As player, I operate on different principle - fully developed character shouldn't take year+ to grind in my opinion;<br>
+progression shouldn't be crippled by sudden difficulty spike, but rather through new content to finish, that you would actually like to repeat/farm.
 </details>
 
+<details>
+<summary>Why Coliseum, Dark Campaign, Outbreak and Classic modes are not available?</summary>
+I don't really play those modes and it's hard to support something you don't really care that much about.<br>
+Also it means cleaner code, smaller assets package and simpler logic when introducing new things.<br>
+Those have been removed in v0.10 and <ins>will not be comming back</ins>.
+</details>
 _________________
 
 ### Roadmap
