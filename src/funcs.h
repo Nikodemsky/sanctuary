@@ -746,6 +746,7 @@ int  GetRandomBaseForLowQualityObjectDrop( );//	Item
 int __fastcall RndTypeItems( int itemCode, int magicCode, int qlvl, int flag = 0, bool minQlvlLimit = false, uchar specialization = 0 );//	Item		
 int __fastcall SelectRandomUnique( int itemIndex, int qlvl, int chanceInProcent, int allowDuplicate	);//	Item		
 void __fastcall GetUniqueItem( int itemIndex, int uniqueItemIndex	);//	Item		
+constexpr int UniqMidasEye = 1405; // (thmod) set helm, base item depends on the class (MidasEyeBase), so RecreateItem keeps the saved base
 int __fastcall SpawnUnique( int uniqueItemIndex, int xPos, int yPos, bool sendMsg = false, int baseId = -1	);//	Item		
 void __fastcall SetRandomDurability( int itemIndex	);//	Item		
 void __fastcall SetupAllItems( int itemIndex, int baseItemIndex, i64 seed, int qlvl, int chanceInProcent, int IsGoodMagicItem, int allowDup, int pregen, bool identified, int playerMask, int magicFind, int rare, int genVersion, int uniqIndex, uchar difficulty, uchar magicLevel = 0  );//	Item

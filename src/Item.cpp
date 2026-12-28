@@ -10039,7 +10039,8 @@ void __fastcall GetUniqueItem(int itemIndex, int uniqueItemIndex) // #unique ite
 	for( int i = 0; i < uniq.effectCount; i++ ){
 		Item_ApplyAffix(item, uniq.Effect[i], 0, 0, 1, i, 0, 0, false);
 	}
-	if( uniq.uniqueGraphics >= 0 ) item.GraphicValue = uniq.uniqueGraphics;
+	const bool keepBaseGraphics = uniqueItemIndex == UniqMidasEye && item.baseItemIndex == 558; // (thmod) mages: Sage Hood look instead of the crown
+	if( uniq.uniqueGraphics >= 0 && ! keepBaseGraphics ) item.GraphicValue = uniq.uniqueGraphics;
 
 	// female classes (Archer / Rogue)
 	if (is(Players[CurrentPlayerIndex].ClassID, PC_1_ARCHER, PC_4_ROGUE)) {
@@ -10556,6 +10557,7 @@ void __fastcall RecreateItem( int itemIndex, short baseItemIndex, int dropType, 
 		item.SetSeed(seed, genVersion);
 	}else if( dropType & D_UNIQ ){
 		#if ! CHEATS
+		if( uniqIndex != UniqMidasEye || BaseItems[baseItemIndex].ItemCode != IC_7_HELM ) // (thmod) Midas' Eye is made on a helm of the class
 		baseItemIndex = UniqueItems[ uniqIndex ].baseId;
 		#endif
 		item.SetSeed(seed, genVersion);

@@ -4998,6 +4998,63 @@ void SpecifiedUniqueDrop(int monsterIndex, bool sendMsg) // #boss unique drops
 	SpawnUnique( uniqIndex, monster.Row, monster.Col, sendMsg );
 }
 
+//----- (thmod) -----------------------------------------------------------
+// Midas' Finery: separate chance for a set piece from any boss that is deep enough for it.
+// Independent of the base item / unique line roll, so every class that can wear the piece can get it.
+// The piece is made on UniqueItem::baseId, so that base has to be wearable by the class.
+// The only exception is Midas' Eye: no helm fits all classes, see MidasEyeBase.
+static const int MidasDropUniques[] = {
+	1622, // Midas' Terret
+	UniqMidasEye,
+};
+constexpr int MidasDropChance = 10; // out of 1000 per boss, raised by magic find like the boss unique chance
+
+// Base helm of Midas' Eye for the current player, -1 if the class can't wear any
+static int MidasEyeBase()
+{
+	const Player& player = Players[CurrentPlayerIndex];
+	if( player.gameChanger & BIT(GC_29_ENCLAVE_SOLDIER) ) return -1; // no helm slot
+	if( HasTrait(CurrentPlayerIndex, TraitId::Mamluk) ) return 1403; // Turban Cap
+	static const int helms[] = {
+		640, 648, 656, 841, // Galea: Secutor, Murmillo, Thraex, Dimachaerus
+		890, // Scare Mask: Executioner (Iron Hat is forbidden for exiles)
+		49,  // Iron Hat: warriors, savages
+		723, // Wood Mask: monks
+		782, // Steel Cap: rogues
+		41,  // Circlet: archers
+		558, // Sage Hood: mages
+	};
+	for( int baseId : helms ){
+		if( CheckBaseItemClassReq( CurrentPlayerIndex, baseId ) ) return baseId;
+	}
+	return -1;
+}
+
+static void MidasSetDrop( int monsterIndex, bool sendMsg )
+{
+	const Monster& monster = Monsters[monsterIndex];
+	if( ! monster.newBossId ) return;
+
+	const int bossQlvl = MonsterDropLevel( monsterIndex ) + 4; // +4 as for usual boss drops, see SetupAllItems
+	int pieces[ countof(MidasDropUniques) ], bases[ countof(MidasDropUniques) ];
+	int piecesCount = 0;
+	for( int uniqIndex : MidasDropUniques ){
+		const UniqueItem& uniq = UniqueItems[uniqIndex];
+		const int baseId = uniqIndex == UniqMidasEye ? MidasEyeBase() : uniq.baseId;
+		if( baseId >= 0 && bossQlvl >= uniq.qualityLevel && CheckBaseItemClassReq( CurrentPlayerIndex, baseId ) ){
+			pieces[piecesCount] = uniqIndex;
+			bases[piecesCount++] = baseId;
+		}
+	}
+	if( ! piecesCount ) return;
+
+	const int chance = MidasDropChance + MidasDropChance * Players[CurrentPlayerIndex].magicFind / 400;
+	if( RNG(1000) < chance ){
+		const int i = RNG(piecesCount);
+		SpawnUnique( pieces[i], monster.Row, monster.Col, sendMsg, bases[i] );
+	}
+}
+
 // {Na-Krul drop was here}. BOSS DROPS routine ( # drops from bosses, # boss drop, # sierra magic drop, # unique drop )
 //----- (0043D4E1) --------------------------------------------------------
 void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
@@ -5024,6 +5081,7 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 	// new unique drop type
 	if ( (!(player.gameChanger & BIT(GC_14_CLEAN_HANDS))) && (!(player.gameChanger & BIT(GC_9_NIGHT_KIN))) && (!HasTrait(CurrentPlayerIndex, TraitId::Barbarian)) ) {
 		SpecifiedUniqueDrop(monsterIndex, sendMsg);
+		MidasSetDrop(monsterIndex, sendMsg); // (thmod)
 	}
 
     if( monster.newBossId ){        
