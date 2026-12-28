@@ -178,7 +178,6 @@ _________________
 - [ ] Show current debuffs as icons or text infos in UI
 - [ ] Further works on Siegemaster (as of now, it's just baseline)
 - [ ] Rebalance paladin (mostly hammers)
-- [ ] Make Midas set actually fully obtainable
 - [ ] Lift ban on moving spells after fully clearing quest area (idea from StArchon/Godroll)
 - [ ] Further improvements to Monster tracking on the minimap
 - [ ] Update languages packs with missing strings
@@ -247,7 +246,7 @@ and more.
 - [x] ~~Redesign of the ingame UI (the always visible one)~~ done: https://github.com/Nikodemsky/sanctuary/pull/26 / https://github.com/Nikodemsky/sanctuary/pull/27
 - [x] ~~Quick identify-all and repair-all through hotkeys (for example shift+lclick)~~ done: https://github.com/Nikodemsky/sanctuary/pull/29
 - [x] ~~Minimap in top-right corner of the screen, as an option~~ done: https://github.com/Nikodemsky/sanctuary/pull/30
-
+- [x] ~~Make Midas set actually fully obtainable~~ done: https://github.com/Nikodemsky/sanctuary/pull/31
 _________________
 
 ### Known issues
