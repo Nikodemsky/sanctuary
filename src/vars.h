@@ -1694,6 +1694,7 @@ extern uchar const* virtualshader;
 extern int FullscreenFX;
 extern bool RandomizeSPQuests;
 extern bool NpcSign;
+extern int ScreenshotFormat;    // (Sanctuary) Config.cpp; 1 GIF, 2 PNG -- dx_utility.cpp SaveScreenShot
 extern int QuestMarkerType;     // (Sanctuary) Config.cpp; 0 the bubble, 1 ... 6 the marks of NpcMarkPixel.hlsl -- dx_utility.cpp NpcMark_Present
 extern bool ShowObjectsOnMiniMap;
 extern bool BlueTownPortal;

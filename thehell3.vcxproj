@@ -240,6 +240,9 @@
     <ClCompile Include="src\ConfigTemplate.cpp" />
     <ClCompile Include="src\IniFile.cpp" />
     <ClCompile Include="src\OptionsMenu.cpp" />
+    <ClCompile Include="src\ScreenShotPng.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="src\InventoryPanel.cpp" />
     <ClCompile Include="src\Item.cpp" />
     <ClCompile Include="src\Lights.cpp" />
@@ -376,6 +379,7 @@
     <ClInclude Include="src\multi.h" />
     <ClInclude Include="src\reflect.h" />
     <ClInclude Include="src\ScreenShotMaker.h" />
+    <ClInclude Include="src\ScreenShotPng.h" />
     <ClInclude Include="src\serialize.h" />
     <ClInclude Include="src\structs.h" />
     <ClInclude Include="src\sync.h" />

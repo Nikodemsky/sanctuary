@@ -115,6 +115,7 @@ add_executable(th2
         src/GameModes.cpp
         src/vorbis.cpp
         src/ScreenShotMaker.cpp
+        src/ScreenShotPng.cpp
         src/Crafting.cpp
         )
 

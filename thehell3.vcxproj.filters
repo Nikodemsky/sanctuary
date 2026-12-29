@@ -129,6 +129,9 @@
     <ClCompile Include="src\ConfigTemplate.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\ScreenShotPng.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\OptionsMenu.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -583,6 +586,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="tools\version.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ScreenShotPng.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\ScreenShotMaker.h">
