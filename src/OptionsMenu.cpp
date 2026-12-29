@@ -35,6 +35,7 @@ namespace {
 	const Choice fullscreenChoices[] = { { "winon", "Borderless", 0 }, { "on", "Fullscreen", 1 }, { "winoff", "Window", 2 }, { nullptr } }; // enum WindowMode; "off": see WindowModeFromText
 	const Choice AntialiasingChoices[] = { { "off", "Off", 0 }, { "fxaa", "FXAA", 1 }, { "smaa", "SMAA", 2 }, { nullptr } };
 	const Choice GrassResolutionChoices[] = { { "0", "High", 0 }, { "1", "Medium", 1 }, { "2", "Low", 2 }, { nullptr } };
+	const Choice ScreenshotFormatChoices[] = { { "png", "PNG", 2 }, { "gif", "GIF", 1 }, { nullptr } };
 	const Choice QuestMarkerTypeChoices[] = { { "0", "Default", 0 }, { "1", "Exclamation mark - static", 1 }, { "2", "Exclamation mark - animated", 2 }, { "3", "Crown - static", 3 }, { "4", "Crown - animated", 4 }, { "5", "Star - static", 5 }, { "6", "Star - animated", 6 }, { nullptr } };
 	const Choice FullscreenFXChoices[] = { { "0", "None", 0 }, { "1", "Vignette", 1 }, { "2", "Fog of war", 2 }, { "3", "Both", 3 }, { "5", "Bloom", 5 }, { nullptr } };
 	const Choice RetroModeChoices[] = { { "0", "Off", 0 }, { "1", "Game Boy", 1 }, { "2", "Game Boy Pocket", 2 }, { "3", "Virtual Boy", 3 }, { "4", "CGA", 4 }, { "5", "EGA", 5 }, { "6", "C64", 6 }, { "7", "NES", 7 }, { "8", "Amber monitor", 8 }, { "9", "Green monitor", 9 }, { "10", "Sepia", 10 }, { "11", "1-bit Mac", 11 }, { "12", "Newspaper", 12 }, { "13", "Pixelate", 13 }, { "14", "PS1", 14 }, { "15", "PC-98", 15 }, { "16", "ZX Spectrum", 16 }, { "17", "ASCII", 17 }, { "18", "Teletext", 18 }, { "19", "VHS", 19 }, { nullptr } };
@@ -67,6 +68,7 @@ namespace {
 	{ 1, OT_BOOL, AT_ONCE, "DynamicZoom", "Zoom the view with the mouse wheel", "The wheel then no longer changes your spell." },
 	{ 1, OT_BOOL, AT_LOAD, "ForceZoom", "Forced Zoom", "Always zoomed in. Not together with the mouse wheel zoom." },
 	{ 1, OT_NUMBER, AT_ONCE, "ScreenCenterUserShiftVertical", "View shift", "Moves the view up or down by up to 2 tiles.", nullptr, -2, 2, 1 },
+	{ 1, OT_CHOICE, AT_ONCE, "ScreenshotFormat", "Screenshot format", "PNG: exactly what you see. GIF: the old way, 256 colours.", ScreenshotFormatChoices },
 	{ 1, OT_BOOL, AT_ONCE, "LowCpuUsage", "Reduce processor load", "Cooler and quieter, but movement can be less smooth." },
 	{ 1, OT_BOOL, AT_ONCE, "BackgroundDraw", "Keep drawing in the background", "The game stays visible while another window is active." },
 	{ 1, OT_BOOL, AT_RESTART, "LimitCpuCore", "Limit CPU cores", "Uses only one core. Try it if a save cannot be loaded." },

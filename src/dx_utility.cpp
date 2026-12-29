@@ -2,6 +2,7 @@
 #ifndef OLD_PCX_SCREENSHOT
 #include "ScreenShotMaker.h"
 #endif
+#include "ScreenShotPng.h" // (Sanctuary)
 #include "AnimOrbs.h"
 #include "MenuPortrait.h"
 #include "ItemOverlay.h"
@@ -4348,8 +4349,8 @@ int CurCursorHeight;
 unsigned char CursorImage[1920 + MaxItemCellWidth_4 * CELL_SIZE * MaxItemCellHeight_7 * CELL_SIZE];
 
 //----- PCX & GIF ------------------------------------------------------------------------
-enum PIC_FORMAT { PF_PCX = 0, PF_GIF = 1 };
-int ScreenshotFormat = PF_GIF;
+#define SHOT_NAME "screenshots\\S_scrn" // (Sanctuary) folder and start of the name, in the game folder; then 4 digits
+enum PIC_FORMAT { PF_PCX = 0, PF_GIF = 1, PF_PNG = 2 }; // ScreenshotFormat, Config.cpp
 
 struct PcxHeader
 {
@@ -4683,10 +4684,12 @@ uint GetCooperativeLevel()
 int DoMenuScreenShot, ShotPitch, ShotStartingX, ShotStartingY, ShotWidth, ShotHeight;
 uchar* ShotSrc;
 PALETTEENTRY* ShotPalette;
+static bool IsPngShotWanted = false; // (Sanctuary) taken from the next finished frame, ConvertPaletteSurfaceToTrueColor
 
 //----- (00403368) --------------------------------------------------------
 void SaveScreenShot()
 {
+	if( ScreenshotFormat == PF_PNG ){ IsPngShotWanted = true; return; } // (Sanctuary)
 #ifdef OLD_PCX_SCREENSHOT
 	bool retVal;
 	char FileName[260];
@@ -4982,7 +4985,8 @@ HANDLE __fastcall CreateScreenShot(char(&pOutputFilename)[MAX_PATH])
 	uchar Dst[10000];      // [sp+124h] [bp-64h]@1
 	struct _finddata_t a2; // [sp+Ch] [bp-17Ch]@1
 	memset(Dst, 0, sizeof(Dst));
-	v5 = _findfirst(ScreenshotFormat ? "THscrn????.gif" : "THscrn????.PCX", &a2);
+	CreateDirectoryA("screenshots", 0); // (Sanctuary) fails when it is there already: fine
+	v5 = _findfirst(SHOT_NAME "????.*", &a2); // (Sanctuary) was THscrn; one numbering for all formats
 	v2 = v5;
 	if (v5 != -1) {
 		do {
@@ -4996,6 +5000,7 @@ HANDLE __fastcall CreateScreenShot(char(&pOutputFilename)[MAX_PATH])
 				}
 			}
 		} while (!_findnext(v2, &a2));
+		_findclose(v2);
 	}
 	snapshotIdx = 0;
 	while (Dst[snapshotIdx]) {
@@ -5003,7 +5008,7 @@ HANDLE __fastcall CreateScreenShot(char(&pOutputFilename)[MAX_PATH])
 		if (snapshotIdx >= sizeof(Dst))
 			return INVALID_HANDLE_VALUE;
 	}
-	sprintf(pOutputFilename, ScreenshotFormat ? "THscrn%04d.gif" : "THscrn%04d.PCX", snapshotIdx);
+	sprintf(pOutputFilename, ScreenshotFormat == PF_PNG ? SHOT_NAME "%04d.png" : ScreenshotFormat ? SHOT_NAME "%04d.gif" : SHOT_NAME "%04d.PCX", snapshotIdx);
 	if (ScreenshotFormat) {
 		return 0;
 	}
@@ -6185,6 +6190,27 @@ static bool D3dLostDeviceResetAllowed()
 	return allowed;
 }
 
+//----- (Sanctuary) -------------------------------------------------------
+// The name for a wanted PNG screenshot, false if none is wanted. The file of the previous one may not be on the disk
+// yet (it is written by a thread), so a name is never given twice.
+static bool TakePngShotName(char(&fileName)[MAX_PATH])
+{
+	static int lastNumber = -1;
+	if (!IsPngShotWanted) return false;
+	IsPngShotWanted = false;
+	if (CreateScreenShot(fileName) == INVALID_HANDLE_VALUE) return false; // all 10000 are taken
+	int number = atoi(fileName + sizeof(SHOT_NAME) - 1);
+	if (number <= lastNumber) {
+		number = lastNumber;
+		do {
+			if (++number > 9999) return false;
+			sprintf(fileName, SHOT_NAME "%04d.png", number);
+		} while (GetFileAttributesA(fileName) != INVALID_FILE_ATTRIBUTES);
+	}
+	lastNumber = number;
+	return true;
+}
+
 //----- (th2) -------------------------------------------------------------
 LPDIRECTDRAWSURFACE __fastcall ConvertPaletteSurfaceToTrueColor(uchar* src)
 {
@@ -6251,6 +6277,10 @@ LPDIRECTDRAWSURFACE __fastcall ConvertPaletteSurfaceToTrueColor(uchar* src)
 		case 16: drawPixels<ushort, 32, 64, 32, 5, 11>(startingX, startingY, src, dst, dstPitch, srcPitch, srcWidth, srcHeight, screenPalette); break;
 		case 32: drawPixels<uint, 256, 256, 256, 8, 16>(startingX, startingY, src, dst, dstPitch, srcPitch, srcWidth, srcHeight, screenPalette); break;
 		}
+		if (DoMenuScreenShot && ScreenshotFormat == PF_PNG) { SaveScreenShot(); DoMenuScreenShot = 0; } // (Sanctuary)
+		char pngName[MAX_PATH];
+		if (TakePngShotName(pngName))
+			PngShot_FromMemory(dst, dstPitch, srcWidth, srcHeight, pixelFormat == 32 ? PNGSHOT_X8R8G8B8 : pixelFormat == 16 ? PNGSHOT_R5G6B5 : PNGSHOT_X1R5G5B5, pngName);
 		ScreenSurface32Back->Unlock(0);
 		// blit/flip on screen
 		POINT p = { 0, 0 };
@@ -6322,6 +6352,10 @@ LPDIRECTDRAWSURFACE __fastcall ConvertPaletteSurfaceToTrueColor(uchar* src)
 			}
 			if (!OnlySecondWin) D3dDevice->EndScene();
 			if (second) SecDevice->EndScene();
+			if (ok == 1) { // (Sanctuary) the picture is ready: orbs, icons, map and post effects are in it
+				char pngName[MAX_PATH];
+				if (TakePngShotName(pngName)) PngShot_FromBackBuffer(OnlySecondWin ? SecDevice : D3dDevice, pngName);
+			}
 			//(rt) if( Vsync && (BigWin || !IsFullScreen) ) DirectDrawPtr->WaitForVerticalBlank( DDWAITVB_BLOCKBEGIN, 0 ); // vsync attempt for windowed mode, not very good
 			HRESULT pres = OnlySecondWin ? D3D_OK : D3dDevice->Present(NULL, NULL, (D3dRef && !gbRunGame && !VideoWindowExists) ? DlgHwnd : NULL, NULL);
 			if (second) SecDevice->Present(NULL, NULL, SecWnd, NULL);
