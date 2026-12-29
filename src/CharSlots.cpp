@@ -9,7 +9,7 @@ int gbSaveFileExists;
 const int SaveSignature         = 'HEL4'; // HELF - th1, HEL2 - th2, HEL3 - th3, HEL4 - th4
 const int SaveSignatureReverse  = '4LEH';
 
-char* SaveFolders[2] = { "th4_save_sp\\", "th4_save_mp\\" };
+char* SaveFolders[2] = { "sanctuary_save_sp\\", "sanctuary_save_mp\\" };
 char SaveFile_Hero[]       = "hero";
 char SaveFile_Stash[]      = "stash";
 char SaveFile_DunTemp[]    = "templ%03d";
@@ -42,7 +42,7 @@ char* SaveFolderName()
 //----- (th4) -------------------------------------------------------------
 char* SaveArchiveName() // TODO: change to scan and parse by file extentions (not name mask) in new savefile engine (naming/parsing/safe saving)
 {
-	char* name = MaxCountOfPlayersInGame == 1 ? "%s%sth4sp_%d.ssv" : "%s%sth4mp_%d.msv";
+	char* name = MaxCountOfPlayersInGame == 1 ? "%s%ssanctuary_sp_%d.ssv" : "%s%ssanctuary_mp_%d.msv";
 	return name;
 }
 

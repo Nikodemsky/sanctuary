@@ -62,7 +62,7 @@ static bool SharedStashEnabled = false;       // SharedStash config option as it
 static constexpr int SharedStash_TabCostMultiplier = 3; // a shared tab costs 3x its personal equivalent
 static constexpr uint SharedStashSignature = 'TSHS';
 static constexpr uint SharedStashFileVersion = 1;
-static const char SharedStashFileName[] = "th4_shared_stash.sss";
+static const char SharedStashFileName[] = "sanctuary_shared-stash.sss";
 
 // Every hero property read by the item generator (RecreateItem and everything it calls)
 struct SharedStashOwner
