@@ -214,6 +214,7 @@ _________________
 - [ ] Shared stash/loot for Multiplayer
 - [ ] Cow level
 - [ ] Playable succub [initial idea](https://discord.com/channels/1261720897975357460/1486246939769962558/1587199632172257382)
+- [ ] "Preview" of what's behind active town portal [initial idea](https://discord.com/channels/1261720897975357460/1290074250853748779/1587311396721397913) - not sure how reliable would be the screenshot in portal, since the visible area is limited already but thing like "XX enemies nearby" seems doable, technically
 
 <br>
 and more.
