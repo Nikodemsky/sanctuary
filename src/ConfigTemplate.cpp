@@ -107,6 +107,7 @@ set OriginalLightLevels on // on by default, this option returns level lighting 
 set lovecraft off // off by default, this option makes you see monsters only when they are in radius of 3 tiles of closer (and in line of sight of course)
 set RelixToScrolls off // off by default, this option will replace all relict icons with scroll pics (just like it was in OG)
 set DisplayMonstersLeft off // off by default, if activated it will display monster counter left in all dungeons (does not work in Coliseum and Town)
+set LootCount off // items lying on the explored part of the level, under the monster counter: off, total = one number without gold, detailed = normal, magic, elixirs, books, unique (with sets) and the sum of gold. Hidden in town. Default is off.
 set FullscreenFX 0 // no additional visual effects ("0"), Vignette effect ("1"), fog of war ("2"), both 1+2 ("3"), bloom effect ("5")
 set PixelLight on // on by default, this activates per pixel lighting that produces smoother illumination. it's a little taxing on CPU as well, set to off to go back to per-tile lighting
 set MultiThreadPixelLight on // on by default (works only if PixelLight option is activated), it uses multiple cores in CPU, improving performance of Pixel Lighting

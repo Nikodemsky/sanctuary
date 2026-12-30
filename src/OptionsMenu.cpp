@@ -36,6 +36,7 @@ namespace {
 	const Choice AntialiasingChoices[] = { { "off", "Off", 0 }, { "fxaa", "FXAA", 1 }, { "smaa", "SMAA", 2 }, { nullptr } };
 	const Choice GrassResolutionChoices[] = { { "0", "High", 0 }, { "1", "Medium", 1 }, { "2", "Low", 2 }, { nullptr } };
 	const Choice ScreenshotFormatChoices[] = { { "png", "PNG", 2 }, { "gif", "GIF", 1 }, { nullptr } };
+	const Choice LootCountChoices[] = { { "off", "Off", 0 }, { "total", "Total", 1 }, { "detailed", "Detailed", 2 }, { nullptr } };
 	const Choice QuestMarkerTypeChoices[] = { { "0", "Default", 0 }, { "1", "Exclamation mark - static", 1 }, { "2", "Exclamation mark - animated", 2 }, { "3", "Crown - static", 3 }, { "4", "Crown - animated", 4 }, { "5", "Star - static", 5 }, { "6", "Star - animated", 6 }, { nullptr } };
 	const Choice FullscreenFXChoices[] = { { "0", "None", 0 }, { "1", "Vignette", 1 }, { "2", "Fog of war", 2 }, { "3", "Both", 3 }, { "5", "Bloom", 5 }, { nullptr } };
 	const Choice RetroModeChoices[] = { { "0", "Off", 0 }, { "1", "Game Boy", 1 }, { "2", "Game Boy Pocket", 2 }, { "3", "Virtual Boy", 3 }, { "4", "CGA", 4 }, { "5", "EGA", 5 }, { "6", "C64", 6 }, { "7", "NES", 7 }, { "8", "Amber monitor", 8 }, { "9", "Green monitor", 9 }, { "10", "Sepia", 10 }, { "11", "1-bit Mac", 11 }, { "12", "Newspaper", 12 }, { "13", "Pixelate", 13 }, { "14", "PS1", 14 }, { "15", "PC-98", 15 }, { "16", "ZX Spectrum", 16 }, { "17", "ASCII", 17 }, { "18", "Teletext", 18 }, { "19", "VHS", 19 }, { nullptr } };
@@ -136,6 +137,7 @@ namespace {
 	{ 4, OT_BOOL, AT_ONCE, "alwaysHighlightSummons", "Always outline your minions", "Easier to tell your minions from enemies." },
 	{ 4, OT_BOOL, AT_ONCE, "Show_Reflect_Layers", "Show remaining Reflect charges", "A number on the Reflect icon above your hero." },
 	{ 4, OT_BOOL, AT_ONCE, "DisplayMonstersLeft", "Show number of enemies left", "Counts the enemies left on the current level." },
+	{ 4, OT_CHOICE, AT_ONCE, "LootCount", "Loot count", "Items on the ground in the explored part of the level.", LootCountChoices },
 	{ 4, OT_BOOL, AT_ONCE, "showBreakWarning", "Warn when your items are about to break", "A text above your hero." },
 	{ 4, OT_BOOL, AT_ONCE, "ShowPlayerAuraHitVisual", "Show hits of damaging auras", "Psion, Holy Templar and Devastator." },
 

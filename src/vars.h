@@ -1900,6 +1900,7 @@ extern bool OnScreenTextOutline;
 extern bool DropRares;
 extern bool RelixToScrolls;
 extern bool DisplayMonstersLeft;
+extern int LootCount;           // (Sanctuary) Config.cpp; 0 off, 1 total, 2 detailed -- thehell2.cpp DrawInfoRight
 extern bool ShowMinionBars;
 extern bool TransmuteAllowExtra;
 extern bool TransmuteKeepItems;
