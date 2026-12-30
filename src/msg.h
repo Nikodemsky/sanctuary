@@ -133,6 +133,15 @@ struct TCmdPvP
 	bool IsPlayerEnemy;
 };
 
+// (Sanctuary) what is on the level behind a portal, see PortalInfo.cpp
+struct TCmdPortalInfo
+{
+	uchar   netCmdIndex;
+	uchar   portalIndex;
+	DUNGEON dungeon;
+	uchar   info[11]; // Portal::infoFlags and everything after it
+};
+
 struct TCmdWallRecast
 {
 	uchar netCmdIndex;
@@ -420,6 +429,7 @@ uint On_AWAKEGOLEM( const TCmdAwakeSummon* packet, int playerIndex );
 uint On_MONSTDAMAGE( const TCmdDamageMonster* packet, int playerIndex );
 uint On_MONSTACIDDOT(const TCmdAcidDotMonster* packet, int playerIndex);
 uint On_PVP(const TCmdPvP* packet, int playerIndex);
+uint On_PORTALINFO( const TCmdPortalInfo* packet, int playerIndex );
 uint On_PLRDEAD( const TCmdParam1* packet, int playerIndex );
 uint On_PLRDAMAGE( const TCmdDamage* packet, int playerIndex );
 uint On_OPENDOOR( const TCmdParam1* packet, int playerIndex );

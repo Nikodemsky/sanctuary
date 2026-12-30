@@ -2068,6 +2068,7 @@ void __fastcall InfoPanel_DrawLine(int line, char* text, bool centered, int info
 		return;
 	}
 
+	const int kern = GetTextWidth( text ) + (int)strlen( text ) < 288 ? 2 : 1; // (Sanctuary) closer letters before a long line gets cut; GetTextWidth counts 1 px after each
 	int offset = 0;
 	if (centered) {
 		int textLength = 0;
@@ -2075,11 +2076,11 @@ void __fastcall InfoPanel_DrawLine(int line, char* text, bool centered, int info
 			if( IsChiLead( (uchar)text[i] ) && IsChiTrail( (uchar)text[i+1] ) ){ // (th4) GB2312 pair
 				textLength += ( GameLanguage == LANG_HIN   // (th4) see HindiText.cpp
 				              ? HIN_Advance( ChiLetterID( (uchar)text[i], (uchar)text[i+1] ) - HIN_FIRST_ID, 0 )
-				              : CHI_CELL_W_SMALL ) + 2;
+				              : CHI_CELL_W_SMALL ) + kern;
 				i += 2;
 				continue;
 			}// (rt) Calculate the on-screen string length
-			textLength += FontWidthSmall[FontIndexSmall[Codepage[text[i]]]] + 2;
+			textLength += FontWidthSmall[FontIndexSmall[Codepage[text[i]]]] + kern;
 			i++;
 		}
 		if (textLength < 288) {
@@ -2091,21 +2092,21 @@ void __fastcall InfoPanel_DrawLine(int line, char* text, bool centered, int info
 		if( IsChiLead( (uchar)text[i] ) && IsChiTrail( (uchar)text[i+1] ) ){ // (th4) GB2312 pair
 			int chiId = ChiLetterID( (uchar)text[i], (uchar)text[i+1] );
 			offset += ( GameLanguage == LANG_HIN   // (th4) see HindiText.cpp
-			          ? HIN_Advance( chiId - HIN_FIRST_ID, 0 ) : CHI_CELL_W_SMALL ) + 2;
+			          ? HIN_Advance( chiId - HIN_FIRST_ID, 0 ) : CHI_CELL_W_SMALL ) + kern;
 			if (offset < 288) {
 				DrawLetter(surfaceOffset, chiId, CurFontColor);
 			}
 			surfaceOffset += ( GameLanguage == LANG_HIN   // (th4) must match the offset above
-			                 ? HIN_Advance( chiId - HIN_FIRST_ID, 0 ) : CHI_CELL_W_SMALL ) + 2;
+			                 ? HIN_Advance( chiId - HIN_FIRST_ID, 0 ) : CHI_CELL_W_SMALL ) + kern;
 			i += 2;
 			continue;
 		}
 		int currentLetter = FontIndexSmall[Codepage[text[i]]];
-		offset += FontWidthSmall[currentLetter] + 2;
+		offset += FontWidthSmall[currentLetter] + kern;
 		if (currentLetter && offset < 288) {
 			DrawLetter(surfaceOffset, currentLetter, CurFontColor);
 		}
-		surfaceOffset += FontWidthSmall[currentLetter] + 2;
+		surfaceOffset += FontWidthSmall[currentLetter] + kern;
 		i++;
 	}
 }

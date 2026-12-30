@@ -1630,10 +1630,20 @@ struct Portal
 	int  row;
 	int  col;
 	DUNGEON dungeon;
-	uchar dungeon_reserved;
-	uchar unused[10];
+	// (Sanctuary) the level behind the portal, see PortalInfo.cpp. These 11 bytes were unused and saved as zeros,
+	// so the save format does not change. All zeros = nothing known.
+	uchar  infoFlags;      // PIF_*
+	uchar  monstersAround; // within PortalInfoRange cells of the portal
+	uchar  lootBooks;
+	uchar  lootNormal;
+	uchar  lootMagic;
+	uchar  lootElixirs;
+	uchar  lootUnique;
+	uint   monstersLeft : 10;
+	uint   lootGold     : 22;
 };
-static_assert( sizeof(Portal) == 24, "sizeof Portal != 24, it stored in save file");
+enum { PIF_VALID = 1 };
+static_assert( offsetof(Portal, lootNormal) == 16 && sizeof(Portal) == 24, "sizeof Portal != 24, it stored in save file");
 
 // sizeof 144
 struct PlayerStatusMessage
