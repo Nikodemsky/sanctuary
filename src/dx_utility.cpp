@@ -5691,6 +5691,21 @@ static void ResolveRow(int row, const ResolveMTContext& ctx)
 	for (; col < ctx.width; ++col) {
 		dstRow[col] = rgbLUT[srcRow[col]] | (alphaRow ? ((uint)alphaRow[col] << 24) : 0u);
 	}
+	if (PortalTrueColour && ctx.srcOverlay) {
+		// (Sanctuary) full colours of personalized portals (PortalView.cpp): a word with A != 0 is the RGB of a pixel whose
+		// palette index is A; where the index is another one by now, something was drawn over it
+		const uint* const overlayRow = ctx.srcOverlay + (size_t)row * ctx.srcPitch;
+		const uint fade = (uint)PaletteFadeLevel;
+		for (int x = 0; x < ctx.width; x += 4) {
+			const int end = x + 4 <= ctx.width ? x + 4 : ctx.width;
+			if (end == x + 4 && _mm_movemask_epi8(_mm_cmpeq_epi32(_mm_srli_epi32(_mm_loadu_si128((const __m128i*)(overlayRow + x)), 24), _mm_setzero_si128())) == 0xFFFF) continue;
+			for (int i = x; i < end; ++i) {
+				const uint c = overlayRow[i];
+				if (c < 0x1000000 || c >> 24 != srcRow[i]) continue;
+				dstRow[i] = (alphaRow ? (uint)alphaRow[i] << 24 : 0u) | (((c & 0xFF00FF) * fade >> 8) & 0xFF00FF) | (((c & 0xFF00) * fade >> 8) & 0xFF00);
+			}
+		}
+	}
 	if (flagRow) {
 		// vignetting branch carrier: index >= 128 -> 255 (s4, §4.4)
 		col = 0;

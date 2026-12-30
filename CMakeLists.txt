@@ -114,6 +114,7 @@ add_executable(th2
         src/vorbis.cpp
         src/ScreenShotMaker.cpp
         src/PortalInfo.cpp
+        src/PortalView.cpp
         src/ScreenShotPng.cpp
         src/Crafting.cpp
         )

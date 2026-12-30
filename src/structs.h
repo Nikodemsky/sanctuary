@@ -1642,7 +1642,7 @@ struct Portal
 	uint   monstersLeft : 10;
 	uint   lootGold     : 22;
 };
-enum { PIF_VALID = 1 };
+enum { PIF_VALID = 1, PIF_VIEW_1 = 2, PIF_VIEW = 7 * PIF_VIEW_1 }; // PIF_VIEW: the picture of the biome 1 - 4 (PortalView.cpp), 0 = not chosen
 static_assert( offsetof(Portal, lootNormal) == 16 && sizeof(Portal) == 24, "sizeof Portal != 24, it stored in save file");
 
 // sizeof 144

@@ -242,6 +242,7 @@
     <ClCompile Include="src\IniFile.cpp" />
     <ClCompile Include="src\OptionsMenu.cpp" />
     <ClCompile Include="src\PortalInfo.cpp" />
+    <ClCompile Include="src\PortalView.cpp" />
     <ClCompile Include="src\ScreenShotPng.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>

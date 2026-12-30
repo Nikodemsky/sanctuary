@@ -76,6 +76,7 @@ set panel off // set to 'on' to see blue mana orb instead of black
 set potion off // set to 'on' to see blue mana potions (this should also make dexterity elixir black for distinction)
 set original_palettes off // set to 'on' if you want level color palettes get back to original
 set BlueTownPortal off // set to 'on' if you want town portal to be blue, otherwise it will be yellow (off by default)
+set PersonalizedPortals off // set to 'on' to see the place a town portal leads to inside it (off by default). In full colours with EnrichedLightUltra
 set mapblend on // map transparency on/off (on by default)
 set showNumbersOnHealth on // toggle forced display of life info on life orb
 set showNumbersOnMana on // toggle forced display of mana info on mana orb

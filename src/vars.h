@@ -1698,6 +1698,8 @@ extern int ScreenshotFormat;    // (Sanctuary) Config.cpp; 1 GIF, 2 PNG -- dx_ut
 extern int QuestMarkerType;     // (Sanctuary) Config.cpp; 0 the bubble, 1 ... 6 the marks of NpcMarkPixel.hlsl -- dx_utility.cpp NpcMark_Present
 extern bool ShowObjectsOnMiniMap;
 extern bool BlueTownPortal;
+extern bool PersonalizedPortals;// (Sanctuary) PortalView.cpp
+extern bool PortalTrueColour;// PortalView.cpp
 extern bool BackgroundSound;
 extern bool BackgroundDraw;
 extern bool NewShortcuts;

@@ -157,6 +157,7 @@ int ScreenshotFormat = 2;    // (Sanctuary) 1 GIF (256 colours, the old way), 2 
 int QuestMarkerType = 0;     // (Sanctuary) the look of the NpcSign mark: 0 the "!" bubble, 1 / 2 exclamation mark, 3 / 4 crown, 5 / 6 star (still / moving) -- dx_utility.cpp NpcMark_Present
 bool ShowObjectsOnMiniMap = false;
 bool BlueTownPortal = false;
+bool PersonalizedPortals = false; // (Sanctuary) PortalView.cpp
 bool NewShortcuts = true;
 bool SkipUnusableSpells = true;
 bool MoreManualHotkeys = true;
@@ -347,6 +348,7 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_INT, "QuestMarkerType", 0, &cfg<QuestMarkerType> },	// (Sanctuary)
 	{ cfgString, MO_BOOL, "ShowObjectsOnMiniMap", 0, &cfg<ShowObjectsOnMiniMap>, OFF },
 	{ cfgString, MO_BOOL, "BlueTownPortal", 0, &cfg<BlueTownPortal>, OFF },
+	{ cfgString, MO_BOOL, "PersonalizedPortals", 0, &cfg<PersonalizedPortals>, OFF },	// (Sanctuary)
 	{ cfgString, MO_BOOL, "NewShortcuts", 0, &cfg<NewShortcuts>, ON },
 	{ cfgString, MO_BOOL, "SkipUnusableSpells", 0, &cfg<SkipUnusableSpells>, ON },
 	{ cfgString, MO_BOOL, "MoreManualHotkeys", 0, &cfg<MoreManualHotkeys>, ON },
