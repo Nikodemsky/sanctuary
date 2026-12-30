@@ -2858,6 +2858,7 @@ void LoadMissileGFX() // InitMissileGFX
 //----- (0042FC3F) --------------------------------------------------------
 void FreePlayerMissileSprites()
 {
+	PortalView_FreeAll(); // (Sanctuary)
 	for( int misIndex = 0; misIndex < MIS_count; ++misIndex ){
 		MissileSprite& missileSprite = MissileSprites[misIndex];
 		if( !(missileSprite.fileFlag & MFF_MONST_ONLY) ){

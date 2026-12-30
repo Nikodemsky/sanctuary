@@ -1844,6 +1844,11 @@ void  PortalInfo_Clear( int portalIndex );//	PortalInfo
 void  PortalInfo_Update( bool force );//	PortalInfo
 void  PortalInfo_SendOwn();//	PortalInfo
 void  PortalInfo_ShowTip( int portalIndex );//	PortalInfo
+void  PortalView_FreeAll();//	PortalView
+bool  PortalView_HasGfx();//	PortalView
+int   PortalView_ChooseForLevel();//	PortalView
+char* PortalView_Animation( const Missile& mis );//	PortalView
+void  PortalView_MarkPixels( const PostRenderSpriteCmd& cmd );//	PortalView
 // (Sanctuary) loot on the ground of the current level; gold: the sum of the piles, not their number
 struct GroundLoot { int normal, magic, elixirs, books, unique, gold; };
 GroundLoot CountGroundLoot();//	thehell2

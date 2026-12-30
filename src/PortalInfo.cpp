@@ -99,6 +99,7 @@ void PortalInfo_Update( bool force )
 		if( ! portal.open || portal.dungeon != Dungeon ) continue;
 		const Portal old = portal;
 		portal.infoFlags |= PIF_VALID;
+		if( ! ( portal.infoFlags & PIF_VIEW ) ) portal.infoFlags |= PortalView_ChooseForLevel() * PIF_VIEW_1;
 		portal.monstersAround = ToByte( CountMonstersAround( portal.row, portal.col ) );
 		portal.monstersLeft = min( monstersLeft, 1023 );
 		portal.lootNormal = ToByte( loot.normal );

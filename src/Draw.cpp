@@ -4295,15 +4295,17 @@ void __fastcall DrawMissile(Missile& mis, int mayBeIsExploding, int playerOffset
 			g_ReflectIconSurfY = y - kReflectSpriteCentreLift;
 			g_ReflectIconDrawn = true;
 		}
+		char* const portalView = PortalView_Animation( mis ); // (Sanctuary) personalized portals: same size and frames as the usual sprite
+		char* const animation = portalView ? portalView : mis.curAnimationPtr;
 		if( mis.uniqTrans ){
-			CL2_DrawDark(x, y, mis.curAnimationPtr, mis.FrameIndex, mis.animWidth, shiftY, tileInCellIndex, mis.uniqTrans + 3);
+			CL2_DrawDark(x, y, animation, mis.FrameIndex, mis.animWidth, shiftY, tileInCellIndex, mis.uniqTrans + 3);
 		}else{
 			// Option C: save for post-render LightSurface re-draw
 			if (g_A8L8Lighting && PixelLight && g_InDungeonRender && !g_LightSurfaceOnlyPass) {
 				if (g_PostRenderSpriteCount < MAX_POSTRENDER_SPRITES) {
 					auto& cmd = g_PostRenderSprites[g_PostRenderSpriteCount++];
 					cmd.x = x; cmd.y = y;
-					cmd.cl2Buf = mis.curAnimationPtr; cmd.frameNum = mis.FrameIndex;
+					cmd.cl2Buf = animation; cmd.frameNum = mis.FrameIndex;
 					cmd.pitch = mis.animWidth; cmd.shiftY = shiftY;
 					cmd.tileInCellIndex = tileInCellIndex;
 					cmd.darken = (mis.flag & MSF_LIGHT) != 0;
@@ -4328,7 +4330,7 @@ void __fastcall DrawMissile(Missile& mis, int mayBeIsExploding, int playerOffset
 				int nightPrev = DarkLevel;
 				bool misDarken = (mis.flag & MSF_LIGHT) != 0;
 				if( nightDark > 0 ){ misDarken = true; if( nightDark > DarkLevel ) DarkLevel = nightDark; }
-				CL2_Draw(x, y, mis.curAnimationPtr, mis.FrameIndex, mis.animWidth, shiftY, tileInCellIndex, misDarken);
+				CL2_Draw(x, y, animation, mis.FrameIndex, mis.animWidth, shiftY, tileInCellIndex, misDarken);
 				DarkLevel = nightPrev;
 			}
 		}
@@ -5292,6 +5294,7 @@ void __fastcall DrawIsoLand( int playerRow, int playerCol, bool dun, bool zoom )
 	Rle2Cache_BeginFrame();	// (thmod) Engine.cpp DECODED FRAMES
 	PPLRemap_FindSegments();	// (thmod) Hell's remap as it is this frame
 	for (int pi = 0; pi < PlayersMax_4; ++pi) g_ReDraw[pi].valid = false;  // reset each frame
+	PortalTrueColour = false; // (Sanctuary)
 	g_PostRenderSpriteCount = 0;  // Option C: reset monster/missile post-render list
 	SnowDepth_FrameStart();       // (th4) SNOW DEPTH's Enriched Light records live as long as these lists (Snowfall.cpp)
 	ResetOverheadHpBars();        // (th4) overhead bars are queued during the loop, flushed after it
@@ -5352,6 +5355,7 @@ void __fastcall DrawIsoLand( int playerRow, int playerCol, bool dun, bool zoom )
 			SnowDepth_ReplayBegin(cmd.x, cmd.y, cmd.cl2Buf, cmd.frameNum);	// (th4) SNOW DEPTH: buried legs keep the snow's light (Snowfall.cpp ENRICHED LIGHT)
 			CL2_Draw(cmd.x, cmd.y, cmd.cl2Buf, cmd.frameNum, cmd.pitch, cmd.shiftY, cmd.tileInCellIndex, cmd.darken);
 			SnowDepth_ReplayEnd();
+			if( cmd.spriteType == SpriteType::Missile ) PortalView_MarkPixels( cmd ); // (Sanctuary)
 			DarkLevel = savedDark;
 		}
 		g_TintExcludeCurrentSprite = false;

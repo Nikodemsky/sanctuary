@@ -35,6 +35,14 @@ bottom panel and of the default panel without the black box (Options > Interface
 of the original game is used. The frames are listed at the top of `src/HudCompact.cpp`, the positions are
 in `src/HudLayout.h`.
 
+## Personalized portals
+
+`Missiles\PortalView\*.PVW` are the pictures inside town portals (Options > Effects > Personalized portals,
+`set PersonalizedPortals on` in config.ini): `TOWN`, `D<number>` for one level (`DUN_...` in `src/enums.h`) and
+`B<biome>_<1-4>` for all the others, each with `_Y` (yellow flames) and `_B` (blue). Adding a `D<number>` file gives
+a level its own picture, no code change needed. A missing file means the usual portal. They are made from PNG frames
+by `tools/pack_portal_views.py`, which also describes the format; how they are drawn is in `src/PortalView.cpp`.
+
 ## Pistoleer look
 
 A Guardian with the **Pistoleer** trait is drawn from his own warrior sprites instead of the

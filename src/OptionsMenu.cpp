@@ -177,6 +177,7 @@ namespace {
 	{ 7, OT_LEVEL, AT_ONCE, "Shockwave", "Shockwave of explosions", "A distortion ring from explosions and novas." },
 	{ 7, OT_BOOL, AT_ONCE, "LevelUpGlow", "Golden light when you level up", "A ring of light and a pillar around your hero." },
 	{ 7, OT_BOOL, AT_ONCE, "BlueTownPortal", "Blue town portal", "Off: the portal is yellow." },
+	{ 7, OT_BOOL, AT_ONCE, "PersonalizedPortals", "Personalized portals", "A town portal shows the place it leads to." },
 	{ 7, OT_BOOL, AT_ONCE, "OriginalLightLevels", "Original level brightness", "Mostly changes the Crypt and the Abyss." },
 	{ 7, OT_BOOL, AT_LOAD, "original_palettes", "Original level colours", "Also changes when you enter another level." },
 	{ 7, OT_BOOL, AT_ONCE, "GrottoTrip", "Colour distortion in the Mossy Grotto", "Grows stronger near the Fungal Roots." },
@@ -372,6 +373,7 @@ namespace {
 
 	const char* LockedReason( const Option& o )
 	{
+		if( ! strcmp( o.key, "PersonalizedPortals" ) ) return PortalView_HasGfx() ? nullptr : "Needs the newest Sanctuary.mor."; // (Sanctuary)
 		if( ! strcmp( o.key, "HudType" ) ) return HudCompact_HasGfx() ? nullptr : "Needs the newest Sanctuary.mor.";
 		switch( o.type ){
 		case OT_MUSIC: case OT_AMBIENT: case OT_SOUND: return IsDirectSoundAllocated ? nullptr : "No sound device.";
