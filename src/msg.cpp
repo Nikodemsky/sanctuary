@@ -1368,6 +1368,7 @@ int ParseCmd( int playerIndex, const TCmd* packet)
 	case CMD_107_TSPELLXYD				  : return On_TSPELLXYD((TCmdLocParam3*)packet, playerIndex);
 	case CMD_108_PVP					  : return On_PVP((TCmdPvP*)packet, playerIndex);
 	case CMD_109_WallRecast				  : return On_WallRecast((TCmdWallRecast*)packet, playerIndex);
+	case CMD_110_PORTALINFO				  : return On_PORTALINFO((TCmdPortalInfo*)packet, playerIndex);
 	default:
 		if( packet->bCmd >= CMD_DLEVEL_START && packet->bCmd < CMD_DLEVEL_START + DungeonCount ){
 			return DReceiveChunk( playerIndex, (TCmdPlrInfoHdr*)packet );
@@ -2788,6 +2789,7 @@ uint On_PLAYER_JOINLEVEL( const TCmdLocParam1* packet, int playerIndex )
             player.Col = packet->col;
             player.dungeon = (DUNGEON)packet->firstArg;
             player.LoadPlayerAnimationMask = PAF_0_NO;
+			PortalInfo_SendOwn(); // (Sanctuary) he may have just joined the game
 			if( Dungeon == player.dungeon ){
                 LoadPlayerGFX( playerIndex, PAF_1_STAY );
                 SyncInitPlr( playerIndex );

@@ -18,6 +18,7 @@ void __fastcall SyncPortal( int playerIndex, int exists, int xPos, int yPos, DUN
 	Portals[playerIndex].row = xPos;
 	Portals[playerIndex].col = yPos;
 	Portals[playerIndex].dungeon = dungeon;
+	PortalInfo_Clear( playerIndex );
 }
 
 //----- (0045F303) --------------------------------------------------------
@@ -83,6 +84,7 @@ void __fastcall ActivatePortal( int playerIndex, int row, int col, DUNGEON dunge
 		portal.row = row;
 		portal.col = col;
 		portal.dungeon = dungeon;
+		PortalInfo_Clear( playerIndex );
 	}
 }
 

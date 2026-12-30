@@ -2736,9 +2736,7 @@ array Cooldowns = {
 
 // (Sanctuary) config LootCount: what lies on the ground of the current level, explored cells only (the rest would
 // give away loot the player has not seen). Items in chests, barrels and monsters do not exist before they drop.
-struct GroundLoot { int normal, magic, elixirs, books, unique, gold; }; // gold: the sum of the piles, not their number
-
-static GroundLoot CountGroundLoot()
+GroundLoot CountGroundLoot()
 {
 	GroundLoot loot = {};
 	for( int i = 0; i < ItemsCount; ++i ){

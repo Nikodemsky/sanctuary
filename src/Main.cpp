@@ -221,17 +221,7 @@ void ShowTownPortalDescription()
 			|| cursorRow == row && cursorCol == col ){// (rt) the triangle above the cursor is checked
 			IswarpUnderCursor = true;
 			InfoPanel_ClearBody();
-			if (Dungeon == DUN_0_TOWN && MaxCountOfPlayersInGame == 1) {
-				// Single-player (non-classic) town portal: show where it leads instead of who cast it.
-				strcpy(InfoPanelHeader, (char*)L("Town Portal"));
-				sprintf(InfoPanelBuffer, L("To %s"), LocalizedWarpNameAccusative(Dungeons[Portals[spell.CasterIndex].dungeon].warpName));
-				InfoPanel_AddLine(InfoPanelBuffer, true);
-			}
-			else {
-				strcpy(InfoPanelHeader, (char*)L("Town Portal"));
-				sprintf(InfoPanelBuffer, L("from %s"), Players[spell.CasterIndex].playerName);
-				InfoPanel_AddLine(InfoPanelBuffer, true);
-			}
+			PortalInfo_ShowTip( spell.CasterIndex );
 			cursorRow = row;
 				cursorCol = col;
 				Cur.Row = row;
@@ -6079,6 +6069,7 @@ void GameLogic()
 				ProcessItems();
 				ProcessMissiles();
 			}
+			PortalInfo_Update( false );
 			ProcessAmbientSfx(); // th4: town ravens + per-level event ambience
 			UpdateSound();
 

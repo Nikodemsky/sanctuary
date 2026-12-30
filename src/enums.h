@@ -4889,6 +4889,7 @@ enum NET_CMD: uchar
 	CMD_107_TSPELLXYD = 107,
 	CMD_108_PVP = 108,
 	CMD_109_WallRecast = 109,
+	CMD_110_PORTALINFO = 110, // (Sanctuary) plain TH4 does not know it and drops the sender
 
 	// *** RESERVED RANGE: NET_CMD values [CMD_DLEVEL_START .. CMD_DLEVEL_START + DungeonCount - 1]
 	// *** (currently 128..243) are exclusively used for dungeon level delta synchronisation.

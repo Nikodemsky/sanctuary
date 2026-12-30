@@ -1840,6 +1840,13 @@ void  InitPortals( );//	Entry
 void __fastcall SyncPortal(  int playerIndex, int exists, int xPos, int yPos, DUNGEON dungeon   );//	Entry
 void __fastcall AddWarpMissile( int playerIndex, int row, int col	);//	Entry		
 void  SyncPortals( );//	Entry		
+void  PortalInfo_Clear( int portalIndex );//	PortalInfo
+void  PortalInfo_Update( bool force );//	PortalInfo
+void  PortalInfo_SendOwn();//	PortalInfo
+void  PortalInfo_ShowTip( int portalIndex );//	PortalInfo
+// (Sanctuary) loot on the ground of the current level; gold: the sum of the piles, not their number
+struct GroundLoot { int normal, magic, elixirs, books, unique, gold; };
+GroundLoot CountGroundLoot();//	thehell2
 void __fastcall AddinTownPortal( int playerIndex	);//	Entry		
 void __fastcall ActivatePortal( int playerIndex, int row, int col, DUNGEON dungeon	);//	Entry		
 void __fastcall DeactivatePortal( int a1	);//	Entry		

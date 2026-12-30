@@ -5020,6 +5020,7 @@ void __fastcall InitLevelChange(int playerIndex)
 {
 	Player& player = Players[playerIndex];
 
+	if( playerIndex == CurrentPlayerIndex ) PortalInfo_Update( true ); // (Sanctuary) while the level is still complete
 	RemovePlayerMissiles(playerIndex);
 	if( playerIndex == CurrentPlayerIndex && Speech_IsPanelVisible ){
 		Speech_IsPanelVisible = 0;
