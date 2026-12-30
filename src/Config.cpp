@@ -208,6 +208,7 @@ bool OriginalLightLevels = true;
 bool DropRares = true;
 bool RelixToScrolls = false;
 bool DisplayMonstersLeft = false;
+int LootCount = 0;           // (Sanctuary) items on the ground, under the monster counter: 0 off, 1 total, 2 detailed -- thehell2.cpp DrawInfoRight
 
 bool ShowMinionBars = false;
 
@@ -399,6 +400,7 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_BOOL, "DropRares", 0, &cfg<DropRares>, ON },
 	{ cfgString, MO_BOOL, "RelixToScrolls", 0, &cfg<RelixToScrolls>, OFF },
 	{ cfgString, MO_BOOL, "DisplayMonstersLeft", 0, &cfg<DisplayMonstersLeft>, OFF },
+	{ cfgString, MO_LIST, "LootCount", 0, &cfg<LootCount> },	// (Sanctuary) off / total / detailed
 
 	{ cfgString, MO_BOOL, "ShowMinionBars", "Draw a HP bar + name on the left border for each active minion...", &cfg<ShowMinionBars>, OFF },
 
@@ -556,6 +558,7 @@ void GetUserParameters()
 	{ const char* v = cfg<GrassBlades>; GrassBlades = ( !v || !*v ) ? 10 : fxLevel( v, 10 ); }	// (th4) on by default: an absent key and "on" are 10 (Mordor's pick)
 	{ const char* v = cfg<GrassResolution>; GrassResolution = ( !v || !*v ) ? 2 : atoi( v ); if( GrassResolution < 0 || GrassResolution > 2 ) GrassResolution = 2; }	// (th4) absent = 2, half the game's resolution
 	{ const char* v = cfg<ScreenshotFormat>; ScreenshotFormat = v && ! _stricmp( v, "gif" ) ? 1 : 2; }	// (Sanctuary) absent = png
+	{ const char* v = cfg<LootCount>; LootCount = v && ! _stricmp( v, "total" ) ? 1 : v && ! _stricmp( v, "detailed" ) ? 2 : 0; }	// (Sanctuary) absent = off
 	{ const char* v = cfg<QuestMarkerType>; QuestMarkerType = v ? atoi( v ) : 0; if( QuestMarkerType < 0 || QuestMarkerType > 6 ) QuestMarkerType = 0; }	// (Sanctuary) absent = 0, the "!" bubble
 	ReceivedDamageThreshold = atoi(cfg<ReceivedDamageThreshold>);
 	MonsterReceivedDamageThreshold = atoi(cfg<MonsterReceivedDamageThreshold>);

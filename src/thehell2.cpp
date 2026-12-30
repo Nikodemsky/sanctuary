@@ -2733,6 +2733,28 @@ array Cooldowns = {
 	//"Mercenary"
 };
 
+// (Sanctuary) config LootCount: what lies on the ground of the current level, explored cells only (the rest would
+// give away loot the player has not seen). Items in chests, barrels and monsters do not exist before they drop.
+struct GroundLoot { int normal, magic, elixirs, books, unique, gold; }; // gold: the sum of the piles, not their number
+
+static GroundLoot CountGroundLoot()
+{
+	GroundLoot loot = {};
+	for( int i = 0; i < ItemsCount; ++i ){
+		const int itemIndex = ItemActive[ i ];
+		const Item& item = Items[ itemIndex ];
+		if( ItemMap[ item.MapRow ][ item.MapCol ] != itemIndex + 1 ) continue; // cannot be picked up (InvGetItem)
+		if( ! ( FlagMap[ item.MapRow ][ item.MapCol ] & CF_128_DISCOVERED ) ) continue;
+		if( item.ItemCode == IC_11_GOLD ) loot.gold += item.amount;
+		else if( is( item.MagicLevel, ML_2_UNIQUE, ML_3_SET ) ) ++loot.unique;
+		else if( item.MagicCode == MC_24_BOOKS ) ++loot.books;
+		else if( is( item.MagicCode, MC_10_ELIXIR_OF_STRENGTH, MC_11_ELIXIR_OF_MAGIC, MC_12_ELIXIR_OF_DEXTERITY, MC_13_ELIXIR_OF_VITALITY, MC_44_SPECTRAL_ELIXIR ) ) ++loot.elixirs;
+		else if( item.MagicLevel == ML_1_MAGIC || item.dropType & D_ENCHANT ) ++loot.magic;
+		else ++loot.normal;
+	}
+	return loot;
+}
+
 void DrawInfoRight()
 {
 	const Player& player = Players[CurrentPlayerIndex];
@@ -2784,7 +2806,7 @@ void DrawInfoRight()
 				draw(C_2_Red, "In battle... %i monsters", MonstersActivated());
 			}
 			int monstersLeft = GetNumberOfMonstersInDungeon();
-			draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "% i monsters left", monstersLeft);
+			draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "%i monsters left", monstersLeft);
 		}
 		else if (MaxCountOfPlayersInGame == 1 && !Dungeon->isQuest && (!IsSaveAndLeavingEnabled() || SaveAlwaysEnabled && IsSomeMonstersActivated())) {
 			// (th4) see above
@@ -2795,7 +2817,22 @@ void DrawInfoRight()
 			draw(monstersLeft > 0 ? C_2_Red : C_1_Blue, monstersLeft == 1 ? "%i monster left" : "%i monsters left", monstersLeft);
 		}
 	}
-	
+
+	// (Sanctuary) loot counter, also when the monster counter is off
+	if( LootCount && Dungeon != DUN_0_TOWN ){
+		const GroundLoot loot = CountGroundLoot();
+		if( LootCount == 1 ){
+			draw( C_0_White, "Items on ground: %i", loot.normal + loot.magic + loot.elixirs + loot.books + loot.unique );
+		}else{ // only the kinds that are there
+			if( loot.normal ) draw( C_0_White, "normal items: %i", loot.normal );
+			if( loot.magic ) draw( C_1_Blue, "magic items: %i", loot.magic );
+			if( loot.elixirs ) draw( C_8_Pink, "elixirs: %i", loot.elixirs );
+			if( loot.books ) draw( C_0_White, "books: %i", loot.books );
+			if( loot.unique ) draw( C_3_Gold, "unique items: %i", loot.unique );
+			if( loot.gold ) draw( C_5_Yellow, "gold pieces: %i", loot.gold );
+		}
+	}
+
 	if( DevelopMode && Dungeon == DUN_45_THE_DEN )
     {
         Quest& theRampagingDemonQuest = Quests[Q_24_THE_RAMPAGING_DEMON];
