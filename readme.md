@@ -20,7 +20,7 @@ Custom mod for Diablo/Hellfire, based on heavily modified source of The Hell 4.
 ![Map markers](/github-repo-assets/img/map-markers-1.jpg)
 
 > [!NOTE]
-> Enabled by default, disable by setting: `set StairLabels off`
+> Enabled by default.
 
 02. **Full support for mouse scroll in the main menu**
 03. **Added timer for The Den** (Rampaging demon quest)
@@ -36,8 +36,7 @@ Custom mod for Diablo/Hellfire, based on heavily modified source of The Hell 4.
 tracks aggroed monsters on the minimap, based on implementation of StArchon/Godroll
 
 > [!NOTE]
-> Disabled by default, enable by adding:
-`set ShowBattleMarkers on`
+> Disabled by default.
 
 06. **Custom Statistics / Caps panel**
 * Available from character panel, with tabs or by hotkey "/"
@@ -98,6 +97,13 @@ POE-like corner minimap, with zooming option.
 
 * Trigger by shift + left mouse click
 * If you press shift and hover on Cain or Griswold, the tooltip will show total cost for the service
+
+15. **Detailed loot counter**
+
+* Total count and optionally - defailed count.
+
+> [!NOTE]
+> Disabled by default.
 
 ### Mechanics:
 
@@ -164,6 +170,15 @@ POE-like corner minimap, with zooming option.
 
 A LOT of optimizations has been done - not only to bump FPS count, but also to reduce the download size.
 
+08. **New screenshot save system**
+
+* Saves images in .PNG format ad keeps all the colours (the default .GIF one only had 256-colour palette)
+* Works a lot faster
+* Keeps all the interface elements on the screenshot
+
+> [!NOTE]
+> Enabled by default, you can revert back to .GIF format anytime in the options.
+
 ### Content:
 
 01. **New weapon variation for Pistoleer - double gun**
@@ -182,9 +197,11 @@ _________________
 - [ ] Further improvements to Monster tracking on the minimap
 - [ ] Update languages packs with missing strings
 - [ ] Custom crit sounds (ideally, for each weapon type)
-- [ ] Further optimizations on native TH assets package - meaning mostly duplicates removal at this point
+- [ ] Further optimizations on native TH assets package (meaning mostly duplicates removal at this point)
 - [ ] Blender export template for easy batching of spritesheets
 - [ ] Share source models/anims for easy edits
+- [ ] Replace original TH music with something else, presumably something on licence that allows sharing
+- [ ] Replace terminator music with something else
 
 ## Under Consideration
 
@@ -204,8 +221,8 @@ _________________
 - [ ] New biomes
 - [ ] New monsters (with custom/unique sprites)
 - [ ] Companion/Pet for picking up gold and possibly items
-- [ ] Custom website for submod
-- [ ] Either additonal coloring for loot or some kind of loot filter system
+- [ ] Custom website
+- [ ] Either additonal colouring for loot or some kind of loot filter system
 - [ ] Temporary buff system from Ogden - maybe cooking from ingredients (original idea from Mordor/TH)
 - [ ] Inventory sorting
 - [ ] Allow teleport in Town
