@@ -44,6 +44,7 @@ R"cfg(//----- GAMEPLAY & CONTROL OPTIONS -----
 
 set runindungeon on // toggle running outside of battle mode
 set autopickup on // toggle gold autopickup
+set GoldPickupRange 1 // how many tiles away gold is picked up when autopickup is on: 0 = only from the tile you walk on, 1 = also from the tiles next to you (default), 2 = from up to 2 tiles away, but not through walls
 set easyclick on // toggle auto-clicking with mouse buttons pressed
 set althold on // toggle Alt key press/hold function ('on' means you have to keep Alt pressed to highlight items)
 set AltOnlyItemPick off // pick up items from the floor only if highlighted with Alt, off by default

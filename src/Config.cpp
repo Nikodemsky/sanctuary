@@ -74,6 +74,7 @@ int GrassBlades = 10;        // (th4) blades of grass swaying in the wind, town 
 int GrassResolution = 2;     // (th4) where the grass blades are drawn: 0 window res, 1 game res, 2 half game res (DEFAULT) -- dx_utility.cpp Grass_Present
 
 bool IsAutoPickup = false;
+int GoldPickupRange = 1;      // (Sanctuary) tiles around the hero from which auto pickup takes gold: 0 (under the feet) ... 2 -- th2_proposals.cpp GoldAutoPickup
 bool BigWin = false;
 int WinHeight;
 int WinWidth;
@@ -295,6 +296,7 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, 0, "sync", 0, &cfg<SyncTH>, ON },
 	{ cfgString, 0, "autocopysave", 0, &cfg<AutoCopySave>, OFF },
 	{ cfgString, MO_BOOL, "Autopickup", "Gold Auto Pickup", &cfg<IsAutoPickup>, OFF },
+	{ cfgString, MO_INT, "GoldPickupRange", "Gold Auto Pickup range in tiles", &cfg<GoldPickupRange> },	// (Sanctuary) 0 ... 2
 	{ cfgString, MO_BOOL, "EasyClick", "EasyClick mode", &cfg<EasyClick>, ON },
 	{ cfgString, MO_BOOL, "althold", 0, &cfg<NeedAltHold>, ON }, 
 	{ cfgString, 0, "savefolder", 0, &cfg<SaveFolder>, OFF },
@@ -563,6 +565,7 @@ void GetUserParameters()
 	{ const char* v = cfg<GrassResolution>; GrassResolution = ( !v || !*v ) ? 2 : atoi( v ); if( GrassResolution < 0 || GrassResolution > 2 ) GrassResolution = 2; }	// (th4) absent = 2, half the game's resolution
 	{ const char* v = cfg<ScreenshotFormat>; ScreenshotFormat = v && ! _stricmp( v, "gif" ) ? 1 : 2; }	// (Sanctuary) absent = png
 	{ const char* v = cfg<LootCount>; LootCount = v && ! _stricmp( v, "total" ) ? 1 : v && ! _stricmp( v, "detailed" ) ? 2 : 0; }	// (Sanctuary) absent = off
+	{ const char* v = cfg<GoldPickupRange>; GoldPickupRange = v && v[0] >= '0' && v[0] <= '2' && ! v[1] ? v[0] - '0' : 1; }	// (Sanctuary) absent or wrong = 1
 	{ const char* v = cfg<QuestMarkerType>; QuestMarkerType = v ? atoi( v ) : 0; if( QuestMarkerType < 0 || QuestMarkerType > 6 ) QuestMarkerType = 0; }	// (Sanctuary) absent = 0, the "!" bubble
 	ReceivedDamageThreshold = atoi(cfg<ReceivedDamageThreshold>);
 	MonsterReceivedDamageThreshold = atoi(cfg<MonsterReceivedDamageThreshold>);

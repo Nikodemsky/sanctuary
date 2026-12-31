@@ -25,10 +25,32 @@ int HasSpaceForGold( uint playerIndex, int amount )
 	return amount <= 0;
 }
 
+static bool IsBehindPlayer( const Player& player, int orient )
+{
+	int orientDif = abs( player.dir - orient );
+	return orientDif >= 3 && orientDif <= 5;
+}
+
+// Takes the gold from one cell. true: stop looking for more in this tick (gold taken, or no space for it)
+static bool TryPickupGold( int playerIndex, int row, int col )
+{
+	int itemNum = ItemMap[ row ][ col ];
+	if( itemNum <= 0 ) return false;
+	int itemIndex = itemNum - 1;
+	Item& item = Items[ itemIndex ];
+	if( item.ItemCode != IC_11_GOLD || item.gottenFromLand ) return false;
+	if( ! HasSpaceForGold( playerIndex, item.amount ) ) return true;
+	NetSendCmdGItem( 1, CMD_39_REQUESTGITEM, CurrentPlayerIndex, CurrentPlayerIndex, itemIndex );
+	item.gottenFromLand = 1;
+	PlayLocalSound( Flip_DropSound[ ItemFlipTable[ item.GraphicValue ] ], row, col );
+	return true;
+}
+
 // (rt) th2, New function. Auto-pickup of gold while the player moves
 // It could be tied to some new suffix (not needed - Mor)
 // (rt) Also, ideally it should be tied to the event of the player changing cells,
 // (rt) so it doesn't grind constantly
+// (Sanctuary) config GoldPickupRange: 0 = the tile under the player, 1 = + the tiles around, 2 = + the next ring
 //----- (th2) -------------------------------------------------------------
 void __fastcall GoldAutoPickup(int playerIndex)
 {
@@ -41,29 +63,23 @@ void __fastcall GoldAutoPickup(int playerIndex)
 	if (!(Dungeon->genType || Dungeon->isQuest) || /*(MaxCountOfPlayersInGame > 1 && NetPlayerCount > 1) ||*/ IsINVPanelVisible /*|| !Scroll.dir*/ || !walking) {
 		return;
 	}
-	int playerRow, playerCol;
-	playerRow = player.Row;
-	playerCol = player.Col;
+	const int row = player.Row, col = player.Col;
+	if( GoldPickupRange == 0 ){
+		// the tile being entered, too: on some walks Row/Col change only at the end of the step, so gold on the last tile would stay
+		if( ! TryPickupGold( playerIndex, player.NextRow, player.NextCol ) ) TryPickupGold( playerIndex, row, col );
+		return;
+	}
 	for( int orient = 0; orient < 9; ++orient ){
-		if( orient < 8 ){ 
-			int orientDif = abs( player.dir - orient);
-			if( orientDif >= 3 && orientDif <= 5 ) continue; // (rt) gold is not auto-picked from the 3 cells behind the player
-		}
-		int row = playerRow + RowDelta[orient];
-		int col = playerCol + ColDelta[orient];
-		int itemNum = ItemMap[ row ][ col ]; 
-		if( itemNum > 0 ){
-			int itemIndex = itemNum - 1;
-			Item& item = Items[ itemIndex ];
-			if( item.ItemCode == IC_11_GOLD && ! item.gottenFromLand ){
-				if( ! HasSpaceForGold( playerIndex, item.amount ) ) return;
-                NetSendCmdGItem( 1, CMD_39_REQUESTGITEM, CurrentPlayerIndex, CurrentPlayerIndex, itemIndex );
-				//track_repeat_walk( false );
-				Items[ itemIndex ].gottenFromLand = 1;
-				PlayLocalSound( Flip_DropSound[ ItemFlipTable[ item.GraphicValue ] ], row, col );
-				//ItemsOnGroundMap[ row ][ col ] = 0;
-				break;
-			}
+		if( orient < 8 && IsBehindPlayer( player, orient ) ) continue; // (rt) gold is not auto-picked from the 3 cells behind the player
+		if( TryPickupGold( playerIndex, row + RowDelta[orient], col + ColDelta[orient] ) ) return;
+	}
+	if( GoldPickupRange < 2 ) return;
+	for( int r = row - 2; r <= row + 2; ++r ){
+		for( int c = col - 2; c <= col + 2; ++c ){
+			if( abs( r - row ) < 2 && abs( c - col ) < 2 ) continue; // done above
+			if( ! ItemMap[ r ][ c ] || IsBehindPlayer( player, OrientationToTarget( row, col, r, c ) ) ) continue;
+			if( ! CheckCastInSight( row, col, r, c ) ) continue; // not through walls and closed doors
+			if( TryPickupGold( playerIndex, r, c ) ) return;
 		}
 	}
 }

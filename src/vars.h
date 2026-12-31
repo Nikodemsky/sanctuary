@@ -1489,6 +1489,7 @@ extern bool          PerPixelLightUniform;
 extern char MpqPath_TH2[MAX_PATH];
 extern HANDLE thehell2MPQPtr;
 extern bool IsAutoPickup;
+extern int GoldPickupRange;    // (Sanctuary) Config.cpp; 0 ... 2 tiles
 extern int RowStep[9];
 extern int ColStep[9];
 extern PlayerClass PlayerClasses[PC_COUNT];
