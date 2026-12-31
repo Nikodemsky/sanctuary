@@ -5,15 +5,15 @@ Custom mod for Diablo/Hellfire, based on heavily modified source of The Hell 4.
 ## Installation
 
 1. Grab the latest version of mod from ___ and unpack it.
-2. Grab DIABDAT.MPQ from your own, genuine copy of Diablo (doesn't matter if it's from GOG, Battle.net, GamePass or if it's ISO/BIN image) and put in mod root folder (it's where the sanctuary.exe file is).
-3. Run Sanctuary.exe
+2. Grab `DIABDAT.MPQ` from your own, genuine copy of Diablo (doesn't matter if it's from GOG, Battle.net, GamePass or if it's ISO/BIN image) and put in mod's root folder (it's where the `Sanctuary.exe` file is).
+3. Run `Sanctuary.exe`
 
 > [!NOTE]
 > Since the mod package does not include any original Diablo/Hellfire music - if you want to hear original Hellfire soundtrack in the Crypt and Hive (only two tracks, literally), you need to provide hfmusic.mpq from the Hellfire expansion CD/Image.
 
 ### Updating
 
-Usually, you don't need to download whole .7z package again, just grab the latest .exe file from the releases (or direct URL) and assets package (Sanctuary.mpq), if needed and you're good to go.
+Usually, you don't need to download whole `.7z` package again, just grab the latest .exe file from the releases (or direct URL) and assets package (Sanctuary.mpq), if needed and you're good to go.
 
 In future, there will be an auto-updater, to make the process even less painful (meaning, the assets for .mpq will be downloaded independently and the auto-updater will repack the whole package) this means ~50MB of downloads instead of 1GB+.
 
@@ -73,7 +73,7 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 * Allows changing options on-the-fly (including resolution / display type)
 * Fallback to the text version of config.ini, if needed
 
-<sub>Absorbed into main mod as of v0.875</sub>
+<sub>Absorbed into The Hell 4 as of v0.875</sub>
 
 ![Custom config settings ingame](/github-repo-assets/img/custom-config-menu.png)
 
@@ -129,7 +129,7 @@ POE-like corner minimap, with zooming option.
 
 Info formatting:
 - dlvl, biome and its level (or sub-dungeon name)
-- monsters within 5 cells of the portal ()
+- monsters within 5 cells of the portal
 - monsters left (only if monster count is enabled)
 - items on ground (either total/detailed, depending on the config option)
 
@@ -165,8 +165,9 @@ Info formatting:
 03. **Linux compability layer for wine/proton**
 * Works with `set DDraw off`
 * Enabled by default, no need for additional configurations
-* <ins>Incorporated into The Hell 4, as of v0.811</ins>
 * Tested on KDE/Xfce/Gnome/Cinnamon desktop enviroments
+
+<sub>Incorporated into The Hell 4, as of v0.811</sub>
 
 04. **Optimizations**
 
@@ -207,7 +208,7 @@ A LOT of optimizations has been done - not only to bump FPS count, but also to r
 * Uses profesionally made (paid) animations
 * <ins>Absorbed into The Hell 4, as of v0.870</ins>
 
-03. **Personalized portals**
+04. **Personalized portals**
 
 Shows small previews of the area.
 
@@ -305,7 +306,7 @@ _________________
 ### Known issues
 
 * Possible issues on Cosmic desktop Enviroment (linux); might be fixed later, for now use "Emulate desktop" option for your compability layer of choosing (be it Proton or Wine)
-* Some of the bugs, that was left in TH4 v.744+ might be still in here; those will be either fixed later with the new source or plucked by hand
+* Some of the bugs, that was left in TH4 v.774+ might be still in here; those will be either fixed later with the new source or plucked by hand
 * There might be some issues with languages other than english - there's a lot of new texts, that might not be covered in non-standard language of your choosing - if you find any, please report those as issues tagged appropriately
 
 _________________
