@@ -573,6 +573,10 @@ LABEL_44:
 			Transmute_MouseMove();
 			return;
 		}
+		if( CursorIntoDevArmorButton() ){ // (thmod) DEV ARMOUR LOOK
+			DevArmorButton_Tooltip();
+			return;
+		}
 		if( IsINVPanelVisible && CursorIntoDisplayObject(InventoryPanelRect) ){
             Cur.InventoryCellID = GetSlotMouseAbove_Inv();
             Tooltip_ShowItemInfo(Cur.InventoryCellID);
@@ -4099,6 +4103,10 @@ int __stdcall GameWindowProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
         Craft_LButtonDown();
 		return 0;
 	}
+	if( CursorIntoDevArmorButton() ){ // (thmod) DEV ARMOUR LOOK
+		DevArmorButton_Click();
+		return 0;
+	}
 	if( IsINVPanelVisible && CursorIntoDisplayObject(InventoryPanelRect) ){
 		if( /*Berserk*/HasTrait(CurrentPlayerIndex, TraitId::Psychotic) && (Players[CurrentPlayerIndex].activeBuffFlag & BF_2_FURY_ACTIVE) && Dungeon != DUN_0_TOWN ){
 			return 0;
@@ -4479,6 +4487,7 @@ bool __fastcall SpellCasting()
 			|| (IsCHARPanelVisible && CursorIntoDisplayObject(CharPanelRect)) // (rt) The cursor is over the character panel
 			|| CursorIntoCharPanelTabs() // (thmod) ... or its tabs
 			|| CursorIntoCornerMapButtons() // (thmod)
+			|| CursorIntoDevArmorButton() // (thmod)
 			|| (IsINVPanelVisible && CursorIntoDisplayObject(InventoryPanelRect)) // (rt) The cursor is over the inventory
 			|| (IsPerksPanelVisible && CursorIntoDisplayObject(PerksPanelPos)) // (rt) The cursor is over the perks panel
 			|| (IsQUESTPanelVisible && CursorIntoDisplayObject(QuestPanelRect)) // (rt) The cursor is over the quests panel

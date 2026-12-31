@@ -140,6 +140,8 @@ void XinputHandleAButtonLeftClick()
 			VisualTrade_LButtonDown();
 		}else if( IsCraftPanelVisible && CursorIntoDisplayObject(CraftPanel) ){
 			Craft_LButtonDown();
+		}else if( CursorIntoDevArmorButton() ){ // (thmod) DEV ARMOUR LOOK
+			DevArmorButton_Click();
 		}else if( IsINVPanelVisible && CursorIntoDisplayObject(InventoryPanelRect) ){
 			if( HasTrait(CurrentPlayerIndex, TraitId::Psychotic) && (Players[CurrentPlayerIndex].activeBuffFlag & BF_2_FURY_ACTIVE) && Dungeon != DUN_0_TOWN ){
 			}else if( !IsGoldSplitPanelVisible ){
@@ -709,6 +711,7 @@ bool XinputDontHideCursor()
 		|| IsCHARPanelVisible        && CursorIntoDisplayObject(CharPanelRect)
 		|| CursorIntoCharPanelTabs() // (thmod)
 		|| CursorIntoCornerMapButtons() // (thmod)
+		|| CursorIntoDevArmorButton() // (thmod)
 		|| CursorInMainPanel()       && (Cur.InventoryCellID != -1 || InfoPanelUsed)
 		|| CursorIntoLevelUpButton()
 		|| CursorIntoPerkUpButton()

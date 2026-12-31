@@ -7717,7 +7717,7 @@ void MainDrawFunc() // DrawAndBlit
             
 			ItemOverlay_FrameComposed();   // (th4) the panels below are what this frame shows
 			// (th4) HeatMask_AddUiRect: each panel's rectangle is UI for the world-only effects (dx_utility.cpp UI RECTS)
-			if (IsINVPanelVisible) { DrawINVPanel(); HeatMask_AddUiRect( InventoryPanelRect ); }
+			if (IsINVPanelVisible) { DrawINVPanel(); HeatMask_AddUiRect( InventoryPanelRect ); DevArmorButton_Draw(); }
 			else if( IsSpellBookVisible ){ DrawSpellBook(); HeatMask_AddUiRect( SpellBookRect ); }
 
 			if( IsCHARPanelVisible ){

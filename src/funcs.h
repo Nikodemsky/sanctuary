@@ -668,6 +668,10 @@ void __fastcall ClearInventorySlot( int playerIndex, int invItemIndex, bool mous
 void __fastcall StripPlayer( int playerIndex	);//	Item		
 void __fastcall ClearBeltSlot( int playerIndex, int beltSlot	);//	Item		
 void  Inventory_LButtonClick( );//	Item		
+bool CursorIntoDevArmorButton(); // (thmod) InventoryPanel.cpp DEV ARMOUR LOOK
+void DevArmorButton_Draw();
+void DevArmorButton_Click();
+void DevArmorButton_Tooltip();
 bool CursorIntoBelt();
 void __fastcall CheckItemStats( int playerIndex	);//	Item		
 void __fastcall CheckBookLevel( int playerIndex	);//	Item		

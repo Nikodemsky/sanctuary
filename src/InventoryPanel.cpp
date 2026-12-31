@@ -150,33 +150,57 @@ int SigilButtonFrame = 1;  // Current frame for sigil button animation
 bool SigilButtonPressed = false;  // Optional: if you need pressed state
 bool IsSigilInventoryOpen = false;  // Tracks if sigil inventory is open
 //----- (thmod) DEV ARMOUR LOOK ------------------------------------------------------------------
-// config.ini "set DevArmorVisual on": a text button in the bottom strip of the inventory (between the gold and the
-// sigil button) that draws the own hero in another armour -- as worn / light / medium / heavy, in turn. For trying
-// out armour art (the Siegemaster set, Player.cpp LoadPlayerGFX); looks only, for this session, not saved.
+// Developer builds only (CHEATS 1, tools/version.h) and config.ini "set DevArmorVisual on": a text button on a black
+// strip just under the open inventory that draws the own hero in another armour -- as worn / light / medium / heavy,
+// in turn. For trying out armour art (Player.cpp LoadPlayerGFX); looks only, for this session, not saved.
 int DevArmorVisual = -1;
 static const char* const DevArmorVisualText[ 4 ] = { "[armour: as worn]", "[armour: light]", "[armour: medium]", "[armour: heavy]" };
 
-static const char* DevArmorButtonText()
+static bool DevArmorButton_Visible()
 {
-	return DevArmorVisualText[ DevArmorVisual + 1 ];
+	return CHEATS && DevArmorVisualOn && IsINVPanelVisible;
 }
 
-// left x and text baseline y, in DrawText coordinates (= cursor coordinates); right-aligned before the sigil button
-static void DevArmorButtonPos( int& x, int& y )
+// The black strip, as wide as the longest label, so that it does not change with the armour chosen.
+// Screens too low for it (under about 660 px) have it over the bottom of the inventory, above the main panel.
+static DisplayObject DevArmorButtonRect()
 {
-	x = InventoryPanelRect.Right - 56 - GetTextWidth( DevArmorButtonText() );
-	y = InventoryPanelRect.Top + 448; // the gold row
+	enum { gap = 4, padding = 6, height = 20 };
+	int width = 0;
+	for( const char* text : DevArmorVisualText ) LimitToMin( width, GetTextWidth( text ) );
+	int top = InventoryPanelRect.Down + gap;
+	LimitToMax( top, ScreenHeight - GUI_MainPanelHeight - height );
+	DisplayObject rect;
+	SetupDisplayObject( rect, InventoryPanelRect.Left, top, width + padding * 2, height );
+	return rect;
 }
 
-static bool IsMouseOnDevArmorButton()
+bool CursorIntoDevArmorButton()
 {
-	int x, y;
-	DevArmorButtonPos( x, y );
-	return CursorX >= x && CursorX <= x + GetTextWidth( DevArmorButtonText() ) && CursorY >= y - 12 && CursorY <= y + 3;
+	return DevArmorButton_Visible() && CursorIntoDisplayObject( DevArmorButtonRect() );
 }
 
-static void DevSwitchArmorVisual()
+// Drawn right after the inventory panel (Draw.cpp)
+void DevArmorButton_Draw()
 {
+	if( ! DevArmorButton_Visible() ) return;
+	const DisplayObject rect = DevArmorButtonRect();
+	DrawBox( rect, 0 ); // black
+	HeatMask_AddUiRect( rect );
+	DrawText( rect.Left + 6, rect.Top + 14, 0, DevArmorVisualText[ DevArmorVisual + 1 ], CursorIntoDevArmorButton() ? C_3_Gold : C_4_Orange );
+}
+
+void DevArmorButton_Tooltip()
+{
+	Tooltip_Clear();
+	Tooltip_SetOffsetLeft();
+	Tooltip_AddLine( "switch armour visual (dev): as worn / light / medium / heavy", C_0_White );
+}
+
+// Left click / gamepad A on the strip
+void DevArmorButton_Click()
+{
+	if( Cur.GraphicsID >= CM_12_ITEMS_PICS_START || IsGoldSplitPanelVisible ) return;
 	Player& player = Players[ CurrentPlayerIndex ];
 	if( player.CurAction >= PCA_10_NEW_LEVEL || player.CurAction == PCA_8_DEATH ) return;
 	DevArmorVisual = DevArmorVisual >= 2 ? -1 : DevArmorVisual + 1;
@@ -198,11 +222,6 @@ static void DevSwitchArmorVisual()
 //----- (0042118B) --------------------------------------------------------
 void Inventory_LButtonClick()
 {
-	if( DevArmorVisualOn && Cur.GraphicsID < CM_12_ITEMS_PICS_START && IsMouseOnDevArmorButton() ){ // (thmod) DEV ARMOUR LOOK
-		DevSwitchArmorVisual();
-		return;
-	}
-
 	// --- Sigil button click check ---
 	if (SigilButtonCEL)
 	{
@@ -1241,16 +1260,6 @@ void DrawINVPanel()
     int gold = Players[CurrentPlayerIndex].TotalGold;
     sprintf(dest, L("gold: %i"), gold); // (th4) localizable
     DrawLevelInfoText(InventoryPanelRect.Right - 300, InventoryPanelRect.Top + 448, dest, 3);
-	if( DevArmorVisualOn ){ // (thmod) DEV ARMOUR LOOK
-		int x, y;
-		DevArmorButtonPos( x, y );
-		bool over = IsMouseOnDevArmorButton();
-		DrawText( x, y, 0, DevArmorButtonText(), over ? C_3_Gold : C_4_Orange );
-		if( over ){
-			Tooltip_SetOffsetLeft();
-			Tooltip_AddLine( "switch armour visual (dev): as worn / light / medium / heavy", C_0_White );
-		}
-	}
 	// (rt) --- Sigil button ---
 	if (SigilButtonCEL 
 		&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
