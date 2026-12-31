@@ -97,7 +97,7 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 
 * Comes in two versions - static and animated
 
-![Quest marker 01](/github-repo-assets/img/qm-1.gif) ![Quest marker 02](/github-repo-assets/img/qm-12.gif) ![Quest marker 03](/github-repo-assets/img/qm-3.gif)
+![Quest marker 01](/github-repo-assets/img/qm-1.gif) ![Quest marker 02](/github-repo-assets/img/qm-2.gif) ![Quest marker 03](/github-repo-assets/img/qm-3.gif)
 
 13. **Corner minimap**
 
