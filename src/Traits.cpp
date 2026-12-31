@@ -1095,7 +1095,7 @@ bool IsSiegemaster( int playerIndex )
 
 // (thmod) SIEGEMASTER CROSSBOW SOUND (test): a Siegemaster Guardian shooting a crossbow (an IC_3_BOW whose base item
 // has Name2 "Crossbow", the same test as the smart drop in Item.cpp) is heard with Sfx\Siegemaster\Crossbow.wav
-// from TH_ns_assets.mor instead of the five bow sounds (PM_DoRangedAttack). A normal (buffered, SF_2_MIX) sound,
+// from Sanctuary.mpq instead of the five bow sounds (PM_DoRangedAttack). A normal (buffered, SF_2_MIX) sound,
 // loaded on the first shot and freed with the rest in FreeAllSound. No file -> false, the bow sounds play.
 static Sound SiegeCrossbowSound;
 static const char* const SiegeCrossbowFile = "Sfx\\Siegemaster\\Crossbow.wav";
@@ -1115,7 +1115,7 @@ bool SiegeCrossbowShotSound( int playerIndex )
         }
     }
     if( ! crossbow ) return false;
-    static int fileThere = -1; // TH_ns_assets.mor is opened at start-up, so one look is enough
+    static int fileThere = -1; // Sanctuary.mpq is opened at start-up, so one look is enough
     if( fileThere < 0 ){
         HANDLE file;
         fileThere = File_Open( SiegeCrossbowFile, &file, ONE_TRY ) ? 1 : 0;
@@ -1138,7 +1138,7 @@ void SiegeSoundsFree()
 //----- (thmod) PISTOLEER VOICE --------------------------------------------------
 // The Pistoleer (same check as his look, IsPistoleerLook) speaks with his own recordings instead of the warrior's.
 // The line is picked by the sound id the game asks for, so it plays exactly where and when the warrior's line would
-// (PlayGlobalSound / PlayLocalSound, Engine.cpp) and no quest or item code has to know about it. Files: Sanctuary.mor,
+// (PlayGlobalSound / PlayLocalSound, Engine.cpp) and no quest or item code has to know about it. Files: Sanctuary.mpq,
 // Sfx\Pistoleer\*.wav, 22050 Hz 16-bit mono, levelled to the warrior lines. A file that is not there -> the warrior's own
 // line plays, so a missing recording can be added later without touching the code.
 // The flag of the original sound is kept: speech stays streamed and cuts the previous speech (SF_1_SOLO), grunts and

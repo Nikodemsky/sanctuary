@@ -16,7 +16,7 @@
 //  That is acceptable and is exactly what PT and DE already do (both keep real
 //  accent bytes in their overlay tables). The fold is READABLE and never blank,
 //  so accents are kept rather than pre-folded the way Danish had to.
-//  No .mor is mounted for NL: it simply reuses the Portuguese font path. See the
+//  No .mpq is mounted for NL: it simply reuses the Portuguese font path. See the
 //  LANG_NL case in Localization.cpp.
 //
 //  RULES:

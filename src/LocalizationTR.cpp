@@ -15,7 +15,7 @@
 //  because the PT CEL frames they would otherwise land on hold Eth, Y-acute and
 //  Thorn -- i.e. the WRONG letters. Folding is always readable; drawing Thorn
 //  where an S-cedilla belongs is not. Write the real CP1254 bytes anyway: when
-//  TH4loc_tur.mor ships the three repainted frames, the six table entries flip
+//  TH4loc_tur.mpq ships the three repainted frames, the six table entries flip
 //  and every string in this file starts rendering with full diacritics, with no
 //  text changes. See TR_GLYPH_FLIP in dataseg.cpp.
 //

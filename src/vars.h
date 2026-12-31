@@ -48,7 +48,7 @@ enum { LANG_EN = 0, LANG_RU = 1, LANG_ID = 2, LANG_PT = 3, LANG_ES = 4, LANG_IT 
 // ---- Chinese (GB2312) constants (th4) ----
 // GB2312 is 2 bytes/char: lead 0xA1..0xF7, trail 0xA1..0xFE. Both ranges sit ABOVE the
 // colour-control window 0x80..0x8B, so colour codes need no change -- the same free ride
-// CP1251 gets. TH4loc_chi.mor (mounted only when language == CHI) keeps frames 0..255 as
+// CP1251 gets. TH4loc_chi.mpq (mounted only when language == CHI) keeps frames 0..255 as
 // the original base font and appends GB2312 at frames 256..8433, so
 //   letterID = CHI_FIRST_ID + (lead-CHI_LEAD_FIRST)*CHI_ROW_LEN + (trail-CHI_TRAIL_FIRST)
 //
@@ -76,7 +76,7 @@ enum { CHI_ROW_LEN = CHI_TRAIL_LAST - CHI_TRAIL_FIRST + 1 };   // 94 chars per G
 // Same shape as the Chinese block above: 2 bytes/char, both ranges above the colour-control
 // window 0x80..0x8B, so colour codes need no change. EUC-KR lead 0xB0..0xC8, trail 0xA1..0xFE
 // covers the 2350 precomposed Hangul syllables with NO holes -- 25 rows x 94 = exactly 2350,
-// so unlike GB2312 there are no gaps to skip. TH4loc_kor.mor (mounted only when
+// so unlike GB2312 there are no gaps to skip. TH4loc_kor.mpq (mounted only when
 // language == KO) keeps frames 0..255 as the original base font and appends Hangul from
 // KOR_FIRST_ID, so
 //   letterID = KOR_FIRST_ID + (lead-KOR_LEAD_FIRST)*KOR_ROW_LEN + (trail-KOR_TRAIL_FIRST)
@@ -107,7 +107,7 @@ enum { KOR_ROW_LEN = KOR_TRAIL_LAST - KOR_TRAIL_FIRST + 1 };   // 94 chars per E
 // CELL WIDTHS: same reasoning as CHI/KO. Small is 17, not the stock 13 -- kanji need
 // the pixels. Mid 22 and big 46 are the stock widths.
 //
-// FONT SOURCE: TH4loc_jpn.mor. The glyph art the pack ships covers every Unicode page
+// FONT SOURCE: TH4loc_jpn.mpq. The glyph art the pack ships covers every Unicode page
 // EUC-JP maps into EXCEPT pages 0x00/0x03/0x04/0x20..0x26 -- i.e. rows 0xA1, 0xA2, 0xA6
 // (Greek), 0xA7 (Cyrillic) and 0xA8 (box drawing) are partly blank, 232 cells in all.
 // Japanese punctuation proper is NOT affected: U+3001/3002 comma and full stop and
@@ -1062,7 +1062,7 @@ extern char MpqPath_8[MAX_PATH];//
 extern HANDLE diabdatMPQPtr;//	(rt) all mpqPtr must be of type MPQ*
 extern HANDLE hfmonkMPQPtr;//	
 extern char MpqPath_5[MAX_PATH];//	
-extern HANDLE thlangMPQPtr;// (thmod) TH_lang.mor, texts of the languages
+extern HANDLE thlangMPQPtr;// (thmod) TH_lang.mpq, texts of the languages
 extern HANDLE hellgfxMPQPtr;//	
 extern HANDLE thlocRusMPQPtr;// (th4) RU audio pack
 extern HANDLE thlocIdMPQPtr;// (th4) ID audio pack

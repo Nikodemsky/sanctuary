@@ -1,5 +1,5 @@
 #pragma once
-// (thmod) Texts of the active language, read at start from TH_lang.mor.
+// (thmod) Texts of the active language, read at start from TH_lang.mpq.
 //
 // The translations are not compiled into the exe. tools/build_lang.py turns src/Localization*.cpp
 // into one file per language inside the archive (lang\polish.dat, ...; the layout is described in

@@ -23,7 +23,7 @@
 //    atlas already has every Spanish letter. Keys must byte-exactly match the English source literal.
 //
 //  ---- FONTS ---------------------------------------------------------------
-//  TH4loc_esp.mor (mounted at 8900 only when language == ES) carries the voice dub AND the three accent fonts:
+//  TH4loc_esp.mpq (mounted at 8900 only when language == ES) carries the voice dub AND the three accent fonts:
 //  data\medtexts.cel + data\bigtgold.cel = the Portuguese CELs, ctrlpan\smaltext.cel = the Croatian CEL + N-tilde,
 //  U-diaeresis and the inverted marks (letterIDs 111..114). Tables: Codepage_Spanish +
 //  FontIndex{Small,Mid,Big}_SpanishAccents / FontWidth{Mid,Big}_SpanishAccents in dataseg.cpp. The CELs and those

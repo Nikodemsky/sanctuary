@@ -2,7 +2,7 @@
 #include <map>
 // (Sanctuary) PortalView.cpp -- the option "Personalized portals": a town portal shows the place it leads to.
 //
-// Pictures: Missiles\PortalView\*.PVW in Sanctuary.mor, made by tools/pack_portal_views.py (the format is described there):
+// Pictures: Missiles\PortalView\*.PVW in Sanctuary.mpq, made by tools/pack_portal_views.py (the format is described there):
 //   TOWN      a portal in a dungeon
 //   D<n>      a portal in town to level n (enums.h DUN_...); a new file is enough to give a level its own picture
 //   B<b>_<v>  every other level: biome b (DUNGEON_TYPE), v = the one of its four pictures whose palette is the closest to the

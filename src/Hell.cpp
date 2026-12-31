@@ -1508,7 +1508,7 @@ int LoadFonts()
 		LoadChiSheet( &Font30s, "ui_art\\font30k.pcx", "ui_art\\font30k.wid" );
 	}
 	// (th4) Japanese rides the identical machinery -- EUC-JP is 94 cells wide like
-	// GB2312 and EUC-KR, only 84 lead rows. The sheets ship in TH4loc_jpn.mor as
+	// GB2312 and EUC-KR, only 84 lead rows. The sheets ship in TH4loc_jpn.mpq as
 	// ui_art\\font16j/24j/30j .pcx + .wid, painted on the 94-column grid.
 	if( GameLanguage == LANG_JA ){
 		// (th4) TWO sheets per size. The stock atlas draws the *g fonts in GOLD and the
@@ -6338,7 +6338,7 @@ if( GameLanguage == LANG_BG ){
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Quitter" );
 		}
 		else if( GameLanguage == LANG_PL ){ // (th4) Polish: REAL CP1250 diacritics -- unlike PT/ES/IT/FR,
-			// which fold here because the stock meta atlas has no accented glyphs. TH4loc_pol.mor
+			// which fold here because the stock meta atlas has no accented glyphs. TH4loc_pol.mpq
 			// ships font42g/font42.bin with the Polish cells drawn at their CP1250 positions, and this
 			// list is drawn with fontIndex 6 = Font42g (see SetCurFont), so o-acute / s-acute resolve.
 			// Widest item here is "DIABLO Klasyczne" at 286px; Italian already ships 287px in this
@@ -6349,7 +6349,7 @@ if( GameLanguage == LANG_BG ){
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Wsparcie" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Wyj\x9C""cie" );
 		}
-		else if( GameLanguage == LANG_HR ){ // (th4) Croatian: full diacritics -- TH4loc_hrv.mor carries the meta atlas
+		else if( GameLanguage == LANG_HR ){ // (th4) Croatian: full diacritics -- TH4loc_hrv.mpq carries the meta atlas
 			// (ui_art font16/24/30/42) with the Croatian cells. Same wording as HR_Menu.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Jedan igra\xE8" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "Vi\x9A""e igra\xE8""a" );
@@ -6357,7 +6357,7 @@ if( GameLanguage == LANG_BG ){
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SUPPORT ), "Podr\x9Aka" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_EXIT_CANCEL_BUTTON ), "Izlaz" );
 		}
-		else if( GameLanguage == LANG_CS ){ // (th4) Czech: full CP1250 diacritics -- TH4loc_cze.mor ships the
+		else if( GameLanguage == LANG_CS ){ // (th4) Czech: full CP1250 diacritics -- TH4loc_cze.mpq ships the
 			// meta atlas (ui_art font16/24/30/42) with Czech cells. Same wording as CS_Menu.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER ), "Jeden hr\xE1\xE8" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER ), "V\xED""ce hr\xE1\xE8\xF9" );
@@ -6368,7 +6368,7 @@ if( GameLanguage == LANG_BG ){
 		else if( GameLanguage == LANG_CHI ){ // (th4) Chinese: these 9 items are hardcoded here
 			// (not LMenu/OVL_MENU), exactly as RU/PL are. The meta menu is drawn by
 			// DrawFontString via the DiabloFont atlas, which is single-byte indexed, so this
-			// is NOT GB2312 -- TH4loc_chi.mor ships ui_art\font42.bin + font42g/font42y.pcx
+			// is NOT GB2312 -- TH4loc_chi.mpq ships ui_art\font42.bin + font42g/font42y.pcx
 			// with the CJK cells drawn at private codes 0x80.., the same trick RU uses for
 			// Cyrillic (CP1251-0x40) and PL for CP1250. Drawn with fontIndex 6 = Font42g.
 			// Widest item is "\x87\x88\x89 (PVP)" at 177px; PL already ships 286px here.
@@ -6433,7 +6433,7 @@ if( GameLanguage == LANG_BG ){
 		}
 		else if( GameLanguage == LANG_KO ){ // (th4) Korean: private atlas codes, same trick as CHI.
 			// The meta menu is drawn by DrawFontString through the DiabloFont atlas, which is
-			// SINGLE-BYTE indexed -- so this is NOT EUC-KR. TH4loc_kor.mor must ship
+			// SINGLE-BYTE indexed -- so this is NOT EUC-KR. TH4loc_kor.mpq must ship
 			// ui_art\font42.bin + font42g/font42y.pcx with the 29 Hangul cells below painted at
 			// private codes 0x80..0x9C, the same range RU fills with CP1251-0x40 and PL with
 			// CP1250. Drawn with fontIndex 6 = Font42g (see SetCurFont). The LoadKorSheet path
@@ -6484,7 +6484,7 @@ if( GameLanguage == LANG_BG ){
 			// bytes are already visual, one pair per pre-composed Devanagari cluster, with
 			// half-forms chosen and left matras moved in front of their consonant by the
 			// offline build. ASCII passes through untouched, which is how "(PVP)" survives.
-			// The cells come from TH4loc_hin.mor: rebuild that and this together or a pair
+			// The cells come from TH4loc_hin.mpq: rebuild that and this together or a pair
 			// here will index a cell the pack does not have and draw nothing.
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_SINGLEPLAYER  ), "\xA1\xAB\xA1\xB1\xAB\xC2 \xA1\xD8\xAB\xC5\xAE\xBC" );
 			SetWindowTextA( GetDlgItem( hdlg, ID_MAINMENU_MULTIPLAYER   ), "\xA9\xB8\xAD\xF9 \xA1\xD8\xAB\xC5\xAE\xBC" );
@@ -8269,7 +8269,7 @@ if( GameLanguage == LANG_BG ){
 				}
 			}
 			else if( GameLanguage == LANG_JA ){ // (th4) Japanese: REAL EUC-JP, not the meta atlas.
-				// Font42/30/24/16 all have grid sheets from TH4loc_jpn.mor, so this dialog
+				// Font42/30/24/16 all have grid sheets from TH4loc_jpn.mpq, so this dialog
 				// resolves EUC-JP pairs directly. Same reason JA_Menu is not atlas-encoded.
 				switch( ClassSelectionMode ){
 					case CSM_SUBCLASS:			 SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "\xA5\xB5\xA5\xD6\xA5\xAF\xA5\xE9\xA5\xB9\xA4\xCE\xC1\xAA\xC2\xF2" ); break;
@@ -8971,7 +8971,7 @@ if( GameLanguage == LANG_BG ){
 				}
 			}
 			// (th4) Polish: Choose Class / Subclass / Specialization. REAL CP1250 diacritics
-			// (TH4loc_pol.mor ships the Polish meta atlas), unlike PT/ES/IT/FR which fold here.
+			// (TH4loc_pol.mpq ships the Polish meta atlas), unlike PT/ES/IT/FR which fold here.
 			// Widest button is "W\xB3""adca Zwierz\xB9""t" at 210px; Russian already ships 243px in
 			// this same dialog, so the buttons take it.
 			else if( GameLanguage == LANG_PL ){
@@ -9048,7 +9048,7 @@ if( GameLanguage == LANG_BG ){
 					}
 				}
 			}
-			// (th4) Croatian: Choose Class / Subclass / Specialization. Full diacritics (meta atlas in TH4loc_hrv.mor);
+			// (th4) Croatian: Choose Class / Subclass / Specialization. Full diacritics (meta atlas in TH4loc_hrv.mpq);
 			// names = the glossary class names HR_Ui / HR_Menu use.
 			else if( GameLanguage == LANG_HR ){
 				if( ClassSelectionMode == CSM_CLASS ){
@@ -9125,7 +9125,7 @@ if( GameLanguage == LANG_BG ){
 				}
 			}
 			// (th4) Czech: Choose Class / Subclass / Specialization. Full CP1250 diacritics (the meta
-			// atlas in TH4loc_cze.mor has the Czech cells); names = the glossary class names CS_Ui / CS_Menu use.
+			// atlas in TH4loc_cze.mpq has the Czech cells); names = the glossary class names CS_Ui / CS_Menu use.
 			else if( GameLanguage == LANG_CS ){
 				if( ClassSelectionMode == CSM_CLASS ){
 					SetWindowTextA( GetDlgItem( hDlg, ID_CAPTION ), "Vyber povol\xE1n\xED" );
@@ -12592,7 +12592,7 @@ const char* LocalizedHeroString( int strId )
 
 	// (th4) Polish: class / subclass / specialization descriptions (full parity with the
 	// LANG_ES/IT/FR blocks above -- all 39 cases). REAL CP1250 diacritics; the meta atlas
-	// ships in TH4loc_pol.mor. Each string kept under 255 bytes.
+	// ships in TH4loc_pol.mpq. Each string kept under 255 bytes.
 	if( GameLanguage == LANG_PL ){
 		switch( strId ){
 			case STR_1046_Classes_Descriptions_Start + PC_0_WARRIOR:
@@ -12677,7 +12677,7 @@ const char* LocalizedHeroString( int strId )
 		}
 	}
 
-	// (th4) Croatian: class / subclass / specialization descriptions, all 39 cases (meta atlas cells in TH4loc_hrv.mor);
+	// (th4) Croatian: class / subclass / specialization descriptions, all 39 cases (meta atlas cells in TH4loc_hrv.mpq);
 	// each under 255 bytes (the caller copies into char[256]). English is the thehell4.rc STRINGTABLE.
 	if( GameLanguage == LANG_HR ){
 		switch( strId ){
@@ -12764,7 +12764,7 @@ const char* LocalizedHeroString( int strId )
 	}
 
 	// (th4) Czech: class / subclass / specialization descriptions, all 39 cases. Full CP1250 diacritics
-	// (meta atlas cells in TH4loc_cze.mor); each under 255 bytes (the caller copies into char[256]). Class names =
+	// (meta atlas cells in TH4loc_cze.mpq); each under 255 bytes (the caller copies into char[256]). Class names =
 	// the glossary names CS_Ui / CS_Menu use. English lives in the thehell4.rc STRINGTABLE.
 	if( GameLanguage == LANG_CS ){
 		switch( strId ){
@@ -13038,7 +13038,7 @@ const char* LocalizedHeroString( int strId )
 		return nullptr;
 	}
 	// (th4) Japanese class/subclass descriptions. REAL EUC-JP, not the meta atlas --
-	// the dialog fonts all have grid sheets from TH4loc_jpn.mor.
+	// the dialog fonts all have grid sheets from TH4loc_jpn.mpq.
 	if( GameLanguage == LANG_JA ){
 		switch( strId ){
 		case STR_1052_Warriors_Descriptions_Start + PSC_WARRIOR_WARRIOR:

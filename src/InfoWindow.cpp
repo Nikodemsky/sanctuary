@@ -406,7 +406,7 @@ void __fastcall InfoWindow_Draw()
 	if(gc_listIndexes.size() == 0) return;
 
 	// Icon (Game Changer)
-	// (thmod) our gc_icons.cel has 35 frames, the original 32 (played without Sanctuary.mor): never read past the last one
+	// (thmod) our gc_icons.cel has 35 frames, the original 32 (played without Sanctuary.mpq): never read past the last one
 	const int iconFrames = IW_IMG_icons ? *(const int*)IW_IMG_icons : 1;
 	IW_DrawRegularCel(
 		Screen_LeftBorder + gc_icon.Left,

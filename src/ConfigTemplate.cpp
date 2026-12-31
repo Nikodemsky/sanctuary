@@ -85,7 +85,7 @@ set showMonsterHealthBar on // toggle displaying monster info above their heads,
 set AlternativeMonsterBarBorder on // set to 'off' if you want rectangular border around monster hp bar (on by default)
 set showVersionOnScreen off // set to 'on' to see game version and more on the top of the screen (off by default)
 set RedInactiveSpellIcons off // shows inactive spell icons in red if 'on', grey if 'off' (off by default)
-set HudType Default // bottom panel: 'Default', 'DefaultNoBox' (the same without the black text box, its texts are shown at the cursor) or 'Compact', a smaller one that covers less of the screen (needs Sanctuary.mor)
+set HudType Default // bottom panel: 'Default', 'DefaultNoBox' (the same without the black text box, its texts are shown at the cursor) or 'Compact', a smaller one that covers less of the screen (needs Sanctuary.mpq)
 set centeredpanels off // toggle panels layout mode (centered: on, album: off) (off by default)
 set NpcSign on // show exclamation marks above NPCs if they have a quest or message for you (on by deafult)
 set QuestMarkerType 0 // look of the mark above NPCs (needs NpcSign on): 0 = default bubble, 1 = exclamation mark, 2 = animated exclamation mark, 3 = crown, 4 = animated crown, 5 = star, 6 = animated star. Default is 0.

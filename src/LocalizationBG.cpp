@@ -20,7 +20,7 @@
 //
 //  FONTS: the Cyrillic CELs are NOT stock-named files -- ctrlpan\smaltext_mod_01.cel,
 //  data\medtexts_RUS.cel and ui_art\font16g are requested only behind a language
-//  gate. They ship in TH4loc_blg.mor (the Russian pack minus its SFX folder, so
+//  gate. They ship in TH4loc_blg.mpq (the Russian pack minus its SFX folder, so
 //  Bulgarian keeps ENGLISH voice), mounted at 8900 for LANG_BG in Windows.cpp, and
 //  21 RU-only gates were widened to is(GameLanguage, LANG_RU, LANG_BG, LANG_UK).
 //

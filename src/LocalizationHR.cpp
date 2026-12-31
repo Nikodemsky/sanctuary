@@ -20,12 +20,12 @@
 //    Check with regex  \\x[0-9A-Fa-f]{2}[0-9A-Fa-f]  -> must be 0 hits.
 //  * The in-game CEL fonts are CAPS-ONLY; lowercase bytes alias the uppercase glyph.
 //  * HR_Menu is drawn ONLY by the META-MENU atlas (ui_art font16/24/30/42, raw bytes, no colour codes).
-//    TH4loc_hrv.mor ships that atlas with the Croatian cells, so HR_Menu has full diacritics. The trait
+//    TH4loc_hrv.mpq ships that atlas with the Croatian cells, so HR_Menu has full diacritics. The trait
 //    texts are drawn by BOTH fonts (character creation + the in-game perk tooltip), so they follow the
 //    in-game rule. Keys must byte-exactly match the English source literal.
 //
 //  ---- FONTS ---------------------------------------------------------------
-//  TH4loc_hrv.mor (mounted at 8900 only when language == HR) = the Czech pack's fonts + C-acute and
+//  TH4loc_hrv.mpq (mounted at 8900 only when language == HR) = the Czech pack's fonts + C-acute and
 //  D-stroke. Tables: Codepage_Croatian / FontIndex*_Croatian / FontWidth{Mid,Big}_Croatian in
 //  dataseg.cpp; FontWidthSmall[109..110] appended. The pack and those tables are a matched pair.
 //

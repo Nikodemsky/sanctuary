@@ -8,7 +8,7 @@
 // Two tabs above the panel (Character / Cap/Stats, Data\CharTabs.CEL) switch the pages with the mouse
 // or the gamepad cursor (A); on the gamepad L3 also goes closed -> Character -> Cap/Stats -> closed.
 //
-// Background: Data\CharMore.CEL (320x462) from the optional Sanctuary.mor archive. Without it
+// Background: Data\CharMore.CEL (320x462) from the optional Sanctuary.mpq archive. Without it
 // the quest log background is used and the labels are drawn as text.
 //
 // Data kept here (CharStats):
@@ -278,7 +278,7 @@ void CharStats_ReadFromSave( HANDLE save, bool heroSelected )
 void CharPanelMore_LoadGfx()
 {
 	HANDLE file;
-	if( ! Data_CharMoreCEL && File_Open( "Data\\CharMore.CEL", &file, ONE_TRY ) ){ // optional: Sanctuary.mor
+	if( ! Data_CharMoreCEL && File_Open( "Data\\CharMore.CEL", &file, ONE_TRY ) ){ // optional: Sanctuary.mpq
 		File_Close( file );
 		Data_CharMoreCEL = (char*)LoadFile( "Data\\CharMore.CEL" );
 	}

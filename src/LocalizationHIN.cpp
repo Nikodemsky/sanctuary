@@ -16,7 +16,7 @@
 //  WHAT THAT COSTS: cell count. "ka" is one cell, but ki, ku, kuu, ke, kai, ko, kau
 //  and every conjunct are each their own image -- about 1200 cells over 20 lead rows
 //  instead of Arabic's 188 over two. Only clusters that actually occur in the text
-//  are generated, so this file and TH4loc_hin.mor must ALWAYS be rebuilt together:
+//  are generated, so this file and TH4loc_hin.mpq must ALWAYS be rebuilt together:
 //  a pair here that the pack has no cell for draws nothing.
 //
 //  ENCODING: lead 0xA1..0xB4, trail 0xA1..0xFE. Both bytes >= 0xA1 so a trail can

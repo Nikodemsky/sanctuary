@@ -30,7 +30,7 @@
 //    spaces, colons, and %i/%s/%u specifiers all preserved.
 //
 //  ---- FONTS -------------------------------------------------------------
-//  All Polish glyph art ships in TH4loc_pol.mor (mounted at 8900 only when
+//  All Polish glyph art ships in TH4loc_pol.mpq (mounted at 8900 only when
 //  language == PL, see Windows.cpp). It shadows the stock font filenames, so no
 //  font loader has a Polish branch. Tables: Codepage_Polish / FontIndex*_Polish /
 //  FontWidth{Mid,Big}_Polish in dataseg.cpp; FontWidthSmall[85..93] appended.
@@ -1271,7 +1271,7 @@ static const UiStr PL_Ui[] = {
 //
 // *** POLISH USES REAL CP1250 DIACRITICS HERE, unlike PT/FR/ES/IT ***
 // Those languages ASCII-fold their meta-menu because the stock atlas has no
-// accented glyphs. TH4loc_pol.mor ships an atlas with all 18 Polish cells (upper
+// accented glyphs. TH4loc_pol.mpq ships an atlas with all 18 Polish cells (upper
 // AND lower case) drawn at their natural CP1250 positions, with matching non-zero
 // charWidth[] in the .bin. DrawFontString (Hell.cpp) indexes charWidth[curChar] /
 // trans[curChar] by RAW BYTE with no Codepage[] in the path, so a CP1250 byte hits
@@ -11019,7 +11019,7 @@ const IdxStr* PL_GetIdxTable( int ovlId, int* n )
 // (th4) Polish dedicated per-language functions (LANG_PL). Mirror the ES_*/IT_*/
 // FR_* functions. Dispatched from Traits.cpp via parallel `GameLanguage ==
 // LANG_PL` branches. REAL CP1250 diacritics -- the in-game CEL fonts ship in
-// TH4loc_pol.mor. Formula tokens (CLVL, MAG, DEX, ^, %, /) are left verbatim;
+// TH4loc_pol.mpq. Formula tokens (CLVL, MAG, DEX, ^, %, /) are left verbatim;
 // only prose is translated. ODE = "obrazenia od wrogow" (the DFE acronym, kept
 // consistent with PL_Ui). Returns 0 for an unknown id => English fallback.
 // ============================================================================

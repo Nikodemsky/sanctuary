@@ -4,7 +4,7 @@
 //  LocalizationPT.cpp    The Hell 4 -- Portuguese (Brazilian) overlay
 //  LANG_PT = 3. Latin script: plain C string literals (Latin-1). The accented
 //  glyphs (a-acute, a-tilde, c-cedilla, ...) live in the shipped datafile
-//  TH4loc_prt.mor (smaltext/medtexts/bigtgold.cel), mounted only when the active
+//  TH4loc_prt.mpq (smaltext/medtexts/bigtgold.cel), mounted only when the active
 //  language is PT (Windows.cpp). This file owns ONLY the Portuguese tables + the
 //  registry getters that Localization.cpp / Traits.cpp / Hell.cpp dispatch to.
 //

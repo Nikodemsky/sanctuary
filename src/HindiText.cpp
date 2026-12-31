@@ -14,7 +14,7 @@
 //  is only how wide each pre-composed cluster is.
 //
 //  GENERATED, NOT HAND-WRITTEN. These come from the same render that produced the
-//  art in TH4loc_hin.mor, so the two must always be rebuilt together. A mismatch
+//  art in TH4loc_hin.mpq, so the two must always be rebuilt together. A mismatch
 //  shows up as text that overlaps or drifts apart, not as a crash.
 //
 //  Index is the sheet cell, i.e. ChiLetterID(lead,trail) - HIN_FIRST_ID.

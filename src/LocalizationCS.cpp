@@ -24,14 +24,14 @@
 //    Check with regex  \\x[0-9A-Fa-f]{2}[0-9A-Fa-f]  -> must be 0 hits.
 //  * The in-game CEL fonts are CAPS-ONLY; lowercase bytes alias the uppercase glyph.
 //  * CS_Menu is drawn ONLY by the META-MENU atlas (ui_art font16/24/30/42, raw bytes, no
-//    colour codes). TH4loc_cze.mor ships that atlas with the Czech cells at their CP1250
+//    colour codes). TH4loc_cze.mpq ships that atlas with the Czech cells at their CP1250
 //    positions, so CS_Menu has full diacritics and is the one table that may use the real
 //    capital S-caron 0x8A. The trait texts are drawn by BOTH fonts (character creation and
 //    the in-game perk tooltip, Perks.cpp), so they follow the in-game rule: S-caron = 0x9A.
 //  * Keys must byte-exactly match the English source literal.
 //
 //  ---- FONTS ---------------------------------------------------------------
-//  TH4loc_cze.mor (mounted at 8900 only when language == CS, Windows.cpp) ships the
+//  TH4loc_cze.mpq (mounted at 8900 only when language == CS, Windows.cpp) ships the
 //  three CEL fonts with the 15 Czech capitals. Tables: Codepage_Czech / FontIndex*_Czech /
 //  FontWidth{Mid,Big}_Czech in dataseg.cpp; FontWidthSmall[94..108] appended.
 //  The pack and those tables are a matched pair (see dataseg.cpp).

@@ -2014,7 +2014,7 @@ void GenerateQuestFloor_108_Arcane_Prison()
 
 // (visuals) RAVENHOLM RUINS: the normal Ravenholm (not the Dark Campaign mission 26 layout) is drawn with its own
 // copy of the town tileset -- NLevels\TownData\Ravenholm.CEL/.MIN/.TIL/.SOL plus Levels\TownData\RavenholmRuins.DUN,
-// all from TH_ns_assets.mor. The copy keeps every frame / piece / tile the original Ravenholm uses at its number (the
+// all from Sanctuary.mpq. The copy keeps every frame / piece / tile the original Ravenholm uses at its number (the
 // TownWater tables and the arch overlays rely on them) and puts the ruined houses into frames Ravenholm never uses
 // and into pieces / tiles appended at the end. Any of the five files missing => the original Town.* look.
 bool RavenholmRuins()

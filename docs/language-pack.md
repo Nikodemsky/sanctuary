@@ -1,14 +1,14 @@
-# Language pack (TH_lang.mor)
+# Language pack (TH_lang.mpq)
 
 The exe contains only English. The texts of the other 21 languages are in an optional archive,
-`TH_lang.mor`, placed in the game folder next to `TH4.exe`. This makes the exe about 8.7 MB smaller
+`TH_lang.mpq`, placed in the game folder next to `TH4.exe`. This makes the exe about 8.7 MB smaller
 and lets players download languages separately.
 
 - `set language` in `config.ini` works as before (0 = English, 7 = Polish, ...).
-- Without `TH_lang.mor`, or when it does not contain the chosen language, the game is in English.
+- Without `TH_lang.mpq`, or when it does not contain the chosen language, the game is in English.
   `config.ini` is not changed.
-- The `TH4loc_*.mor` packs (fonts, voices) are separate and still needed by the languages that use them.
-  Indonesian, Italian, Danish and Swahili need only `TH_lang.mor`.
+- The `TH4loc_*.mpq` packs (fonts, voices) are separate and still needed by the languages that use them.
+  Indonesian, Italian, Danish and Swahili need only `TH_lang.mpq`.
 
 ## Changing a translation
 
@@ -16,8 +16,8 @@ The texts are still edited in `src/Localization??.cpp` (Russian: `src/Localizati
 pack again; the exe does not have to be rebuilt. Python 3 is all that is needed:
 
 ```
-python tools/build_lang.py -o "<game folder>/TH_lang.mor"
-python tools/build_lang.py --only polish,german -o TH_lang.mor
+python tools/build_lang.py -o "<game folder>/TH_lang.mpq"
+python tools/build_lang.py --only polish,german -o TH_lang.mpq
 python tools/build_lang.py --check
 ```
 

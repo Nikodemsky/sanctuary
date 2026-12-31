@@ -1114,7 +1114,7 @@ void MayBeViewInit()
 		FreeMemZero(colorTable);
 	}
 	Data_CharCEL = (char*)LoadFile("Data\\Char.CEL");
-	CharPanelMore_LoadGfx(); // (thmod) More page background (Sanctuary.mor, optional)
+	CharPanelMore_LoadGfx(); // (thmod) More page background (Sanctuary.mpq, optional)
 	InfoWindow_Init();
 	Data_HotkeyIconsCEL = (char*)LoadFile("Data\\HotkeyIcons.CEL");
 	Data_SpelIconCEL = (char*)LoadFile("Data\\SpelIcon.CEL");

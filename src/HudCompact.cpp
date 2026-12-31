@@ -9,7 +9,7 @@
 // Every position is in HudLayout.h; the classic drawing code asks IsHudShaped() (both) or
 // IsHudCompact() and hands over. Buttons, belt, spell icon and numbers of DefaultNoBox are classic.
 //
-// Art (assets/TH_ns_assets/CtrlPan, in Sanctuary.mor; without it the panel stays classic):
+// Art (assets/TH_ns_assets/CtrlPan, in Sanctuary.mpq; without it the panel stays classic):
 //   HudCompact.CEL         640x144, frames 1-3: full globes with black mana, blue mana, Ice Age;
 //                          4: empty globes; 5: everything that is not glass (the horns and the
 //                          heads in front of the globes too). Transparent around the panel.
@@ -273,7 +273,7 @@ static Panel* LoadPanel( const char* name )
 {
 	char* art = LoadOptional( name );
 	if( ! art ) return nullptr;
-	if( *(const uint*) art < FRAME_FRONT ){ FreeMemZero( art ); return nullptr; } // from an older Sanctuary.mor
+	if( *(const uint*) art < FRAME_FRONT ){ FreeMemZero( art ); return nullptr; } // from an older Sanctuary.mpq
 	const bool iceage = Players[ CurrentPlayerIndex ].gameChanger & BIT( GC_15_ICE_AGE ) && ! UserPotionB && ! UserPanelB;
 	Panel* p = new Panel{};
 	DecodeFrame( art, UserPanelB ? 2 : iceage ? 3 : 1, ART_W, ART_H, p->full.pixel[ 0 ], p->full.solid[ 0 ] );
@@ -290,7 +290,7 @@ static Panel* LoadPanel( const char* name )
 static char* LoadFrames( const char* name, uint count )
 {
 	char* cel = LoadOptional( name );
-	if( cel && *(const uint*) cel != count ) FreeMemZero( cel ); // from an older Sanctuary.mor
+	if( cel && *(const uint*) cel != count ) FreeMemZero( cel ); // from an older Sanctuary.mpq
 	return cel;
 }
 

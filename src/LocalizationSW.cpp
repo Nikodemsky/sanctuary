@@ -5,7 +5,7 @@
 //
 //  ENCODING: PURE ASCII. Standard Kiswahili (Kiswahili sanifu) orthography uses
 //  the plain Latin alphabet with NO diacritics at all -- not one accent, cedilla
-//  or macron. So there is nothing to fold, no .mor to mount, no font frame to
+//  or macron. So there is nothing to fold, no .mpq to mount, no font frame to
 //  read and no codepage of its own. SW rides the ES/IT ASCII-fold case in
 //  Localization.cpp purely as a SAFETY NET: if a stray accented byte ever gets
 //  pasted into this file it folds to its base letter instead of drawing blank.

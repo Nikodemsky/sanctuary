@@ -3037,15 +3037,15 @@ uchar FontWidthSmall[ 115 ] = {
 	   10, 9, 7, 8, 9, 10, 6, 7, 7,
 	//----- (th4) ----- Czech (LANG_CS) game letterIDs 94..108, APPENDED ONLY like Polish.
 	//  Only Codepage_Czech / FontIndexSmall_Czech ever emit 94..108; the frames ship in
-	//  TH4loc_cze.mor (see the Czech tables further down for the id -> letter list).
+	//  TH4loc_cze.mpq (see the Czech tables further down for the id -> letter list).
 	//  Advances copy the base letter.
 	   10, 9, 8, 7, 7, 3, 9, 10, 9, 6, 9, 11, 11, 11, 7,
 	//----- (th4) ----- Croatian (LANG_HR) letterIDs 109 = C-acute, 110 = D-stroke, appended the same way.
-	//  C-caron / S-caron / Z-caron reuse the Czech ids; the frames ship in TH4loc_hrv.mor.
+	//  C-caron / S-caron / Z-caron reuse the Czech ids; the frames ship in TH4loc_hrv.mpq.
 	   9, 9,
 	//----- (th4) ----- Spanish (LANG_ES) letterIDs 111 = N-tilde, 112 = U-diaeresis, 113 = inverted ?,
 	//  114 = inverted !, appended the same way (as wide as N, U, ?, !). A/E/I/O/U-acute reuse the Czech ids;
-	//  the frames ship in TH4loc_esp.mor (see "Spanish (LANG_ES) fonts, REAL ACCENTS" further down).
+	//  the frames ship in TH4loc_esp.mpq (see "Spanish (LANG_ES) fonts, REAL ACCENTS" further down).
 	   9, 11, 6, 3
 };
 
@@ -3082,7 +3082,7 @@ uchar* FontWidthMidPtr = FontWidthMid;
 // Pointing it at frame 13 shows a soft sign instead -- visually near-identical,
 // and the width table follows the frame, so the "%"-sized gap goes away too.
 // Shared with Russian by design (approved): 2 affected glyphs in the whole RU set.
-// TO REVERT once frame 39 is painted in TH4loc_blg.mor: put 39 back at offset
+// TO REVERT once frame 39 is painted in TH4loc_blg.mpq: put 39 back at offset
 // 0xDA and 0xFA in this table (both the upper- and lower-case rows).
 // (th4) Ukrainian rides this table via the substitution convention: Latin I/i (0x49/0x69)
 // are mapped to frame 27 -- the serif vertical bar drawn for digit '1' in the MID Cyrillic
@@ -3145,7 +3145,7 @@ uchar FontWidthBig[ 56 ] = {
 // Pointing it at frame 13 shows a soft sign instead -- visually near-identical,
 // and the width table follows the frame, so the "%"-sized gap goes away too.
 // Shared with Russian by design (approved): 2 affected glyphs in the whole RU set.
-// TO REVERT once frame 39 is painted in TH4loc_blg.mor: put 39 back at offset
+// TO REVERT once frame 39 is painted in TH4loc_blg.mpq: put 39 back at offset
 // 0xDA and 0xFA in this table (both the upper- and lower-case rows).
 // (th4) Ukrainian rides this table via the substitution convention: Latin I/i (0x49/0x69)
 // are mapped to frame 27 -- the serif vertical bar drawn for digit '1' in the BIG Cyrillic
@@ -3179,7 +3179,7 @@ uchar FontWidthBig_Cyrillic[ 56 ] = {
 uchar* FontIndexBigPtr = FontIndexBig;
 uchar* FontWidthBigPtr = FontWidthBig;
 
-//----- (th4) ----- Portuguese (LANG_PT) fonts. The datafile TH4loc_prt.mor ships
+//----- (th4) ----- Portuguese (LANG_PT) fonts. The datafile TH4loc_prt.mpq ships
 // medtexts.cel / bigtgold.cel with the CP1252 uppercase-accented block appended at
 // frames 58..88 (contributor's layout, verified in-game). Base frames 0..57 are the
 // stock Latin glyphs, so these index tables = Latin lower half + accent bytes 0xC0..0xFF
@@ -3206,7 +3206,7 @@ uchar Codepage_Portuguese[ 256 ] = {
 };
 //----- (th4) ----- DANISH (LANG_DA). CP1252, folded copy of Codepage_Portuguese.
 // The stock MID/BIG font CELs have NO glyphs at the A-ring / AE / O-slash frames
-// (they ship only in the TH4loc_prt.mor accent pack, which is not mounted for DA),
+// (they ship only in the TH4loc_prt.mpq accent pack, which is not mounted for DA),
 // and the SMALL index table maps 0xC5 to frame 0 -- so left at identity, Danish
 // text renders BLANKS for aa/ae/oe letters. Every text loop resolves a byte as
 // FontIndex[ Codepage[b] ], so the fold belongs here, in a Danish-own codepage,
@@ -3214,7 +3214,7 @@ uchar Codepage_Portuguese[ 256 ] = {
 // Folds: 0xC5/0xE5 A-ring -> A, 0xC6/0xE6 AE -> E, 0xD8/0xF8 O-slash -> O.
 // DA_GLYPH_FLIP: the glyphs ALREADY EXIST in the PT accent sheet (MID/BIG frames
 // 63/64/82, verified painted). To render true A-ring/AE/O-slash instead of the
-// fold: mount TH4loc_prt.mor for LANG_DA in Windows.cpp (add "|| GameLanguage ==
+// fold: mount TH4loc_prt.mpq for LANG_DA in Windows.cpp (add "|| GameLanguage ==
 // LANG_DA" to the PT/FR/DE mount) and set these six entries back to identity
 // (0xC5, 0xE5, 0xC6, 0xE6, 0xD8, 0xF8). SMALL keeps folding either way (its PT
 // index table maps 0xC5 to 0), which matches PT/FR/DE behaviour.
@@ -3250,7 +3250,7 @@ uchar Codepage_Danish[ 256 ] = {
 // would draw Eth, Y-acute and Thorn -- the WRONG letters -- so folding is strictly
 // better until the glyphs exist.
 //
-// TR_GLYPH_FLIP: when TH4loc_tur.mor repaints frames 74/87/88 as G-breve / I-dot /
+// TR_GLYPH_FLIP: when TH4loc_tur.mpq repaints frames 74/87/88 as G-breve / I-dot /
 // S-cedilla, set these six entries back to identity (0xD0, 0xDD, 0xDE, 0xF0, 0xFD,
 // 0xFE) and every Turkish string starts rendering with full diacritics, no text edits.
 // U-DIAERESIS OFF-BY-ONE: the PT/FR accent CEL omits the multiplication sign (0xD7),
@@ -3412,7 +3412,7 @@ uchar FontIndexSmall_Spanish[ 256 ] = {
 	  0,  14,   0,  15,   0,   0,   0,   0,   0,   0,  21,   0,  21,   0,   0,   0,
 };
 
-//----- (th4) ----- Spanish (LANG_ES) fonts, REAL ACCENTS (2026-10-07). CP1252, fonts inside TH4loc_esp.mor
+//----- (th4) ----- Spanish (LANG_ES) fonts, REAL ACCENTS (2026-10-07). CP1252, fonts inside TH4loc_esp.mpq
 // (loc toolkit, fonts/es_fonts.py builds the three CELs and these tables together; rebuild both or neither).
 // Spanish needs A/E/I/O/U-acute, N-tilde, U-diaeresis and the inverted ? and !; lowercase aliases uppercase
 // (caps-only fonts). Every other accented byte still folds to its base letter, never blank.
@@ -3496,7 +3496,7 @@ uchar FontWidthBig_SpanishAccents[ 89 ] = {
 
 //----- (th4) ----- Polish (LANG_PL) fonts. REAL CP1250 DIACRITICS, self-contained.
 // Polish needs 9 letters English lacks: A-ogonek C-acute E-ogonek L-stroke N-acute
-// O-acute S-acute Z-acute Z-dot. All glyph art ships in TH4loc_pol.mor, which is
+// O-acute S-acute Z-acute Z-dot. All glyph art ships in TH4loc_pol.mpq, which is
 // mounted at 8900 ONLY when language == PL (Windows.cpp), so it can never affect
 // EN/RU/ID/PT/ES/IT/FR. The archive shadows the stock filenames, so NO font loader
 // changes: Panel.cpp / Speeches.cpp / MenuEngine.cpp / LoadFonts() are untouched.
@@ -3615,13 +3615,13 @@ uchar FontWidthBig_Polish[ 89 ] = {
 
 //----- (th4) ----- Czech (LANG_CS) fonts. REAL CP1250 DIACRITICS, self-contained, the Polish way.
 // Czech needs 15 capitals English lacks: A E I O U Y with acute, C D E N R S T Z with caron
-// (hacek), U with ring. All glyph art ships in TH4loc_cze.mor, mounted at 8900 ONLY when
+// (hacek), U with ring. All glyph art ships in TH4loc_cze.mpq, mounted at 8900 ONLY when
 // language == CS (Windows.cpp); it shadows the stock font filenames, so no font loader changed.
 // The pack is REQUIRED for Czech: without it the letterIDs below point past the end of the
 // stock CELs (67 / 55 frames), and DrawLetter does not bounds-check.
 //
 // THE PACK AND THESE TABLES ARE A MATCHED PAIR -- the ids here are the frame numbers inside
-// TH4loc_cze.mor. Change one, rebuild the other:
+// TH4loc_cze.mpq. Change one, rebuild the other:
 //   SMALL (ctrlpan\smaltext.cel, 108 frames): stock 1..67, EMPTY 68..93 (the RU 68..84 and PL
 //     85..93 ranges of the shared FontWidthSmall), Czech 94..108:
 //     94=A-acute  95=C-caron  96=D-caron  97=E-acute  98=E-caron  99=I-acute  100=N-caron  101=O-acute  102=R-caron  103=S-caron  104=T-caron  105=U-acute  106=U-ring  107=Y-acute  108=Z-caron
@@ -3726,7 +3726,7 @@ uchar FontWidthBig_Czech[ 89 ] = {
 	  32,  32,  32,  36,  36,  36,  33,  33,  28,
 };
 
-//----- (th4) ----- Croatian (LANG_HR) fonts. CP1250, self-contained in TH4loc_hrv.mor (loc toolkit, fonts/hr_fonts.py).
+//----- (th4) ----- Croatian (LANG_HR) fonts. CP1250, self-contained in TH4loc_hrv.mpq (loc toolkit, fonts/hr_fonts.py).
 // Croatian needs C-caron, C-acute, D-stroke, S-caron, Z-caron. The pack carries the CZECH CEL fonts plus two frames,
 // so Croatian reuses the Czech ids where the letter is the same glyph:
 //   SMALL (smaltext, 110 frames): C-caron 95, S-caron 103, Z-caron 108 (the Czech frames), C-acute 109 (the Polish

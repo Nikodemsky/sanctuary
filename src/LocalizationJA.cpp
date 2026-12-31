@@ -36,10 +36,10 @@
 //    spaces, colons and %i/%s/%u/%c specifiers, in the same order.
 //
 //  ---- FONTS --------------------------------------------------------------
-//  Glyph art ships in TH4loc_jpn.mor (mounted at 8900 only when language == JA,
+//  Glyph art ships in TH4loc_jpn.mpq (mounted at 8900 only when language == JA,
 //  see Windows.cpp). Same arrangement as the Chinese and Korean packs: the three
 //  in-game CELs ship under the STOCK English filenames so they shadow
-//  TH_base.mor and no font loader needs a language branch. Frames 0..255 stay
+//  TH_base.mpq and no font loader needs a language branch. Frames 0..255 stay
 //  the original Latin font; kana/kanji are appended from JA_FIRST_ID, so
 //      letterID = 257 + (lead-0xA1)*94 + (trail-0xA1)
 //  IsChiLead / ChiLetterID in Localization.cpp already route LANG_JA down this
@@ -58,7 +58,7 @@
 //  RU, CHI and KO cannot put their script in JA_Menu's equivalent, because the
 //  Windows dialogs draw through the single-byte meta atlas and they only have
 //  private codes 0x80..0x9C to paint into. Japanese does NOT have that limit:
-//  TH4loc_jpn.mor ships 94-column grid sheets for font16/24/30/42 in BOTH the
+//  TH4loc_jpn.mpq ships 94-column grid sheets for font16/24/30/42 in BOTH the
 //  gold and silver variants, and LoadChiSheet loads them into every dialog font
 //  (see the LANG_JA block in LoadAllFonts, Hell.cpp). DrawFontString resolves
 //  EUC-JP pairs off font->chiTrans, so JA_Menu is REAL EUC-JP like every other
@@ -1276,7 +1276,7 @@ static const UiStr JA_Ui[] = {
 	{ "combine for %i gold", "%i \xA5\xB4\xA1\xBC\xA5\xEB\xA5\xC9\xA4\xC7\xB9\xE7\xC0\xAE" },
 };
 // (th4) Menu / dialog table. UNLIKE CHI, KO and RU this is REAL EUC-JP, not
-// meta-atlas private codes: TH4loc_jpn.mor ships grid sheets for font16/24/30/42
+// meta-atlas private codes: TH4loc_jpn.mpq ships grid sheets for font16/24/30/42
 // in both the gold and silver variants, so every dialog font resolves EUC-JP
 // pairs through DrawFontString. See the LANG_JA block in LoadAllFonts (Hell.cpp).
 static const UiStr JA_Menu[] = {
@@ -10853,7 +10853,7 @@ const char* JA_UniqueMonsterName( int id )
 	return nullptr;
 }
 // (th4) Trait names. PLAIN EUC-JP, NOT the meta atlas -- unlike RU/BG/UK. These draw
-// into the Windows trait dialog through Font16/24/30, and TH4loc_jpn.mor gives those
+// into the Windows trait dialog through Font16/24/30, and TH4loc_jpn.mpq gives those
 // fonts real grid sheets, so DrawFontString resolves the pairs itself. The
 // "Benefit/Penalty" labels and "None Selected" come from JA_Menu via LMenu(), so
 // Traits.cpp needs no LANG_JA arm at all.

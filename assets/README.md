@@ -1,7 +1,7 @@
-# Custom sprites (TH_ns_assets.mor)
+# Custom sprites (Sanctuary.mpq)
 
-The submod reads its own assets from an optional archive, `TH_ns_assets.mor`, placed in the
-game folder next to `TH4data.mor`. Files in it take priority over the game's data, so a file
+The submod reads its own assets from an optional archive, `Sanctuary.mpq`, placed in the
+game folder next to `TH_base.mpq`. Files in it take priority over the game's data, so a file
 with a known name replaces the original and a new name adds something the code can look for.
 If the archive is missing, the game simply keeps its normal look.
 
@@ -14,17 +14,17 @@ in the game.
 Python 3 is all that is needed:
 
 ```
-python tools/pack_assets.py -o "<game folder>/TH_ns_assets.mor"
+python tools/pack_assets.py -o "<game folder>/Sanctuary.mpq"
 ```
 
-Without `-o` it writes `TH_ns_assets.mor` to the current folder. To add your own files on top
+Without `-o` it writes `Sanctuary.mpq` to the current folder. To add your own files on top
 of the ones from the repo, pass more folders; for the same file name the later folder wins:
 
 ```
-python tools/pack_assets.py assets/TH_ns_assets my_assets -o TH_ns_assets.mor
+python tools/pack_assets.py assets/TH_ns_assets my_assets -o Sanctuary.mpq
 ```
 
-The script writes a plain MPQ v1 archive like `TH4data.mor` (uncompressed, with a listfile, so MPQ
+The script writes a plain MPQ v1 archive like `TH_base.mpq` (uncompressed, with a listfile, so MPQ
 editors show the folders and file names) and reads every file back to check it before it reports success.
 
 ## Bottom panels
@@ -183,8 +183,8 @@ game changer in `getGameChangerPortrait` (`src/GameChangers.cpp`), counted from 
 
 Three source files, all marked `(thmod)`:
 
-- `src/Windows.cpp`: opens `TH_ns_assets.mor` in `OpenGameArchives` (priority 8800, above
-  `TH4data.mor` and the dev mpq, below the localization packs) and closes it in `CloseGameArchives`.
+- `src/Windows.cpp`: opens `Sanctuary.mpq` in `OpenGameArchives` (priority 8800, above
+  `TH_base.mpq` and the dev mpq, below the localization packs) and closes it in `CloseGameArchives`.
 - `src/Player.cpp`: `IsPistoleerLook()`; in `LoadPlayerGFX` the per-file lookup in the
   `Pistoleer` folder and skipping the Guardian TRN; in `SelectPlrAnimation` the Pistoleer files
   are counted when the animation buffers are sized (the game does not check the size on load).

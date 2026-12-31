@@ -13,7 +13,7 @@
 //  Language is an index; English (LANG_EN=0) is the guaranteed fallback.
 //
 //  (thmod) The translations are NOT compiled in. tools/build_lang.py reads them from this file
-//  (Russian) and from Localization??.cpp (the rest) and packs them into TH_lang.mor; the game
+//  (Russian) and from Localization??.cpp (the rest) and packs them into TH_lang.mpq; the game
 //  loads the active language from there (LangPack.cpp). So: edit the tables as before, then run
 //  the script instead of rebuilding the exe. LANG_TABLES_IN_EXE marks the parts that only the
 //  script reads; defining it, and building Localization??.cpp again, brings back the old exe.
@@ -117,7 +117,7 @@ int ChiLetterID( unsigned char lead, unsigned char trail )
 	if( GameLanguage == LANG_JA ){
 		// EUC-JP / JIS X 0208: 84 lead rows x 94. Rows 0xA1..0xA8 are symbols and kana,
 		// 0xB0..0xF4 the kanji. Undefined cells inside a row get an empty frame, same as
-		// the unused GB2312 cells -- the font in TH4loc_jpn.mor is built to this exact
+		// the unused GB2312 cells -- the font in TH4loc_jpn.mpq is built to this exact
 		// formula, so changing one means rebuilding the other.
 		return JA_FIRST_ID + ( (int)(lead - JA_LEAD_FIRST) * JA_ROW_LEN ) + (int)(trail - JA_TRAIL_FIRST);
 	}
@@ -127,13 +127,13 @@ int ChiLetterID( unsigned char lead, unsigned char trail )
 		// stored one cell per Devanagari CLUSTER in visual order -- half-forms already
 		// chosen, left matras already moved in front of their consonant, stacked marks
 		// already composed into the base image. Nothing is left to decide here.
-		// The font in TH4loc_hin.mor is generated to this exact formula, so changing one
+		// The font in TH4loc_hin.mpq is generated to this exact formula, so changing one
 		// means rebuilding the other.
 		return HIN_FIRST_ID + ( (int)(lead - HIN_LEAD_FIRST) * HIN_ROW_LEN ) + (int)(trail - HIN_TRAIL_FIRST);
 	}
 	if( GameLanguage == LANG_KO ){
 		// EUC-KR Wansung: 25 lead rows x 94 = 2350 syllables, NO holes, so unlike
-		// GB2312 there are no gaps to skip. The font in TH4loc_kor.mor is built to
+		// GB2312 there are no gaps to skip. The font in TH4loc_kor.mpq is built to
 		// this exact formula -- change one and the other must be rebuilt.
 		return KOR_FIRST_ID + ( (int)(lead - KOR_LEAD_FIRST) * KOR_ROW_LEN ) + (int)(trail - KOR_TRAIL_FIRST);
 	}
@@ -208,7 +208,7 @@ void InitLocalization()
 			// (th4) Bulgarian rides the Russian path unchanged. Its alphabet is a strict
 			// SUBSET of Russian's (no yo / yery / e-oborotnoe, and it adds no letter of
 			// its own), so every Bulgarian glyph is already painted in the Cyrillic CEL
-			// frames -- no new .mor, no new font table, nothing to fold.
+			// frames -- no new .mpq, no new font table, nothing to fold.
 			// (th4) Ukrainian rides the same path via the SUBSTITUTION CONVENTION:
 			// the four letters missing from the Cyrillic CELs are written as
 			// look-alikes at translation time (i/I = Latin 0x69/0x49, yi -> Latin I,
@@ -225,7 +225,7 @@ void InitLocalization()
 			break;
 		case LANG_ES:
 			// (th4) Spanish: REAL accents since 2026-10-07 (A/E/I/O/U-acute, N-tilde, U-diaeresis, inverted ? and !).
-			// The glyphs ship in TH4loc_esp.mor (Windows.cpp, mounted only for ES); without them these ids
+			// The glyphs ship in TH4loc_esp.mpq (Windows.cpp, mounted only for ES); without them these ids
 			// point past the stock CELs. The meta-menu atlas needs nothing: its stock cells have every Spanish
 			// letter. Tables + id list: dataseg.cpp "Spanish (LANG_ES) fonts, REAL ACCENTS". Codepage_Spanish is
 			// the identity in the upper half, so the FontIndex tables do all the mapping.
@@ -273,7 +273,7 @@ void InitLocalization()
 			break;
 		case LANG_DA:
 			// (th4) Danish: PT font tables, Danish-own codepage. The stock game (no
-			// TH4loc_prt.mor mounted for DA) has NO glyphs at the A-ring/AE/O-slash
+			// TH4loc_prt.mpq mounted for DA) has NO glyphs at the A-ring/AE/O-slash
 			// frames, so Codepage_Danish folds those six bytes to A/E/O -- readable,
 			// never blank. See DA_GLYPH_FLIP in dataseg.cpp for the real-glyph path.
 			Codepage        = Codepage_Danish;
@@ -288,7 +288,7 @@ void InitLocalization()
 			// from the diaeresis (malienkolder/reeel) and the acute in "een". MID and BIG
 			// carry REAL glyphs for those (frames 67/69/73/86); SMALL has no accents and
 			// folds them to the base letter (E-forms all share frame 5). Readable either
-			// way, never blank -- same behaviour PT and DE already ship with. No .mor.
+			// way, never blank -- same behaviour PT and DE already ship with. No .mpq.
 			Codepage        = Codepage_Portuguese;
 			FontIndexSmall  = FontIndexSmall_Portuguese;
 			FontIndexMidPtr = FontIndexMid_Portuguese;
@@ -299,7 +299,7 @@ void InitLocalization()
 		case LANG_PL:
 			// (th4) Polish: real CP1250 diacritics, fully self-contained. Every glyph
 			// (A-ogonek C-acute E-ogonek L-stroke N-acute O-acute S-acute Z-acute Z-dot)
-			// ships in TH4loc_pol.mor, mounted at 8900 only when language == PL, so it
+			// ships in TH4loc_pol.mpq, mounted at 8900 only when language == PL, so it
 			// shadows the stock font filenames and no font loader needed changing.
 			// Codepage_Polish upper half is identity; the byte -> letterID maps live in
 			// the FontIndex*_Polish tables. Small font uses letterIDs 85..93 (clear of
@@ -314,7 +314,7 @@ void InitLocalization()
 			break;
 		case LANG_CS:
 			// (th4) Czech: real CP1250 diacritics, self-contained, the Polish way. All 15
-			// glyphs ship in TH4loc_cze.mor (mounted at 8900 only when language == CS), which
+			// glyphs ship in TH4loc_cze.mpq (mounted at 8900 only when language == CS), which
 			// shadows the stock font filenames. Small font letterIDs 94..108 (appended to the
 			// shared FontWidthSmall after Polish), mid/big use the Portuguese accent layout
 			// with 9 unused accents repainted. Codepage_Czech folds every non-Czech CP1250
@@ -327,7 +327,7 @@ void InitLocalization()
 			FontWidthBigPtr = FontWidthBig_Czech;
 			break;
 		case LANG_HR:
-			// (th4) Croatian: CP1250, the Czech model. TH4loc_hrv.mor carries the Czech CEL fonts plus
+			// (th4) Croatian: CP1250, the Czech model. TH4loc_hrv.mpq carries the Czech CEL fonts plus
 			// C-acute and D-stroke (small letterIDs 109..110, mid/big frames 69 and 74), and the meta
 			// atlas with the Croatian cells. Tables + id list: dataseg.cpp "Croatian (LANG_HR) fonts".
 			Codepage        = Codepage_Croatian;
@@ -12327,7 +12327,7 @@ static void InitLanguageOverlays()
 	}
 
 	// ---- Croatian (LANG_HR): tables live in LocalizationHR.cpp (th4) ----
-	// CP1250 via TH4loc_hrv.mor, the Czech model. Missing ids fall back to English.
+	// CP1250 via TH4loc_hrv.mpq, the Czech model. Missing ids fall back to English.
 	for( int id = 0; id < OVL_STR_COUNT; id++ ) {
 		int n = 0; const UiStr* t = HR_GetStrTable( id, &n );
 		if( t && n ) registerStrTable( LANG_HR, id, t, n );
@@ -12338,7 +12338,7 @@ static void InitLanguageOverlays()
 	}
 
 	// ---- Czech (LANG_CS): tables live in LocalizationCS.cpp (th4) ----
-	// Real CP1250 diacritics via TH4loc_cze.mor, the Polish way. Missing ids fall back to
+	// Real CP1250 diacritics via TH4loc_cze.mpq, the Polish way. Missing ids fall back to
 	// English, so an empty table set is a valid (all-English) Czech build.
 	for( int id = 0; id < OVL_STR_COUNT; id++ ) {
 		int n = 0; const UiStr* t = CS_GetStrTable( id, &n );
@@ -12362,7 +12362,7 @@ static void InitLanguageOverlays()
 	}
 
 	// ---- Chinese (LANG_CHI): tables live in LocalizationCHI.cpp (th4) ----
-	//      GB2312 text. The CJK glyphs come from TH4loc_chi.mor (mounted only when
+	//      GB2312 text. The CJK glyphs come from TH4loc_chi.mpq (mounted only when
 	//      language == CHI); ASCII keeps the stock English font tables.
 	for( int id = 0; id < OVL_STR_COUNT; id++ ) {
 		int n = 0; const UiStr* t = CHI_GetStrTable( id, &n );
@@ -12375,7 +12375,7 @@ static void InitLanguageOverlays()
 
 	// ---- Korean (LANG_KO): tables live in LocalizationKO.cpp (th4) ----
 	//      EUC-KR text for the IN-GAME path only. The Hangul CEL frames come from
-	//      TH4loc_kor.mor (mounted only when language == KO); ASCII keeps the stock
+	//      TH4loc_kor.mpq (mounted only when language == KO); ASCII keeps the stock
 	//      English font tables. The META menu does NOT come through here -- it uses
 	//      private atlas codes, see the LANG_KO block in DialogMainMenu (Hell.cpp).
 	for( int id = 0; id < OVL_STR_COUNT; id++ ) {

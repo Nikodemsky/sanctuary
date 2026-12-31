@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Pack loose asset files into TH_ns_assets.mor, the submod's own archive.
+"""Pack loose asset files into Sanctuary.mpq, the submod's own archive.
 
-The game opens TH_ns_assets.mor (if it is there) next to TH4data.mor, with a higher
+The game opens Sanctuary.mpq (if it is there) next to TH_base.mpq, with a higher
 priority, so any file in it replaces or adds to the game's own data
 (src/Windows.cpp, OpenGameArchives). The archive is a plain MPQ v1 like
-TH4data.mor: files stored uncompressed, with a (listfile), so MPQ editors show the folders
+TH_base.mpq: files stored uncompressed, with a (listfile), so MPQ editors show the folders
 and file names (the archive itself keeps only hashes of them).
 
 Usage (from the repo root):
-    python tools/pack_assets.py                      # assets/TH_ns_assets -> TH_ns_assets.mor
-    python tools/pack_assets.py -o "C:/Games/TH4/TH_ns_assets.mor"
-    python tools/pack_assets.py assets/TH_ns_assets my_own_assets -o TH_ns_assets.mor
+    python tools/pack_assets.py                      # assets/TH_ns_assets -> Sanctuary.mpq
+    python tools/pack_assets.py -o "C:/Games/TH4/Sanctuary.mpq"
+    python tools/pack_assets.py assets/TH_ns_assets my_own_assets -o Sanctuary.mpq
 
 Every input folder is walked and each file goes into the archive under its path
 relative to that folder, with backslashes: assets/TH_ns_assets/PlrGFX/Warrior/x.CL2
@@ -163,10 +163,10 @@ def read_file(archive, name):
 
 def main():
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    parser = argparse.ArgumentParser(description='Pack loose files into TH_ns_assets.mor (MPQ v1, uncompressed).')
+    parser = argparse.ArgumentParser(description='Pack loose files into Sanctuary.mpq (MPQ v1, uncompressed).')
     parser.add_argument('folders', nargs='*', default=[os.path.join(repo, 'assets', 'TH_ns_assets')],
                         help='folders whose content goes into the archive (default: assets/TH_ns_assets)')
-    parser.add_argument('-o', '--output', default='TH_ns_assets.mor', help='archive to write (default: ./TH_ns_assets.mor)')
+    parser.add_argument('-o', '--output', default='Sanctuary.mpq', help='archive to write (default: ./Sanctuary.mpq)')
     args = parser.parse_args()
 
     files = collect(args.folders)

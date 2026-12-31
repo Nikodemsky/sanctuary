@@ -569,7 +569,7 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
 		}
        
 	}
-	//(rt) musicName = "Music\\DLvlL.wav"; // for testing a track replacement in THmusic.mor
+	//(rt) musicName = "Music\\DLvlL.wav"; // for testing a track replacement in THmusic.mpq
 	if( musicName && MusicName && strcmp(musicName, MusicName) || ! musicName || ! MusicName ){
 		StopMusic( fade );	// (th4) fade: the old track fades out while the new one fades in (MUSIC_FADE_MS)
 		if( musicName ){

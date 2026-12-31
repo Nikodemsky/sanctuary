@@ -324,62 +324,60 @@ void OpenGameArchives()
 	// (thmod) optional, below diabdat.mpq (1000): only files that no other archive has are taken from it
 	hfmusicMPQPtr	= OpenMPQ( MpqPath_hfmusic, "\\hfmusic.mpq", InstallKey, 900, 0 );
 	// (rt) the original hellfire passed the string "DiabloInstall" everywhere below
-	thmusicMPQPtr	= OpenMPQ( MpqPath_2, "\\THmusic2.mor", InstallKey, 8200, 0 );
-	thmusi3MPQPtr   = OpenMPQ( MpqPath_a, "\\THmusic3.mor", InstallKey, 8300, 0 );
-	// (thmod) the base data pack is TH_base.mor (renamed TH4data.mor); a stock TH4data.mor still works as a fallback
-	hellgfxMPQPtr	= OpenMPQ( MpqPath_7, "\\TH_base.mor",	InstallKey, 8500, 0 );
-	if( ! hellgfxMPQPtr ) hellgfxMPQPtr = OpenMPQ( MpqPath_7, "\\TH4data.mor", InstallKey, 8500, 0 );
-	hellmfMPQPtr	= OpenMPQ( MpqPath_8, "\\THmusic.mor",	InstallKey, 8600, 0 );
+	thmusicMPQPtr	= OpenMPQ( MpqPath_2, "\\THmusic2.mpq", InstallKey, 8200, 0 );
+	thmusi3MPQPtr   = OpenMPQ( MpqPath_a, "\\THmusic3.mpq", InstallKey, 8300, 0 );
+	// (thmod) all data packs are named .mpq here (.mor in The Hell 4, the format is the same). TH_base.mpq is the base one
+	hellgfxMPQPtr	= OpenMPQ( MpqPath_7, "\\TH_base.mpq",	InstallKey, 8500, 0 );
+	hellmfMPQPtr	= OpenMPQ( MpqPath_8, "\\THmusic.mpq",	InstallKey, 8600, 0 );
 	th2devMPQPtr	= OpenMPQ( MpqPath_dev, "\\th2dev.mpq",	InstallKey, 8700, 0 );  // dev mpq
-	// (thmod) submod assets: above TH_base.mor (8500) and the dev mpq, below the localization packs (8900).
+	// (thmod) submod assets: above TH_base.mpq (8500) and the dev mpq, below the localization packs (8900).
 	// Optional -- absent file => OpenMPQ no-ops and the features that need it fall back.
-	thmodMPQPtr		= OpenMPQ( MpqPath_thmod, "\\Sanctuary.mor", InstallKey, 8800, 0 );
-	if( ! thmodMPQPtr ) thmodMPQPtr = OpenMPQ( MpqPath_thmod, "\\TH_ns_assets.mor", InstallKey, 8800, 0 ); // old name of Sanctuary.mor
-	// (thmod) the texts of every language but English are in TH_lang.mor. Without the file, or without this language
+	thmodMPQPtr		= OpenMPQ( MpqPath_thmod, "\\Sanctuary.mpq", InstallKey, 8800, 0 );
+	// (thmod) the texts of every language but English are in TH_lang.mpq. Without the file, or without this language
 	// in it, the whole game goes back to English: this has to happen before the font / voice packs below are chosen
 	// by GameLanguage.
 	if( GameLanguage != LANG_EN ){
-		thlangMPQPtr = OpenMPQ( MpqPath_lang, "\\TH_lang.mor", InstallKey, 8850, 0 );
+		thlangMPQPtr = OpenMPQ( MpqPath_lang, "\\TH_lang.mpq", InstallKey, 8850, 0 );
 		if( ! LangPack_Load( LanguageNames[ GameLanguage ], GameLanguage ) ){
 			GameLanguage = LANG_EN;
 			InitLocalization(); // back to the English font tables
 		}
 	}
 	//----- (th4) ----- Russian localization audio pack: higher priority than
-	// TH_base.mor (8500) so its sfx override the originals when language == RU.
+	// TH_base.mpq (8500) so its sfx override the originals when language == RU.
 	if( GameLanguage == LANG_RU )
-		thlocRusMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_rus.mor", InstallKey, 8900, 0 );
+		thlocRusMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_rus.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Bulgarian localization datafile. Same Cyrillic font set as the
 	// Russian pack (Bulgarian's alphabet is a strict subset of Russian's, so the CEL
 	// frames already cover it) but with the SFX folder removed, so Bulgarian keeps the
 	// English voice/sfx instead of inheriting the Russian dub. Mounted at 8900 (above
-	// TH_base.mor 8500) ONLY when language == BG, so it can never affect any other
+	// TH_base.mpq 8500) ONLY when language == BG, so it can never affect any other
 	// language. Absent file => OpenMPQ no-ops and BG falls back to the English fonts,
 	// which have no Cyrillic glyphs -- so this mount is REQUIRED for readable Bulgarian,
 	// unlike the optional ID audio hook above.
 	// (th4) Ukrainian mounts this SAME pack, for the same reason and with the same
 	// benefit: it rides the Russian Cyrillic font path (see the LANG_UK case in
 	// InitLocalization) and needs those CEL/atlas glyphs, while the missing SFX folder
-	// keeps the ENGLISH voice/sfx instead of the Russian dub. Mounting TH4loc_rus.mor
+	// keeps the ENGLISH voice/sfx instead of the Russian dub. Mounting TH4loc_rus.mpq
 	// here instead would drag that dub in, so use the Bulgarian pack.
 	// (th4) NOTE: Japanese is deliberately NOT in this list. BG and UK borrow the
 	// Bulgarian pack because they ride the Russian Cyrillic CEL path; Japanese ships
-	// its own TH4loc_jpn.mor (mounted below) with all three CELs and the CJK grid
+	// its own TH4loc_jpn.mpq (mounted below) with all three CELs and the CJK grid
 	// sheets, so mounting the Bulgarian pack here would only shadow them.
 	if( GameLanguage == LANG_BG || GameLanguage == LANG_UK )
-		thlocBlgMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_blg.mor", InstallKey, 8900, 0 );
+		thlocBlgMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_blg.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Indonesian localization audio pack (OPTIONAL). Unlike RU,
 	// the Indonesian build does not ship a dedicated high-priority datafile: a
 	// fully translated retail DIABDAT.MPQ (dropped in the game folder) is picked
 	// up by the engine's normal archive path and needs no code here. This hook is
 	// only for the case where you later want to override select sfx/voice via a
-	// small pack -- drop "TH4loc_id.mor" in the game folder and it is mounted at
-	// 8900 (above TH_base.mor). Absent file => OpenMPQ no-ops, English/base audio.
+	// small pack -- drop "TH4loc_id.mpq" in the game folder and it is mounted at
+	// 8900 (above TH_base.mpq). Absent file => OpenMPQ no-ops, English/base audio.
 	if( GameLanguage == LANG_ID )
-		thlocIdMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_id.mor", InstallKey, 8900, 0 );
+		thlocIdMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_id.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Portuguese localization datafile. Ships override fonts
 	// (smaltext/medtexts/bigtgold.cel with added accented glyphs) under the stock
-	// English filenames, plus UI graphics. Mounted at 8900 (above TH_base.mor 8500)
+	// English filenames, plus UI graphics. Mounted at 8900 (above TH_base.mpq 8500)
 	// when language == PT or FR. French reuses the Portuguese font/codepage path
 	// (Codepage_Portuguese + FontIndex*_Portuguese) because those CEL fonts carry
 	// the Latin accent glyphs French needs; without this mount the MID/BIG fonts
@@ -389,37 +387,37 @@ void OpenGameArchives()
 		// (th4) Dutch needs this mount: it declares Codepage_Portuguese and
 		// FontIndex*_Portuguese in Localization.cpp, and those tables point MID/BIG at
 		// frames 67/69/73/86 for e-acute / e-diaeresis / i-diaeresis / u-diaeresis.
-		// Those frames only exist in TH4loc_prt.mor. Without the mount the tables index
+		// Those frames only exist in TH4loc_prt.mpq. Without the mount the tables index
 		// into the STOCK English CELs, where those frames are unpainted, so every
 		// "malienkolder", "reeel" and "een" would draw a blank mid-word.
-		thlocPrtMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_prt.mor", InstallKey, 8900, 0 );
+		thlocPrtMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_prt.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Turkish localization datafile. Ships the PT/FR CEL fonts with
 	// frames 74/87/88 repainted as G-breve / I-dot / S-cedilla, under the STOCK English
 	// filenames, so it shadows them via the archive and no font loader needed changing --
-	// same trick as TH4loc_pol.mor. Mounted at 8900 ONLY when language == TR. Absent file
+	// same trick as TH4loc_pol.mpq. Mounted at 8900 ONLY when language == TR. Absent file
 	// => OpenMPQ no-ops and the folded glyph tables keep the text readable.
-	// NOTE: take ONLY the three font CELs from the PT pack. Any UI art in TH4loc_prt.mor
+	// NOTE: take ONLY the three font CELs from the PT pack. Any UI art in TH4loc_prt.mpq
 	// with Portuguese words baked in must NOT be copied here.
 	if( GameLanguage == LANG_TR )
-		thlocTurMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_tur.mor", InstallKey, 8900, 0 );
+		thlocTurMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_tur.mpq", InstallKey, 8900, 0 );
 
 	//----- (th4) ----- Spanish localization datafile. Mounted at 8900 (above
-	// TH_base.mor 8500) ONLY when language == ES, so its contents never affect
+	// TH_base.mpq 8500) ONLY when language == ES, so its contents never affect
 	// EN/RU/ID/PT. Absent file => OpenMPQ no-ops. It holds the Spanish voice dub AND, since 2026-10-07, the
 	// Spanish accent fonts (ctrlpan\\smaltext.cel, data\\medtexts.cel, data\\bigtgold.cel, built with the
 	// FontIndex*_SpanishAccents tables by the loc toolkit, fonts/es_fonts.py). REQUIRED for Spanish text: the ES
 	// font tables point past the stock CELs.
 	if( GameLanguage == LANG_ES )
-		thlocEspMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_esp.mor", InstallKey, 8900, 0 );
+		thlocEspMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_esp.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Polish localization datafile. Ships the FULL Polish font set
 	// under the STOCK English filenames (ctrlpan\smaltext.cel, data\medtexts.cel,
 	// data\bigtgold.cel, ui_art\font16/24/30/42 .bin + g/s/y .pcx), so it shadows
 	// them via the archive and NO font loader needed a language branch. Mounted at
-	// 8900 (above TH_base.mor 8500) ONLY when language == PL, so its contents can
+	// 8900 (above TH_base.mpq 8500) ONLY when language == PL, so its contents can
 	// never affect EN/RU/ID/PT/ES/IT/FR. Absent file => OpenMPQ no-ops and Polish
 	// falls back to the English fonts (diacritics blank, everything else fine).
 	if( GameLanguage == LANG_PL )
-		thlocPolMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_pol.mor", InstallKey, 8900, 0 );
+		thlocPolMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_pol.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Czech localization datafile, the Polish way: everything under the STOCK
 	// filenames. The in-game CEL fonts (ctrlpan\smaltext.cel, data\medtexts.cel,
 	// data\bigtgold.cel) carry the 15 Czech capitals; the meta-menu atlas (ui_art\font16/24/30/42
@@ -429,46 +427,46 @@ void OpenGameArchives()
 	// would draw Western letters (e-grave for c-caron...) or blanks without the atlas.
 	// Mounted at 8900 ONLY when language == CS.
 	if( GameLanguage == LANG_CS )
-		thlocCzeMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_cze.mor", InstallKey, 8900, 0 );
+		thlocCzeMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_cze.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Croatian localization datafile: the same set of files as the Czech pack (in-game
 	// CEL fonts + meta atlas), with C-acute and D-stroke added. REQUIRED for Croatian. Mounted at 8900
 	// ONLY when language == HR.
 	if( GameLanguage == LANG_HR )
-		thlocHrvMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_hrv.mor", InstallKey, 8900, 0 );
+		thlocHrvMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_hrv.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Chinese localization datafile. Ships the CJK fonts under the
 	// STOCK English filenames (ctrlpan\smaltext.cel, data\medtexts.cel,
 	// data\bigtgold.cel), so it shadows them via the archive and NO font loader
 	// needed a language branch. Each CEL keeps frames 0..255 = the original base
 	// font (Latin pixel-identical) and appends GB2312 CJK at frames 256..7023, so
-	// letterID = 257 + gbIndex. Mounted at 8900 (above TH_base.mor 8500) ONLY when
+	// letterID = 257 + gbIndex. Mounted at 8900 (above TH_base.mpq 8500) ONLY when
 	// language == CHI, so its contents can never affect EN/RU/ID/PT/ES/IT/FR/PL.
 	// Absent file => OpenMPQ no-ops and Chinese falls back to the English fonts.
 	if( GameLanguage == LANG_CHI )
-		thlocChiMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_chi.mor", InstallKey, 8900, 0 );
+		thlocChiMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_chi.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Korean localization datafile. Same arrangement as the Chinese pack:
 	// the three in-game CELs ship under the STOCK English filenames (CtrlPan\SmalText.CEL,
-	// Data\MedTextS.CEL, Data\BigTGold.CEL) so they shadow TH_base.mor via the archive and NO
+	// Data\MedTextS.CEL, Data\BigTGold.CEL) so they shadow TH_base.mpq via the archive and NO
 	// font loader needed a language branch. Each CEL keeps frames 0..255 = the original base
 	// font (Latin pixel-identical) and appends EUC-KR Hangul from frame KOR_FIRST_ID, so
 	// letterID = 257 + korIndex. The META-menu sheets are the exception: they use NEW names
 	// (ui_art\font16k/24k/30k .pcx + .wid) because the 94-column grid needs LoadKorSheet(),
-	// exactly as the Chinese sheets need LoadChiSheet(). Mounted at 8900 (above TH_base.mor
+	// exactly as the Chinese sheets need LoadChiSheet(). Mounted at 8900 (above TH_base.mpq
 	// 8500) ONLY when language == KO, so its contents can never affect any other language.
 	// Absent file => OpenMPQ no-ops and Korean falls back to the English fonts.
 	if( GameLanguage == LANG_KO )
-		thlocKorMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_kor.mor", InstallKey, 8900, 0 );
+		thlocKorMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_kor.mpq", InstallKey, 8900, 0 );
 	//----- (th4) ----- Japanese localization datafile. Third member of the CJK family and
 	// arranged exactly like the Chinese and Korean packs: the three in-game CELs ship under
 	// the STOCK English filenames (CtrlPan\SmalText.CEL, Data\MedTextS.CEL, Data\BigTGold.CEL)
-	// so they shadow TH_base.mor and NO font loader needs a language branch. Frames 0..255 stay
+	// so they shadow TH_base.mpq and NO font loader needs a language branch. Frames 0..255 stay
 	// the base Latin font and EUC-JP kana/kanji are appended from JA_FIRST_ID, so
 	// letterID = 257 + jaIndex. Encoding is EUC-JP, NOT Shift-JIS -- Shift-JIS lead bytes
 	// 0x81..0x9F collide with the colour-control window 0x80..0x8B (see vars.h). Mounted at
-	// 8900 (above TH_base.mor 8500) ONLY when language == JA, so its contents can never affect
+	// 8900 (above TH_base.mpq 8500) ONLY when language == JA, so its contents can never affect
 	// any other language. Absent file => OpenMPQ no-ops and Japanese falls back to the English
 	// fonts, which is also what happens while the pack still carries only source art.
 	if( GameLanguage == LANG_JA )
-		thlocJpnMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_jpn.mor", InstallKey, 8900, 0 );
+		thlocJpnMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_jpn.mpq", InstallKey, 8900, 0 );
 
 	// (th4) Arabic. Same shape as Japanese: its own pack, mounted at 8900 only when the
 	// language is AR, so nothing else can ever see it. The pack carries the three stock-named
@@ -477,7 +475,7 @@ void OpenGameArchives()
 	// the cells are fixed width so the frames line up, but the advance comes from the real ink
 	// width or joined script reads as spaced-out capitals.
 	if( GameLanguage == LANG_AR )
-		thlocAraMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_ara.mor", InstallKey, 8900, 0 );
+		thlocAraMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_ara.mpq", InstallKey, 8900, 0 );
 
 	// (th4) Hindi. Same shape again, but the pack it carries is built differently: the
 	// text in LocalizationHIN.cpp is PRE-SHAPED (see vars.h), so what the sheets hold is
@@ -486,7 +484,7 @@ void OpenGameArchives()
 	// reason as Arabic: the advance is proportional, because a bare consonant and one
 	// carrying a left matra differ by about half a cell.
 	if( GameLanguage == LANG_HIN )
-		thlocHinMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_hin.mor", InstallKey, 8900, 0 );
+		thlocHinMPQPtr = OpenMPQ( MpqPath_7, "\\TH4loc_hin.mpq", InstallKey, 8900, 0 );
 }
 
 // (rt) then storm.dll goes through all open mpqs in turn every time

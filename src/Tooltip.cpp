@@ -164,7 +164,7 @@ void __fastcall DrawTextColored( int xPos, int yPos, int xPosEnd, const char* te
                 }
             }
         }else if( IsChiLead( (unsigned char)*textPtr ) && IsChiTrail( (unsigned char)textPtr[1] ) ){
-            // (th4) GB2312 pair -> CJK frame in TH4loc_chi.mor
+            // (th4) GB2312 pair -> CJK frame in TH4loc_chi.mpq
             int color = colorStack.empty() ? baseFontColor : colorStack.top() + 128;
             DrawLetter( offset, ChiLetterID( (unsigned char)textPtr[0], (unsigned char)textPtr[1] ), color );
             // (th4) must match the measure in GetTextWidthColored above, or the

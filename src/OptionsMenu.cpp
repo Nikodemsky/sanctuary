@@ -373,8 +373,8 @@ namespace {
 
 	const char* LockedReason( const Option& o )
 	{
-		if( ! strcmp( o.key, "PersonalizedPortals" ) ) return PortalView_HasGfx() ? nullptr : "Needs the newest Sanctuary.mor."; // (Sanctuary)
-		if( ! strcmp( o.key, "HudType" ) ) return HudCompact_HasGfx() ? nullptr : "Needs the newest Sanctuary.mor.";
+		if( ! strcmp( o.key, "PersonalizedPortals" ) ) return PortalView_HasGfx() ? nullptr : "Needs the newest Sanctuary.mpq."; // (Sanctuary)
+		if( ! strcmp( o.key, "HudType" ) ) return HudCompact_HasGfx() ? nullptr : "Needs the newest Sanctuary.mpq.";
 		switch( o.type ){
 		case OT_MUSIC: case OT_AMBIENT: case OT_SOUND: return IsDirectSoundAllocated ? nullptr : "No sound device.";
 		case OT_WALK:     return MaxCountOfPlayersInGame == 1 ? nullptr : "Only in single player.";
@@ -550,22 +550,22 @@ namespace {
 		return GetFileAttributesA( ( string( path ) + name ).c_str() ) != INVALID_FILE_ATTRIBUTES;
 	}
 
-	// A language needs its texts in TH_lang.mor and, if its letters are not in the English fonts, its font pack
+	// A language needs its texts in TH_lang.mpq and, if its letters are not in the English fonts, its font pack
 	void FillLanguages()
 	{
 		static const struct { int language; const char* pack; } FontPacks[] = {
-			{ LANG_RU, "TH4loc_rus.mor" }, { LANG_PT, "TH4loc_prt.mor" }, { LANG_FR, "TH4loc_prt.mor" }, { LANG_DE, "TH4loc_prt.mor" },
-			{ LANG_NL, "TH4loc_prt.mor" }, { LANG_ES, "TH4loc_esp.mor" }, { LANG_PL, "TH4loc_pol.mor" }, { LANG_CHI, "TH4loc_chi.mor" },
-			{ LANG_TR, "TH4loc_tur.mor" }, { LANG_KO, "TH4loc_kor.mor" }, { LANG_BG, "TH4loc_blg.mor" }, { LANG_UK, "TH4loc_blg.mor" },
-			{ LANG_JA, "TH4loc_jpn.mor" }, { LANG_AR, "TH4loc_ara.mor" }, { LANG_HIN, "TH4loc_hin.mor" }, { LANG_CS, "TH4loc_cze.mor" },
-			{ LANG_HR, "TH4loc_hrv.mor" },
+			{ LANG_RU, "TH4loc_rus.mpq" }, { LANG_PT, "TH4loc_prt.mpq" }, { LANG_FR, "TH4loc_prt.mpq" }, { LANG_DE, "TH4loc_prt.mpq" },
+			{ LANG_NL, "TH4loc_prt.mpq" }, { LANG_ES, "TH4loc_esp.mpq" }, { LANG_PL, "TH4loc_pol.mpq" }, { LANG_CHI, "TH4loc_chi.mpq" },
+			{ LANG_TR, "TH4loc_tur.mpq" }, { LANG_KO, "TH4loc_kor.mpq" }, { LANG_BG, "TH4loc_blg.mpq" }, { LANG_UK, "TH4loc_blg.mpq" },
+			{ LANG_JA, "TH4loc_jpn.mpq" }, { LANG_AR, "TH4loc_ara.mpq" }, { LANG_HIN, "TH4loc_hin.mpq" }, { LANG_CS, "TH4loc_cze.mpq" },
+			{ LANG_HR, "TH4loc_hrv.mpq" },
 		};
 		Languages = { { to_string( (int) LANG_EN ), "English" } };
 		char path[ MAX_PATH ];
 		char* opened = nullptr;
 		if( ! thlangMPQPtr ){ // opened at start only for a language that is not English
-			if( ! IsPackHere( "TH_lang.mor" ) ) return;
-			opened = OpenMPQ( path, "\\TH_lang.mor", InstallKey, 8850, 0 );
+			if( ! IsPackHere( "TH_lang.mpq" ) ) return;
+			opened = OpenMPQ( path, "\\TH_lang.mpq", InstallKey, 8850, 0 );
 			if( ! opened ) return;
 		}
 		for( int i = 0; i < LANG_COUNT; ++i ){

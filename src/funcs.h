@@ -2358,7 +2358,7 @@ bool  IsSaveAndLeavingEnabled( );//	Warp
 i64 GetTickCountTh();
 
 void GenerateQuestFloor_44_Ravenholm();// Quest
-bool RavenholmRuins();// (visuals) Ravenholm drawn with its own tileset from TH_ns_assets.mor
+bool RavenholmRuins();// (visuals) Ravenholm drawn with its own tileset from Sanctuary.mpq
 void GenerateQuestFloor_45_TheDen();// Quest
 void __fastcall AdjustDDrawWindow( HWND hwnd );//   
 void __fastcall CalculatePerPixelLight( int Row, int Col );//   

@@ -5,7 +5,7 @@
 //
 //  ENCODING: raw CP1252 bytes (latin-1 on disk). German umlauts/eszett are real
 //  bytes (ä=E4, ö=F6, ü=FC, ß=DF, Ä=C4, Ö=D6, Ü=DC); the PT/FR CEL font pack
-//  (TH4loc_prt.mor) carries the glyphs, mounted for LANG_DE in Windows.cpp.
+//  (TH4loc_prt.mpq) carries the glyphs, mounted for LANG_DE in Windows.cpp.
 //
 //  ---- STATUS -------------------------------------------------------------
 //  Batch 1: Menu, Spell, SpellNom, Warp, Element, Spicies, OnScreen, Quest.

@@ -1038,7 +1038,7 @@ int GuardianLookShiftY( int playerIndex, const char* animation )
 }
 
 // (thmod) PISTOL SHOT: the game's own bullet sprite (Missiles\Bullet.CL2) is empty, so a bullet cannot be seen. The
-// Pistoleer's bullets are drawn from Missiles\PistolShot.CL2 (Sanctuary.mor), a thin grey trace: 16 frames = 16 flight
+// Pistoleer's bullets are drawn from Missiles\PistolShot.CL2 (Sanctuary.mpq), a thin grey trace: 16 frames = 16 flight
 // directions, 96x96, head of the trace in the middle. Only his: the Terminator, the Super Mutant and the monsters that
 // fire bullets keep the invisible one. No file -> invisible, as before.
 // The picture is also moved so that the trace starts at the barrel. Barrels: px from the middle of the hero's tile and
@@ -1078,7 +1078,7 @@ static void PistolShotLook( int playerIndex, int missileIndex, int barrel )
 }
 
 // (thmod) GUARDIAN CROSSBOW SOUND: a Guardian shooting a crossbow (an IC_3_BOW whose base item has Name2 "Crossbow",
-// the same test as the smart drop in Item.cpp) is heard with Sfx\Guardian\Crossbow.wav from TH_ns_assets.mor instead
+// the same test as the smart drop in Item.cpp) is heard with Sfx\Guardian\Crossbow.wav from Sanctuary.mpq instead
 // of the five bow sounds (PM_DoRangedAttack). Every Guardian, whatever his traits. A normal (buffered, SF_2_MIX) sound,
 // loaded on the first shot and freed with the rest in FreeAllSound. No file -> false, the bow sounds play.
 static Sound GuardianCrossbowSound;
@@ -1100,7 +1100,7 @@ bool GuardianCrossbowShotSound( int playerIndex )
 		}
 	}
 	if( !crossbow ) return false;
-	static int fileThere = -1; // TH_ns_assets.mor is opened at start-up, so one look is enough
+	static int fileThere = -1; // Sanctuary.mpq is opened at start-up, so one look is enough
 	if( fileThere < 0 ){
 		HANDLE file;
 		fileThere = File_Open( GuardianCrossbowFile, &file, ONE_TRY ) ? 1 : 0;
@@ -1199,7 +1199,7 @@ static void PistolKickSelect( uint playerIndex, bool melee )
 	Player& player = Players[ playerIndex ];
 	player.LoadPlayerAnimationMask = (PLAYER_ANIM_FLAG)( player.LoadPlayerAnimationMask & ~PAF_3_ATTACK );
 }
-// Sfx\Pistoleer\Kick.wav (Sanctuary.mor) instead of the swing sound of that attack. false -> play the usual one.
+// Sfx\Pistoleer\Kick.wav (Sanctuary.mpq) instead of the swing sound of that attack. false -> play the usual one.
 static bool PlayPistolKickSound( uint playerIndex )
 {
 	if( playerIndex >= PlayersMax_4 || !PistolKickLoaded[ playerIndex ] ) return false;
@@ -1381,7 +1381,7 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 		}
 
 		// (thmod) SIEGEMASTER LOOK (test): a Guardian with the Siegemaster trait is drawn from his own warrior set,
-		// PlrGFX\Warrior\Siegemaster\W<armour><weapon>\W<armour><weapon><anim>.CL2 from TH_ns_assets.mor.
+		// PlrGFX\Warrior\Siegemaster\W<armour><weapon>\W<armour><weapon><anim>.CL2 from Sanctuary.mpq.
 		// Per file, like Two Towers: the file of the hero's real armour (L / M / H) first, then the medium armour
 		// one ('M') for an armour the set does not have yet, then the normal file of the hero's real armour.
 		// The game takes the FRAME COUNTS from the class tables, so each file has as many frames as the original
@@ -1404,7 +1404,7 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 		}
 
 		// (thmod) PISTOLEER LOOK: a Guardian with the Pistoleer trait is drawn from his own warrior set,
-		// PlrGFX\Warrior\Pistoleer\W<armour><weapon>\W<armour><weapon><anim>.CL2 from TH_ns_assets.mor
+		// PlrGFX\Warrior\Pistoleer\W<armour><weapon>\W<armour><weapon><anim>.CL2 from Sanctuary.mpq
 		// (assets/TH_ns_assets in the repo). Per file, like Two Towers above: the file for the hero's real armour and
 		// weapon if the set has it, otherwise the normal warrior file. Made so far: pistol (G), two pistols (DG), bare
 		// hands (N) and shield only (U), each in light / medium / heavy armour; an axe or a staff still shows the normal
@@ -1439,7 +1439,7 @@ void __fastcall LoadPlayerGFX( uint playerIndex, int loadingMask )
 
 		// (thmod) GUARDIAN LOOK: the plain Guardian (IsGuardianLook: not the Pistoleer, who has the set above) is drawn
 		// from his own warrior set, PlrGFX\Warrior\Guardian\W<armour><weapon>\W<armour><weapon><anim>.CL2 from
-		// TH_ns_assets.mor (assets/TH_ns_assets in the repo). Per file, like the Pistoleer: the file for the hero's real
+		// Sanctuary.mpq (assets/TH_ns_assets in the repo). Per file, like the Pistoleer: the file for the hero's real
 		// armour and weapon if the set has it, otherwise the normal warrior file with the Guardian TRN. Made so far:
 		// bare hands (N), sword (S), mace (M) and bow (B), each in light / medium / heavy armour; shield looks
 		// (U / D / H), axe and staff still show the normal look. Death always loads the bare hands file

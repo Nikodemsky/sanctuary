@@ -20,7 +20,7 @@
 //
 // TABLES ARE GENERATED, NOT HAND-WRITTEN. /home/claude/ar/mkar.py derives them from
 // the Unicode decompositions of the Arabic Presentation Forms-B block, so the form
-// ids here and the glyph cells in TH4loc_ara.mor come from one source. Regenerate
+// ids here and the glyph cells in TH4loc_ara.mpq come from one source. Regenerate
 // both together or neither.
 #include "stdafx.h"
 #include <string.h>   // (th4) strchr, for the UAX #9 neutral test

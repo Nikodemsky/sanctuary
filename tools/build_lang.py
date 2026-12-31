@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build TH_lang.mor: the texts of every language except English.
+"""Build TH_lang.mpq: the texts of every language except English.
 
 The translations are still edited where they always were, in src/Localization*.cpp,
 but they are not compiled into the exe any more. This script reads those sources and
@@ -8,9 +8,9 @@ MPQ archive. At start the game reads only the file of the language set in config
 (src/LangPack.cpp). No archive, or no file for that language: the game is in English.
 
 Usage (from the repo root):
-    python tools/build_lang.py                              # -> TH_lang.mor
-    python tools/build_lang.py -o "C:/Games/TH4/TH_lang.mor"
-    python tools/build_lang.py --only polish,german -o TH_lang.mor
+    python tools/build_lang.py                              # -> TH_lang.mpq
+    python tools/build_lang.py -o "C:/Games/TH4/TH_lang.mpq"
+    python tools/build_lang.py --only polish,german -o TH_lang.mpq
     python tools/build_lang.py --check                      # read and check, write nothing
 
 Run it again after every change in src/Localization*.cpp. Needs only Python 3.
@@ -384,8 +384,8 @@ def encode(language, text, number):
 
 def main():
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    parser = argparse.ArgumentParser(description='Build TH_lang.mor from src/Localization*.cpp.')
-    parser.add_argument('-o', '--output', default='TH_lang.mor', help='archive to write (default: ./TH_lang.mor)')
+    parser = argparse.ArgumentParser(description='Build TH_lang.mpq from src/Localization*.cpp.')
+    parser.add_argument('-o', '--output', default='TH_lang.mpq', help='archive to write (default: ./TH_lang.mpq)')
     parser.add_argument('--src', default=os.path.join(repo, 'src'), help='folder with the sources (default: src)')
     parser.add_argument('--only', help='comma separated languages, e.g. polish,german (default: all)')
     parser.add_argument('--check', action='store_true', help='read and check the sources, write nothing')

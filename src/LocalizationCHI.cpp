@@ -13,7 +13,7 @@
 //  "\xB5\xD8""abc" not "\xB5\xD8abc". Never hand-edit these literals; edit
 //  chi/ui_chi.py and re-emit.
 //
-//  FONTS: the CJK glyphs ship in TH4loc_chi.mor (mounted at 8900 only when
+//  FONTS: the CJK glyphs ship in TH4loc_chi.mpq (mounted at 8900 only when
 //  language == CHI). Each CEL keeps frames 0..255 = the original base font
 //  (Latin pixel-identical) and appends GB2312 CJK at frames 256..7023, so
 //  letterID = 257 + gbIndex. Cells are built at the STOCK widths (small 13,
@@ -10806,7 +10806,7 @@ const UiStr* CHI_GetStrTable( int ovlId, int* n )
 //  LocalizedSpeech() -> OVL_SPEECH, exactly as PL_Speech/IT_Speech are.
 //  Trailing " |" is the terminator DrawSpeech stops on; \n line breaks match the
 //  English row for row. Punctuation is limited to glyphs that actually have ink
-//  in TH4loc_chi.mor: the CLX fonts have no Unicode page 0x20, so ellipsis, curly
+//  in TH4loc_chi.mpq: the CLX fonts have no Unicode page 0x20, so ellipsis, curly
 //  quotes and em dash encode as valid GB2312 yet draw an EMPTY cell.
 //  [134] is "hing" in the English source (a truncation bug in TH4 data) -- PL and
 //  IT keep it verbatim, so this does too.

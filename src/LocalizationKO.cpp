@@ -32,12 +32,12 @@
 //    spaces, colons and %i/%s/%u/%c specifiers all preserved, in the same order.
 //
 //  ---- FONTS AND THE TWO RENDER PATHS -------------------------------------
-//  All Korean glyph art ships in TH4loc_kor.mor (mounted at 8900 only when
+//  All Korean glyph art ships in TH4loc_kor.mpq (mounted at 8900 only when
 //  language == KO, see Windows.cpp). There are TWO separate paths and they do
 //  NOT share an encoding:
 //
 //   1. IN-GAME (this file's tables). Real EUC-KR. The CEL fonts ship under the
-//      stock English names so they shadow TH_base.mor with no loader change.
+//      stock English names so they shadow TH_base.mpq with no loader change.
 //      Frames 0..255 stay the original Latin font; Hangul is appended from
 //      KOR_FIRST_ID, so letterID = 257 + (lead-0xB0)*94 + (trail-0xA1).
 //      IsChiLead/ChiLetterID in Localization.cpp handle both CJK scripts.

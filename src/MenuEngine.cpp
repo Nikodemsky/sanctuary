@@ -97,7 +97,7 @@ void FreeMenuGraphics()
 
 //----- (thmod) -----------------------------------------------------------
 // Logo above the in-game menu: Data\Sanctuary.CEL (430x100, any number of frames up to 127) from the optional
-// Sanctuary.mor archive. Without it the logo of the game is used: 16 frames, drawn 21 px to the right.
+// Sanctuary.mpq archive. Without it the logo of the game is used: 16 frames, drawn 21 px to the right.
 static bool IsOwnLogo;
 
 static char* LoadMenuLogo()
