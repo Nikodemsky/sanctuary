@@ -315,26 +315,49 @@ _________________
 
 <details>
 <summary>Will my savegames from vanilla The Hell 4 or any other mod will work?</summary>
-Probably not. Even, if they would - probably bunch of items would morph or you could loose some progression.<br>
+
+Probably not. Even, if they would - most likely bunch of items would morph or you could loose some/all progression.<br>
 Please create new character.
+
 </details>
 
 <details>
 <summary>Do you accept suggestions?</summary>
+
 Sure. Not saying, it WILL be implemented, but I happily consider anything put as suggestion.
+
 </details>
 
 <details>
 <summary>Progression feels different, than in vanilla TH4 - is that normal?</summary>
-Yes, by design. As player, I operate on different principle - fully developed character shouldn't take year+ to grind in my opinion;<br>
-progression shouldn't be crippled by sudden difficulty spike, but rather through new content to finish, that you would actually like to repeat/farm.
+
+Yes, by design. As player, I operate on different principle - fully developed character shouldn't take year+ to grind in my opinion; progression shouldn't be crippled by sudden difficulty spike, but rather through new content to finish, that you would actually like to repeat/farm.
+
+The hard grind is starting way too fast in The Hell 4 and in my opinion it correlates with early character abandonment and in many cases - loosing interest in the game itself.
+
 </details>
 
 <details>
 <summary>Why Coliseum, Dark Campaign, Outbreak and Classic modes are not available?</summary>
-I don't really play those modes and it's hard to support something you don't really care that much about.<br>
-Also it means cleaner code, smaller assets package and simpler logic when introducing new things.<br>
+
+I don't play those modes and it's hard to support something you don't really care that much about.<br>
+Also it means cleaner code, smaller assets footprint and simpler logic when introducing new things.<br>
 Those have been removed in v0.10 and <ins>will not be comming back</ins>.
+
+</details>
+
+<details>
+<summary>Do you plan on adding FPS mode from The Hell 4?</summary>
+
+No.
+
+</details>
+
+<details>
+<summary>Do you plan on expanding Ironman?</summary>
+
+No. Try [Dominion mod](https://dominionmod.com/), if Ironman's your thing.
+
 </details>
 _________________
 
