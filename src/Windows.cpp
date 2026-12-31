@@ -8,6 +8,9 @@ static char MpqPath_thmod[MAX_PATH];
 // (thmod) texts of the languages other than English, see LangPack.h
 HANDLE thlangMPQPtr = NULL;
 static char MpqPath_lang[MAX_PATH];
+// (thmod) optional hfmusic.mpq from the Hellfire CD: the original crypt and nest music, see OriginalTrack (SoundBuffer.cpp)
+static HANDLE hfmusicMPQPtr = NULL;
+static char MpqPath_hfmusic[MAX_PATH];
 
 //----- (0041D2FF) -------------------------------------------------------- FileIO
 void __fastcall CloseGameArchives(bool exitGame)
@@ -29,6 +32,10 @@ void __fastcall CloseGameArchives(bool exitGame)
 	if( hfmonkMPQPtr ){
 		SFileCloseArchive(hfmonkMPQPtr);
 		hfmonkMPQPtr = NULL;
+	}
+	if( hfmusicMPQPtr ){
+		SFileCloseArchive(hfmusicMPQPtr);
+		hfmusicMPQPtr = NULL;
 	}
 	if( thassaMORPtr ){
 		SFileCloseArchive(thassaMORPtr);
@@ -314,6 +321,8 @@ void OpenGameArchives()
 	if( !File_Open("ui_art\\title.pcx", &titlePcx, ONE_TRY) )
 		FileErrDlg((LPARAM)"Main program archive: diabdat.mpq");
 	File_Close(titlePcx);
+	// (thmod) optional, below diabdat.mpq (1000): only files that no other archive has are taken from it
+	hfmusicMPQPtr	= OpenMPQ( MpqPath_hfmusic, "\\hfmusic.mpq", InstallKey, 900, 0 );
 	// (rt) the original hellfire passed the string "DiabloInstall" everywhere below
 	thmusicMPQPtr	= OpenMPQ( MpqPath_2, "\\THmusic2.mor", InstallKey, 8200, 0 );
 	thmusi3MPQPtr   = OpenMPQ( MpqPath_a, "\\THmusic3.mor", InstallKey, 8300, 0 );

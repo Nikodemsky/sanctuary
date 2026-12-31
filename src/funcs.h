@@ -1936,6 +1936,7 @@ void LoadSound_Ogg( Sound& sound	);//	vorbis	(th4)
 #define OGGCH_MUSIC   0
 #define OGGCH_AMBIENT 1
 bool OggStream_IsOgg( const char* name	);
+bool OggStream_IsWav( const char* name	);	// (thmod) .wav music is streamed too, see OggStream.cpp
 bool OggStream_Play( int ch, char* name, bool loop, int volume, int fadeInMs = 0	);	// (th4) fadeInMs: start silent, fade in (MUSIC CROSSFADES)
 void OggStream_Stop( int ch	);
 void OggStream_FadeOut( int ch, int fadeMs	);	// (th4) music: fade the playing track out on its own slot, free the channel

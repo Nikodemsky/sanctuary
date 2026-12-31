@@ -334,8 +334,9 @@ int __fastcall SaveVolume( char* valueName, int value )
 
 // (th4) MUSIC CROSSFADES: how long a music track takes to fade out, and the next one to fade in.
 // The two overlap (OggStream.cpp keeps a fading track on its own slot), so a level change, a town
-// portal or a save loaded from the in-game menu crossfades instead of cutting. Only .ogg tracks
-// fade (all of TH4's music is .ogg); a .wav track still stops dead. Callers that pass fade = true:
+// portal or a save loaded from the in-game menu crossfades instead of cutting. Tracks played by
+// OggStream fade (all of TH4's .ogg music and the original .wav tracks); only one that had to fall
+// back to Storm's DDA stops dead. Callers that pass fade = true:
 // Main.cpp ClearPrevSessionData + LoadGameLevel's PlayMusic after the level is loaded (not when
 // startNewGame). Switching between the game and the META MENU (main menu, hero select / creation:
 // MainMenu.cpp DoMenu, StartMenuMusic) is instant on purpose, as are videos, music off in the
@@ -386,15 +387,34 @@ void StopAmbient()
 }
 
 // TODO: move to DungeonTypes table -------------------------------
+// (thmod) the original tracks are not shipped with the mod: they are read from the player's own archives
 char* origi[DT_COUNT] = {
-    "Music\\or\\dtowne.ogg",
-    "Music\\or\\dlvla.ogg",
-    "Music\\or\\dlvlb.ogg",
-    "Music\\or\\dlvlc.ogg",
-    "Music\\or\\dlvld.ogg",
-    "Music\\or\\dlvle.ogg",
-    "Music\\or\\dlvlf.ogg",
+    "Music\\dtowne.wav", // diabdat.mpq
+    "Music\\dlvla.wav",
+    "Music\\dlvlb.wav",
+    "Music\\dlvlc.wav",
+    "Music\\dlvld.wav",
+    "Music\\dlvle.wav",  // hfmusic.mpq (Hellfire CD), optional
+    "Music\\dlvlf.wav",
 };
+
+static bool MusicFileExists( char* name )
+{
+	HANDLE file = 0;
+	if( !File_Open( name, &file, ONE_TRY ) || !file ) return false; // ONE_TRY: a missing file is not an error
+	File_Close( file );
+	return true;
+}
+
+// (thmod) Original track of a level type. Crypt and abyss come from Hellfire: without hfmusic.mpq they get a track
+// that every player has in diabdat.mpq.
+static char* OriginalTrack( int dungeonType )
+{
+	if( dungeonType == DT_5_CRYPT && !MusicFileExists( origi[ DT_5_CRYPT ] ) ) return origi[ DT_1_CHURCH ];
+	if( dungeonType == DT_6_ABYSS && !MusicFileExists( origi[ DT_6_ABYSS ] ) ) return origi[ DT_3_CAVE ];
+	return origi[ dungeonType ];
+}
+
 char* ambient_default[DT_COUNT] = {
     "sfx\\ambience\\scene\\amb_town_vol29.ogg", //"sfx\\ambience\\scene\\town3day.wav", 
     "sfx\\ambience\\scene\\crypt.wav", 
@@ -480,7 +500,7 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
         }
         else if( OriginalMusic ){
             ORMUZ:
-			musicName = origi[dungeonType];
+			musicName = OriginalTrack( dungeonType );
         }
         else if( Dungeon->isQuest ){ // default music selections start from here >>>
             switch( (DUNGEON)Dungeon ){
@@ -553,11 +573,10 @@ void __fastcall PlayMusic(char* musicName /* = 0 */, bool fade /* = false */ )
 	if( musicName && MusicName && strcmp(musicName, MusicName) || ! musicName || ! MusicName ){
 		StopMusic( fade );	// (th4) fade: the old track fades out while the new one fades in (MUSIC_FADE_MS)
 		if( musicName ){
-			if( OggStream_IsOgg( musicName ) ){ // (th4) stream .ogg via our player
-				if( OggStream_Play( OGGCH_MUSIC, musicName, true, MusicVolume, fade ? MUSIC_FADE_MS : 0 ) ){
-					MusicName = musicName;
-				}
-			}else{
+			if( ( OggStream_IsOgg( musicName ) || OggStream_IsWav( musicName ) ) // (th4) stream via our player; (thmod) .wav too
+			 && OggStream_Play( OGGCH_MUSIC, musicName, true, MusicVolume, fade ? MUSIC_FADE_MS : 0 ) ){
+				MusicName = musicName;
+			}else if( !OggStream_IsOgg( musicName ) ){ // (thmod) a .wav OggStream can't play
 				int opened = SFileOpenFile( musicName, &MusicFile );
 				SetDirectSoundBufferFormat( MusicFile );
 				if( opened ){
