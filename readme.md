@@ -4,12 +4,18 @@ Custom mod for Diablo/Hellfire, based on heavily modified source of The Hell 4.
 
 ## Installation
 
-1. Grab latest version of submod from [releases](https://github.com/Nikodemsky/sanctuary/releases/latest)
-2. Use your own copy of v0.774 or [download backup](https://drive.google.com/file/d/1p50lTU8JDtfFM8lgLKiXp9vUwr3V4ROT/view)
-3. Unpack submod and put the .exe file in the root folder of the main mod (replace existing .exe file)
+1. Grab the latest version of mod from ___ and unpack it.
+2. Grab DIABDAT.MPQ from your own, genuine copy of Diablo (doesn't matter if it's from GOG, Battle.net, GamePass or if it's ISO/BIN image) and put in mod root folder (it's where the sanctuary.exe file is).
+3. Run Sanctuary.exe
 
-> [!IMPORTANT]
-> Remember about DIABDAT.mpq from your own, genuine copy of Diablo.
+> [!NOTE]
+> Since the mod package does not include any original Diablo/Hellfire music - if you want to hear original Hellfire soundtrack in the Crypt and Hive (only two tracks, literally), you need to provide hfmusic.mpq from the Hellfire expansion CD/Image.
+
+### Updating
+
+Usually, you don't need to download whole .7z package again, just grab the latest .exe file from the releases (or direct URL) and assets package (Sanctuary.mpq), if needed and you're good to go.
+
+In future, there will be an auto-updater, to make the process even less painful (meaning, the assets for .mpq will be downloaded independently and the auto-updater will repack the whole package) this means ~50MB of downloads instead of 1GB+.
 
 ## Features
 
@@ -33,7 +39,9 @@ Custom mod for Diablo/Hellfire, based on heavily modified source of The Hell 4.
 * costs 99% current hp/mp and 5% of current level's xp
 
 05. **Monster tracking on minimap**<br>
-tracks aggroed monsters on the minimap, based on implementation of StArchon/Godroll
+tracks aggroed monsters on the minimap
+
+<sub>based on implementation of StArchon/Godroll</sub>
 
 > [!NOTE]
 > Disabled by default.
@@ -65,6 +73,8 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 * Allows changing options on-the-fly (including resolution / display type)
 * Fallback to the text version of config.ini, if needed
 
+<sub>Absorbed into main mod as of v0.875</sub>
+
 ![Custom config settings ingame](/github-repo-assets/img/custom-config-menu.png)
 
 10. **Quick character info on ~ hotkey**
@@ -87,6 +97,8 @@ They keep all the native mechanics - it's just have been made easier to find/pla
 
 * Comes in two versions - static and animated
 
+![Quest marker 01](/github-repo-assets/img/qm-1.gif) ![Quest marker 02](/github-repo-assets/img/qm-12.gif) ![Quest marker 03](/github-repo-assets/img/qm-3.gif)
+
 13. **Corner minimap**
 
 POE-like corner minimap, with zooming option.
@@ -100,10 +112,26 @@ POE-like corner minimap, with zooming option.
 
 15. **Detailed loot counter**
 
-* Total count and optionally - defailed count.
+* Total items count and detailed items count categorized by:
+   - Normal items
+   - Magic items
+   - Books (consumables)
+   - Unique items (including set items)
+   - Sum of gold
+* All of the detailed counters are only visible, if there is actually something to count - otherwise it's not visible
+
+<sub>\* Inspired by StArchon/Godroll implementation, but the logic is different.</sub>
 
 > [!NOTE]
 > Disabled by default.
+
+15. **Detailed map info**
+
+Info formatting:
+- dlvl, biome and its level (or sub-dungeon name)
+- monsters within 5 cells of the portal ()
+- monsters left (only if monster count is enabled)
+- items on ground (either total/detailed, depending on the config option)
 
 ### Mechanics:
 
@@ -118,14 +146,13 @@ POE-like corner minimap, with zooming option.
 
 01. **Shared stash**
 
-> [!NOTE]
-> disabled by default, enable by toggle:
-`set SharedStash on` in the config
-
 * available only for default single player mode
 * each new stash tab costs 3x more, than personal equivalent
 * items, that could morph or would be incompatible with current character will simply be locked
 * Access via "Open safe deposit box" option, Gillian
+
+> [!NOTE]
+> disabled by default
 
 02. **Rich presence for Discord**
 
@@ -133,8 +160,7 @@ POE-like corner minimap, with zooming option.
 ![Rich presence - Discord 2](/github-repo-assets/img/rich-presence-2b.jpg)
 
 > [!NOTE]
-> enabled by default, disable by setting:
-`set DiscordRichPresence off` in the config file
+> enabled by default
 
 03. **Linux compability layer for wine/proton**
 * Works with `set DDraw off`
@@ -142,35 +168,11 @@ POE-like corner minimap, with zooming option.
 * <ins>Incorporated into The Hell 4, as of v0.811</ins>
 * Tested on KDE/Xfce/Gnome/Cinnamon desktop enviroments
 
-04. **Ravenholm revisited**
-* Custom textures for buildings
-* Fixed collision
-* Added minimap rendering support
-* <ins>Incorporated into The Hell 4, as of v0.820</ins>
-
-![Ravenholm 1](/github-repo-assets/img/ravenholm-1.jpg)
-
-05. **Custom sprites for pistoleer**
-
-![Pistoleer sprite 1](/github-repo-assets/img/pistoleer-sprite-1.gif) ![Pistoleer sprite 2](/github-repo-assets/img/pistoleer-sprite-2.gif) ![Pistoleer sprite 3](/github-repo-assets/img/pistoleer-sprite-3.gif)
-
-* Based on completely new 3D model
-* Uses profesionally made (paid) animations
-* <ins>Absorbed into The Hell 4, as of v0.853</ins>
-
-06. **Custom sprites for Guardian**
-
-![Guardian sprite 1](/github-repo-assets/img/guardian-sprite-1.gif) ![Guardian sprite 2](/github-repo-assets/img/guardian-sprite-2.gif) ![Guardian sprite 3](/github-repo-assets/img/guardian-sprite-3.gif)
-
-* Based on completely new 3D model
-* Uses profesionally made (paid) animations
-* <ins>Absorbed into The Hell 4, as of v0.870</ins>
-
-07. **Optimizations**
+04. **Optimizations**
 
 A LOT of optimizations has been done - not only to bump FPS count, but also to reduce the download size.
 
-08. **New screenshot save system**
+05. **New screenshot save system**
 
 * Saves images in .PNG format ad keeps all the colours (the default .GIF one only had 256-colour palette)
 * Works a lot faster
@@ -178,6 +180,38 @@ A LOT of optimizations has been done - not only to bump FPS count, but also to r
 
 > [!NOTE]
 > Enabled by default, you can revert back to .GIF format anytime in the options.
+
+### Visual content:
+
+01. **Ravenholm revisited**
+* Custom textures for buildings
+* Fixed collision
+* Added minimap rendering support
+* <ins>Incorporated into The Hell 4, as of v0.820</ins>
+
+![Ravenholm 1](/github-repo-assets/img/ravenholm-1.jpg)
+
+02. **Custom sprites for pistoleer**
+
+![Pistoleer sprite 1](/github-repo-assets/img/pistoleer-sprite-1.gif) ![Pistoleer sprite 2](/github-repo-assets/img/pistoleer-sprite-2.gif) ![Pistoleer sprite 3](/github-repo-assets/img/pistoleer-sprite-3.gif)
+
+* Based on completely new 3D model
+* Uses profesionally made (paid) animations
+* <ins>Absorbed into The Hell 4, as of v0.853</ins>
+
+03. **Custom sprites for Guardian**
+
+![Guardian sprite 1](/github-repo-assets/img/guardian-sprite-1.gif) ![Guardian sprite 2](/github-repo-assets/img/guardian-sprite-2.gif) ![Guardian sprite 3](/github-repo-assets/img/guardian-sprite-3.gif)
+
+* Based on completely new 3D model
+* Uses profesionally made (paid) animations
+* <ins>Absorbed into The Hell 4, as of v0.870</ins>
+
+03. **Personalized portals**
+
+Shows small previews of the area.
+
+![Personalized portal 1](/github-repo-assets/img/pportal-1.gif) ![Personalized portal 2](/github-repo-assets/img/pportal-2.gif)
 
 ### Content:
 
@@ -231,7 +265,6 @@ _________________
 - [ ] Shared stash/loot for Multiplayer
 - [ ] Cow level
 - [ ] Playable succub [initial idea](https://discord.com/channels/1261720897975357460/1486246939769962558/1587199632172257382)
-- [ ] "Preview" of what's behind active town portal [initial idea](https://discord.com/channels/1261720897975357460/1290074250853748779/1587311396721397913) - not sure how reliable would be the screenshot in portal, since the visible area is limited already but thing like "XX enemies nearby" seems doable, technically
 
 <br>
 and more.
@@ -265,6 +298,8 @@ and more.
 - [x] ~~Quick identify-all and repair-all through hotkeys (for example shift+lclick)~~ done: https://github.com/Nikodemsky/sanctuary/pull/29
 - [x] ~~Minimap in top-right corner of the screen, as an option~~ done: https://github.com/Nikodemsky/sanctuary/pull/30
 - [x] ~~Make Midas set actually fully obtainable~~ done: https://github.com/Nikodemsky/sanctuary/pull/31
+- [x] ~~Detailed loot counter~~ done: https://github.com/Nikodemsky/sanctuary/pull/33
+- [x] ~~"Preview" of what's behind active town portal [initial idea](https://discord.com/channels/1261720897975357460/1290074250853748779/1587311396721397913) - not sure how reliable would be the screenshot in portal, since the visible area is limited already but thing like "XX enemies nearby" seems doable, technically~~ done: https://github.com/Nikodemsky/sanctuary/pull/34
 _________________
 
 ### Known issues
