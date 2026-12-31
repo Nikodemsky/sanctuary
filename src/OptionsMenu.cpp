@@ -78,7 +78,8 @@ namespace {
 	// Controls
 	{ 2, OT_WALK, AT_ONCE, "", "Walk faster in town", "Your hero jogs instead of walking." },
 	{ 2, OT_BOOL, AT_ONCE, "runindungeon", "Run in dungeons", "Your hero runs when no monster is fighting you." },
-	{ 2, OT_BOOL, AT_ONCE, "autopickup", "Pick up gold automatically", "Gold is collected when you walk next to it." },
+	{ 2, OT_BOOL, AT_ONCE, "autopickup", "Pick up gold automatically", "Gold is collected as you walk by." },
+	{ 2, OT_NUMBER, AT_ONCE, "GoldPickupRange", "Gold pickup range", "In tiles. 0: only the tile you walk on, 2: the farthest.", nullptr, 0, 2, 1 },
 	{ 2, OT_BOOL, AT_ONCE, "easyclick", "Easy click", "Hold the mouse button to repeat attacks and spells." },
 	{ 2, OT_BOOL, AT_ONCE, "althold", "Show item names only while Alt is held", "Off: one press of Alt turns the names on or off." },
 	{ 2, OT_BOOL, AT_ONCE, "AltOnlyItemPick", "Pick up items only while Alt is held", "Prevents picking up items by accident in a fight." },
