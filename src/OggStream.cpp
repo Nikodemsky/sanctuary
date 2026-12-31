@@ -6,6 +6,14 @@
 // the fragile decompiled Storm streamer, this module provides an independent,
 // self-contained looping streamer used only for .ogg music/ambient tracks.
 //
+// (thmod) It also plays 16-bit PCM .wav MUSIC: the original Diablo tracks are read
+// straight from the player's own diabdat.mpq (and hfmusic.mpq), so the mod does not
+// have to ship them. Going through here instead of Storm's DDA gives them the
+// crossfades and a clean loop (Storm restarts a stereo loop off by a sample, which
+// swaps left and right). Same path as an .ogg: the whole file in memory, only the
+// decoding step is a plain copy. A .wav this can't play (other format, no memory)
+// makes OggStream_Play return false and PlayMusic hands it to Storm's DDA.
+//
 // It mirrors the small slice of the DDA contract that PlayMusic/PlayAmbient use:
 //   OggStream_Play(name, loop, volume)   ~ SFileOpenFile + SFileDdaBeginEx
 //   OggStream_Stop()                     ~ SFileDdaEnd + SFileCloseFile
@@ -83,6 +91,13 @@ struct OggStream
 		unsigned char  vfPad[ 0x400 ];
 	};
 	bool                 vfOpen;
+
+	// (thmod) .wav source: the samples lie inside `data`, no decoder involved
+	bool                 wav;
+	DWORD                pcmStart;     // first sample byte in `data`
+	DWORD                pcmSize;      // whole sample frames only, never 0 while wav is set
+	DWORD                pcmPos;       // read cursor, relative to pcmStart
+
 	int                  channels;
 	int                  rate;
 	bool                 loop;
@@ -188,7 +203,18 @@ static DWORD oggDecodeInto( OggStream* s, char* dst, DWORD bytes )
 {
 	DWORD done = 0;
 	int   section = 0;
-	while( done < bytes ){
+	while( s->wav && done < bytes ){	// (thmod) .wav: the "decoder" is a copy
+		if( s->pcmPos >= s->pcmSize ){
+			if( !s->loop ){ s->ended = true; break; }
+			s->pcmPos = 0;   // seamless restart
+		}
+		DWORD n = s->pcmSize - s->pcmPos;
+		if( n > bytes - done ) n = bytes - done;
+		memcpy( dst + done, s->data + s->pcmStart + s->pcmPos, n );
+		s->pcmPos += n;
+		done += n;
+	}
+	while( !s->wav && done < bytes ){
 		long ret = ov_read( &s->vf, dst + done, (int)( bytes - done ), 0, 2, 1, &section );
 		if( ret > 0 ){
 			done += (DWORD) ret;
@@ -325,8 +351,10 @@ static void oggTeardown( OggStream* s )
 		ov_clear( &s->vf );   // frees decoder; ovMem_close is a no-op (buffer freed below)
 		s->vfOpen = false;
 	}
+	s->wav = false;
+	s->pcmStart = s->pcmSize = s->pcmPos = 0;
 	if( s->data ){
-		FreeMem( s->data );
+		VirtualFree( s->data, 0, MEM_RELEASE );
 		s->data = 0;
 		s->dataSize = 0;
 		s->dataPos = 0;
@@ -348,6 +376,52 @@ static void oggReap()
 	}
 }
 
+// (thmod) Find the samples of a RIFF/WAVE file already in s->data. Takes 16-bit PCM,
+// mono or stereo (all the original Diablo / Hellfire music); false = not playable here.
+static bool wavParse( OggStream* s )
+{
+	const char* d = s->data;
+	const DWORD size = s->dataSize;
+	if( size < 12 || memcmp( d, "RIFF", 4 ) || memcmp( d + 8, "WAVE", 4 ) ) return false;
+	bool haveFmt = false;
+	DWORD pos = 12;
+	while( size - pos >= 8 ){
+		DWORD len;
+		memcpy( &len, d + pos + 4, 4 );
+		const char* id = d + pos;
+		pos += 8;
+		const DWORD left = size - pos;
+		if( !memcmp( id, "fmt ", 4 ) ){
+			if( len < 16 || left < 16 ) return false;
+			WORD tag, channels, bits;
+			DWORD rate;
+			memcpy( &tag,      d + pos,      2 );
+			memcpy( &channels, d + pos + 2,  2 );
+			memcpy( &rate,     d + pos + 4,  4 );
+			memcpy( &bits,     d + pos + 14, 2 );
+			if( tag != WAVE_FORMAT_PCM || bits != 16 || channels < 1 || channels > 2 ) return false;
+			if( rate < DSBFREQUENCY_MIN || rate > DSBFREQUENCY_MAX ) return false;
+			s->channels = channels;
+			s->rate     = (int) rate;
+			haveFmt     = true;
+		}else if( !memcmp( id, "data", 4 ) ){
+			if( !haveFmt ) return false;
+			if( len > left ) len = left;	// cut file: play what is there
+			len -= len % ( s->channels * 2 );
+			if( !len ) return false;
+			s->pcmStart = pos;
+			s->pcmSize  = len;
+			s->pcmPos   = 0;
+			s->wav      = true;
+			return true;
+		}
+		if( len >= left ) return false;
+		pos += len;
+		if( ( len & 1 ) && pos < size ) pos++;	// chunks are padded to even length
+	}
+	return false;
+}
+
 // Returns true on success. `volume` is VOL_MIN..VOL_MAX (-4800..0).
 // (th4) fadeInMs > 0: start silent and fade in to `volume` (MUSIC CROSSFADES).
 static bool oggStart( OggStream* s, char* name, bool loop, int volume, int fadeInMs )
@@ -356,7 +430,7 @@ static bool oggStart( OggStream* s, char* name, bool loop, int volume, int fadeI
 
 	oggTeardown( s ); // ensure clean slate
 
-	// Slurp the ENTIRE compressed .ogg into memory on THIS (game) thread via the
+	// Slurp the ENTIRE compressed .ogg (or the .wav) into memory on THIS (game) thread via the
 	// File_* API -- the SAME wrappers the working SFX ogg path uses. (The raw
 	// SFile* API searched a different scope and reported a wrong 176400-byte size
 	// for the ambient file, so ov_open read a garbage buffer and the decoder
@@ -372,7 +446,9 @@ static bool oggStart( OggStream* s, char* name, bool loop, int volume, int fadeI
 			File_Close( h );
 			return false;
 		}
-		s->data = (char*) AllocMem( sz );
+		// (thmod) VirtualAlloc, not AllocMem: a .wav takes up to 25 MB, and AllocMem ends the
+		// game when it fails, while here the track can still go to Storm's DDA
+		s->data = (char*) VirtualAlloc( NULL, sz, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE );
 		if( !s->data ){
 			File_Close( h );
 			return false;
@@ -388,19 +464,23 @@ static bool oggStart( OggStream* s, char* name, bool loop, int volume, int fadeI
 		s->dataPos  = 0;
 	}
 
-	// open vorbis stream over the in-memory buffer (datasource = the stream)
-	memset( &s->vf, 0, sizeof( s->vfPad ) ); // clear the whole over-sized backing
-	ov_callbacks cbs = { ovMem_read, ovMem_seek, ovMem_close, ovMem_tell };
-	if( ov_open_callbacks( s, &s->vf, NULL, 0, cbs ) < 0 ){
-		oggTeardown( s );
-		return false;
-	}
-	s->vfOpen = true;
+	if( OggStream_IsWav( name ) ){	// (thmod)
+		if( !wavParse( s ) ){ oggTeardown( s ); return false; }
+	}else{
+		// open vorbis stream over the in-memory buffer (datasource = the stream)
+		memset( &s->vf, 0, sizeof( s->vfPad ) ); // clear the whole over-sized backing
+		ov_callbacks cbs = { ovMem_read, ovMem_seek, ovMem_close, ovMem_tell };
+		if( ov_open_callbacks( s, &s->vf, NULL, 0, cbs ) < 0 ){
+			oggTeardown( s );
+			return false;
+		}
+		s->vfOpen = true;
 
-	vorbis_info* vi = ov_info( &s->vf, -1 );
-	if( !vi ){ oggTeardown( s ); return false; }
-	s->channels = vi->channels;
-	s->rate     = vi->rate;
+		vorbis_info* vi = ov_info( &s->vf, -1 );
+		if( !vi ){ oggTeardown( s ); return false; }
+		s->channels = vi->channels;
+		s->rate     = vi->rate;
+	}
 	s->loop     = loop;
 	s->ended    = false;
 
@@ -436,7 +516,7 @@ static bool oggStart( OggStream* s, char* name, bool loop, int volume, int fadeI
 	// CreateDirectSoundBuffer (SoundBuffer.cpp) and Storm's DDA streamer via the
 	// byte patch in PatchStormWin (TH1dll.cpp). This streamer was added later for
 	// .ogg and never picked the rule up -- and since every music track in the mod
-	// is .ogg, including the original Diablo set under Music\\or\\, it took over
+	// goes through here (the original Diablo .wav set too), it took over
 	// the whole music path and the setting looked broken for music specifically.
 	desc.dwFlags       = DSBCAPS_CTRLVOLUME | DSBCAPS_GETCURRENTPOSITION2;
 	if( BackgroundSound ){
@@ -490,14 +570,16 @@ static bool oggStart( OggStream* s, char* name, bool loop, int volume, int fadeI
 // between the OGG streamer and the Storm DDA (wav) path.
 bool OggStream_IsOgg( const char* name )
 {
-	if( !name ) return false;
-	size_t n = strlen( name );
-	if( n < 4 ) return false;
-	const char* e = name + n - 4;
-	return ( e[0] == '.' )
-	    && ( e[1] == 'o' || e[1] == 'O' )
-	    && ( e[2] == 'g' || e[2] == 'G' )
-	    && ( e[3] == 'g' || e[3] == 'G' );
+	const size_t n = name ? strlen( name ) : 0;
+	return n >= 4 && !_stricmp( name + n - 4, ".ogg" );
+}
+
+// (thmod) The same for .wav. PlayMusic streams these here too and keeps Storm's DDA as
+// the fallback; ambience .wav files still go to the DDA directly (SoundBuffer.cpp).
+bool OggStream_IsWav( const char* name )
+{
+	const size_t n = name ? strlen( name ) : 0;
+	return n >= 4 && !_stricmp( name + n - 4, ".wav" );
 }
 
 // Start streaming `name` on channel `ch` (OGGCH_MUSIC/OGGCH_AMBIENT).

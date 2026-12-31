@@ -12,7 +12,7 @@ char* MainMenuMusic[] = {
 };
 
 char* MainMenuOrigMusic[] = {
-	"Music\\or\\dintro.ogg",
+	"Music\\dintro.wav", // (thmod) from the player's diabdat.mpq
 };
 
 //----- (0042E2ED) --------------------------------------------------------
