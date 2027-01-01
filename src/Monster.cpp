@@ -5218,12 +5218,13 @@ void __fastcall MonsterKillEffect(int monsterIndex, bool sendMsg)
 		//for( int i = 0; i < 20; ++i) SpawnItem(monsterIndex, monster.Row, monster.Col, sendMsg); // boss drop testing
     }else{ // !monster.newBossId
         TryToDropGem( monster.Row, monster.Col );
-		if (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
-			&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))
-			) {
-			TryToDropSigil(monster.Row, monster.Col);
-		}
+		TryToDropElixir( monsterIndex, sendMsg ); // (thmod)
     }
+	if (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_27_TERMINATOR))
+		&& !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_29_ENCLAVE_SOLDIER))
+		) {
+		TryToDropSigil(monster.Row, monster.Col, monster.newBossId != 0); // (thmod) bosses too
+	}
     
 	// Gharbad drop (random boss item)
 	if( IsQuestOnLevel(Q_2_GHARBAD_THE_WEAK) && bossIndex == false ? UM_C_849_GHARBAD : UM_0_Gharbad_the_Weak ){

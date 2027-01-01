@@ -2491,6 +2491,7 @@ void ShowMessageLog(int firstItem);
 void DrawFloatingDamage(int damage, int row, int col, int callerID, int color = C_9_RedGold);
 void CreateItemIgnoringDungeonLevel(int row, int col, int isGoodMagicItem, int itemCode, int magicCode, bool sendMsg);
 int MonsterDropLevel( int monsterIndex );
+extern bool ItemRecreating; // (thmod) true while RecreateItem rebuilds an existing item
 int GetNumberOfMonstersInDungeon();
 int GetNumberOfObjectsInDungeon();
 bool IsIronmanObject(Object& obj);
@@ -3066,7 +3067,8 @@ void SetupPowerupPanel();
 void __fastcall Powerup_MouseClick();
 void __fastcall Powerups_LButtonDown();
 void __fastcall Powerup_MouseMove();
-void TryToDropSigil(int row, int col);
+void TryToDropSigil(int row, int col, bool fromBoss);
+void TryToDropElixir(int monsterIndex, bool sendMsg);
 
 // (integrations) Discord Rich Presence, DiscordRpc.cpp
 void DiscordRpc_Init();

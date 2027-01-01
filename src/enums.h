@@ -4955,6 +4955,12 @@ enum DROP_TYPE: int
 
 	D_PREGEN         = BIT(16), // 0x8000
 
+	// (thmod) Results of the rolls made when the item dropped (genVersion 8+). A rebuilt item reads them
+	// instead of rolling again, so changing the chances (or the game mode) never changes existing items.
+	D_CURSED_ALLOWED = BIT(17), // affixes with NotCursed = 0 were in the pool
+	D_SOCKETED       = BIT(18), // white item got its sockets
+	D_ROLLS          = D_CURSED_ALLOWED | D_SOCKETED,
+
 	D_SHOP           = D_GRISWOLD_BASIC | D_GRISWOLD_MAGIC | D_WIRT | D_ADRIA | D_PEPIN,
 	D_EXTRA          = D_ENCHANT_V1 | D_ENCHANT | D_QUENCHED,
 	
