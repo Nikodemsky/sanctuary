@@ -8,8 +8,11 @@ Custom mod for Diablo/Hellfire, based on heavily modified source of The Hell 4.
 2. Grab `DIABDAT.MPQ` from your own, genuine copy of Diablo (doesn't matter if it's from GOG, Battle.net, GamePass or if it's ISO/BIN image) and put in mod's root folder (it's where the `Sanctuary.exe` file is).
 3. Run `Sanctuary.exe`
 
-> [!NOTE]
-> Since the mod package does not include any original Diablo/Hellfire music - if you want to hear original Hellfire soundtrack in the Crypt and Hive (only two tracks, literally), you need to provide hfmusic.mpq from the Hellfire expansion CD/Image.
+### Optionally
+
+Since the mod package does not include any original Diablo/Hellfire music - if you want to hear original Hellfire soundtrack in the Crypt and Hive (only two tracks, literally), you need to provide hfmusic.mpq from the Hellfire expansion CD/Image.
+
+If you want to play in your native language (meaning one, that Diablo was actually released in): download proper .mpq file from ___ and put it in mod's root folder, then enable it either ingame or via `config.ini`.
 
 ### Updating
 
@@ -139,7 +142,7 @@ Info formatting:
 02. **Redesigned synergies for hydramancer**;
 03. ~~**New GC for Guardian - Siegemaster**, allows to summon Trapper and Bombardier minions~~ [**WIP**] // Temporarily disabled;
 04. **Terminator/ES/SM are alowed in multiplayer**, probably gonna feel OP as hell, but who am I to stop you?
-05. **Nightkin GC/subclass is allowed in multiplayer**, of course it required additional failsafe changes, to prevent desync, but he's mostly untouched;
+05. **Nightkin GC/subclass is allowed in multiplayer**, of course it required additional failsafe changes, to prevent desync, but he's mostly untouched; idea taken from [Gorvex in TH4 discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1582724687912509441)
 06. **Warlord is allowed in multiplayer**, probably might feel OP in case of multiple Warlord players, but again - that's your choice;
 
 ### Custom functionalities
@@ -237,6 +240,11 @@ _________________
 - [ ] Share source models/anims for easy edits
 - [ ] Replace original TH music with something else, presumably something on licence that allows sharing
 - [ ] Replace terminator music with something else
+- [ ] Readjust minions moving behaviour (probably same-ish implementation, as in Godroll)
+- [ ] Buff effects should last between areas
+- [ ] Buyback (either native TH4 implementation, or custom-made)
+- [ ] Allow casting in cleared areas (Town Portal, Teleport, Telekinesis, Phasing and Warp), idea taken from Godroll
+- [ ] Prevent of wasting charges on relicts before actual usage, idea taken from [Gorvex in TH4 discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1582724687912509441)
 
 ## Under Consideration
 
@@ -266,6 +274,11 @@ _________________
 - [ ] Shared stash/loot for Multiplayer
 - [ ] Cow level
 - [ ] Playable succub [initial idea](https://discord.com/channels/1261720897975357460/1486246939769962558/1587199632172257382)
+- [ ] Perk/Synergy reset (might be same-ish implementation, as in Godroll)
+- [ ] Volume for refusals
+- [ ] Town casting
+- [ ] Auto-converter for savegames: MP->SP
+- [ ] Stackable items
 
 <br>
 and more.
@@ -367,11 +380,11 @@ Currently on the scope:
 
 1. Ground work for v0.10 of the mod
 
-> [!NOTE]
+> [!IMPORTANT]
 > Siegemaster is currently on hold and is temporarily hidden.<br>
-> As for now there was just some ground-work and aside from that, it was just classic Guardian class, gonna get back to him sometime later - ideally, as whole new class.
+> As for now there was just some ground-work and aside from that, it was just classic Guardian class, gonna get back to him sometime later - ideally, as a whole new class.
 
-\+ sometime in the future, update mod base along with newly provided source (for now latest is v.774).
+\+ sometime in the future, update mod base along with newly provided source (for now latest is v.774) - mostly fixes.
 
 _________________
 
