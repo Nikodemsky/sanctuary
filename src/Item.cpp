@@ -5120,6 +5120,27 @@ LABEL_73:
 		else if (GameMode == GM_SPEEDRUN) {
 			player.magicFind += 200;
 		}
+		else if (GameMode == GM_HARD) { // (thmod)
+			player.magicFind += 30;
+		}
+		else if (GameMode == GM_HARDCORE) { // (thmod)
+			player.magicFind += 20;
+		}
+	}
+
+	// (thmod) gold find by game mode
+	switch (GameMode) {
+	case GM_EASY:      player.goldFind -= 20; break;
+	case GM_HARDCORE:  player.goldFind += 10; break;
+	case GM_HARD:
+	case GM_SURVIVAL:  player.goldFind += 20; break;
+	case GM_IRONMAN:
+	case GM_SPEEDRUN:
+	case GM_NIGHTMARE:
+		if (!(player.gameChanger & BIT(GC_24_RUTHLESS))) {
+			player.goldFind += 30;
+		}
+		break;
 	}
 
 	int treasure_hunter_trait_penalty = HasTrait(playerIndex, TraitId::TreasureHunter) ? (75 + player.CharLevel / 2) : 0;
@@ -8749,8 +8770,15 @@ void __fastcall Item_AddAffixes(Item& item, int minQLVL, int maxQLVL, int occura
 	}
 	int prefixIndex = -1;
 	int postfixIndex = -1;
-	if( !isGoodMagicItem && RNG(3) ){
-		isGoodMagicItem = 1;
+	if( !isGoodMagicItem ){
+		if( item.genVersion >= 8 ){ // (thmod) chance by game mode, the result is kept in the item
+			const int cursedChance = GameMode == GM_HARD ? 129 : GameMode == GM_HARDCORE ? 120 : 100; // of 300: 43%, 40%, 1/3
+			const bool rolled = RNG(300) < cursedChance; // always roll: the affixes below use the same random sequence
+			if( !ItemRecreating && rolled ) item.dropType |= D_CURSED_ALLOWED;
+			if( !(item.dropType & D_CURSED_ALLOWED) ) isGoodMagicItem = 1;
+		}else if( RNG(3) ){
+			isGoodMagicItem = 1;
+		}
 	}
 	int prefixId = 0;
 	if( !disablePrefix ){
@@ -8986,19 +9014,12 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 				|| maxReqParam < baseItem.RequiredVitalityMax) {
 				continue;
 			}
-			// no elixirs on Horror (or never - with Prohibition GC)
-			if (Difficulty == DL_0_HORROR || Players[CurrentPlayerIndex].gameChanger & BIT(GC_7_PROHIBITION)) {
-				int magicCode = baseItem.MagicCode;
-				if (magicCode == MC_10_ELIXIR_OF_STRENGTH
-					|| magicCode == MC_11_ELIXIR_OF_MAGIC
-					|| magicCode == MC_12_ELIXIR_OF_DEXTERITY
-					|| magicCode == MC_13_ELIXIR_OF_VITALITY
-					|| magicCode == MC_44_SPECTRAL_ELIXIR) {
-					continue;
-				}
+			// (thmod) elixirs are not in the pool, monsters drop them with their own chance: TryToDropElixir
+			if (is(baseItem.MagicCode, MC_10_ELIXIR_OF_STRENGTH, MC_11_ELIXIR_OF_MAGIC, MC_12_ELIXIR_OF_DEXTERITY, MC_13_ELIXIR_OF_VITALITY, MC_44_SPECTRAL_ELIXIR)) {
+				continue;
 			}
 			// cut from below
-			else if (Difficulty >= DL_1_PURGATORY) {
+			if (Difficulty >= DL_1_PURGATORY && !(Players[CurrentPlayerIndex].gameChanger & BIT(GC_7_PROHIBITION))) {
 				if (is(itemCode, IC_6_LIGHT_ARMOR, IC_8_MID_ARMOR, IC_9_HEAVY_ARMOR, IC_7_HELM, IC_5_SHIELD, IC_2_AXE, IC_3_BOW, IC_4_MACE, IC_10_STAFF, IC_20_CLAW, IC_21_KNIFE, IC_22_MALLET,
 					IC_23_PISTOL, IC_19_TRAP, IC_18_FLASK, IC_17_BELT, IC_16_BOOTS, IC_15_GLOVE, IC_1_SWORD)) {
 					int limiter = Difficulty * 6 + Dungeon->level / 4;
@@ -9011,11 +9032,6 @@ int __fastcall GetRandomBaseForMonsterDrop( int monsterIndex ) // drop from mons
 				}
 			}
 
-			if (Difficulty > 0 && (!(Players[CurrentPlayerIndex].gameChanger & BIT(GC_7_PROHIBITION))) && baseItem.MagicCode == MC_44_SPECTRAL_ELIXIR) {
-				if (RNG(9) >= 1) {
-					continue;
-				}
-			}
 			//-----------------------------------------------------------extra conditions----------------------------------------------------------
 			if (HasTrait(CurrentPlayerIndex, TraitId::Mamluk)) {
 				if (itemCode == IC_5_SHIELD) continue;
@@ -10185,11 +10201,12 @@ void __fastcall SetRandomDurability(int itemIndex)
 }
 
 enum DROP_CHANCE { ChanceMagicBase = 5, ChanceUniqueMob = 1, MagicFindUniqueDiv = 4 };
-constexpr int ChanceUniqueBoss[CurItemGenVersion + 1] = { 10, 10, 6, 6, 10, 10, 6, 8 }; // last value is current chance
+constexpr int ChanceUniqueBoss[CurItemGenVersion + 1] = { 10, 10, 6, 6, 10, 10, 6, 8, 8 }; // last value is current chance
 //----- (004272CE) - Item regeneration from seed info, should not have any player specific filters
 // (thmod) True while RecreateItem rebuilds an item that already exists (received from another
 // player, or from the level delta). See the Clean Hands / Night Kin rule in SetupAllItems.
-static bool ItemRecreating = false;
+bool ItemRecreating = false;
+static int RecreatedRolls = 0; // (thmod) D_ROLLS of the item being rebuilt
 
 void __fastcall SetupAllItems(int itemIndex, int baseItemIndex, i64 seed, int qlvl, int chanceInPercent, int IsGoodMagicItem, int allowDup, int pregen, bool identified, int playerMask, int magicFind, int rare, int genVersion, int uniqIndex, uchar difficulty, uchar magicLevel /*= 0*/ )
 {
@@ -10236,6 +10253,9 @@ void __fastcall SetupAllItems(int itemIndex, int baseItemIndex, i64 seed, int ql
 		item.dropType |= D_BOSS;
 	}else if( chanceInPercent == ChanceUniqueMob ){
 		item.dropType |= D_MOB;
+	}
+	if( ItemRecreating ){
+		item.dropType |= RecreatedRolls; // (thmod)
 	}
 	if( item.MagicCode == MC_27_QUEST_UNIQUE ){ // (rt) Quest unique
 		if( item.EquippedLocation != EL_7_INVENTORY ){
@@ -10583,6 +10603,7 @@ void __fastcall RecreateItem( int itemIndex, short baseItemIndex, int dropType, 
 		bool pregen = dropType & D_PREGEN;
 		bool rare   = dropType & D_RARE;
 		ItemRecreating = true;  // (thmod) see SetupAllItems
+		RecreatedRolls = dropType & D_ROLLS;
 		SetupAllItems(itemIndex, baseItemIndex, seed, quality, chanceToUniq, good, dup, pregen, identified, 0, magicFind, rare, genVersion, uniqIndex, difficulty, magicLevel);
 		ItemRecreating = false;
 	}

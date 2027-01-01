@@ -483,7 +483,7 @@ template<size_t N, typename I> int PrintBigNum(char (&outBuf)[N], I val, char se
 }
 
 // versioning struct size
-enum Game_Param: ushort { CurSaveVersion = 30, CurItemGenVersion = 7 }; // (rt) on release the version archive can be cleared and loading old versions forbidden, or a release save identifier 'HEL3' introduced
+enum Game_Param: ushort { CurSaveVersion = 30, CurItemGenVersion = 8 }; // (rt) on release the version archive can be cleared and loading old versions forbidden, or a release save identifier 'HEL3' introduced
 struct StructVersion { ushort num; size_t size; };
 template<typename T> constexpr size_t StructSize(ushort version)
 {
