@@ -7619,6 +7619,7 @@ void __fastcall CheckNewPath( int playerIndex )
 								OperateObject( playerIndex, player.destParam1, 0 );
 							}
 						}
+						player.destAction = PCMD_M1_NOTHING; // (thmod) done once: without it the door was used again on every tick until the end of the attack
 						break;
 					}
 				}
