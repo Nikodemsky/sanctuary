@@ -1703,6 +1703,7 @@ void __fastcall LoadFont( DiabloFont *font, char *fontBin, char *fontPcx )
 	if( !font->fontLoaded ){
 		if( SFileOpenFile( fontBin, &fontBinFile ) ){
 			fontBinFileSize = SFileGetFileSize( fontBinFile, 0 );
+			LimitToMax( fontBinFileSize, (int) offsetof( DiabloFont, unused ) ); // (thmod) spaceWidth, height, charWidth[ 256 ]
 			if( SFileReadFile( fontBinFile, font_1, fontBinFileSize, 0, 0 ) ){
 				SFileCloseFile( fontBinFile );
 				LoadSpriteSheet( fontPcx, (unsigned __int8 **) &spritesBuf, &size );
@@ -1713,7 +1714,8 @@ void __fastcall LoadFont( DiabloFont *font, char *fontBin, char *fontPcx )
 					letterIndex = 0;
 					letterTrans = font_1->trans;
 					do{
-						if( font_1->charWidth[ letterIndex ] ){
+						// (thmod) the picture can be shorter than the .bin says (files from different versions): no such letters
+						if( font_1->charWidth[ letterIndex ] && int( ( letterIndex + 1 ) * font_1->height ) <= size.cy ){
 							fontWidth = font_1->height;
 							LOBYTE_IDA( transSize.height ) = font_1->charWidth[ letterIndex ];
 							transSize.height = LOBYTE_IDA( transSize.height );

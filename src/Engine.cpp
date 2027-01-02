@@ -553,12 +553,43 @@ void __fastcall WriteTileToSurface(void* dst, char* src, int frameNumber, int wi
 	RleDraw((uchar*)dst, framePtr + frameDataStart, frameDataSize, width);
 }
 
+//----- (thmod) -----------------------------------------------------------
+// Is there a picture for this letter in the in-game font (.cel: frame count, then the offsets of frames 1..count)?
+// The letter tables of a language can point past the end of the font: its TH4loc_*.mpq is missing (the English font
+// is used then) or is older than the game. Such letters are left blank; drawing them read random memory and crashed.
+bool FontHasGlyph( const char* font, int letterID )
+{
+	return font && letterID >= 1 && letterID <= *(const int*)font;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// In-game font, nullptr if the file is missing or damaged: its text is not drawn then (see FontHasGlyph).
+// Not LoadFile: that one ends the game on a missing file.
+char* LoadFontCel( const char* fileName )
+{
+	HANDLE file;
+	if( !File_Open( fileName, &file, ONE_TRY ) ) return nullptr;
+	const int size = File_GetSize( file, nullptr );
+	char* font = nullptr;
+	if( size >= 8 ){
+		font = (char*)AllocMem( size );
+		const int* header = (const int*)font;
+		bool isGood = File_Read( file, font, size ) && header[0] > 0 && header[0] <= size / 4 - 2;
+		for( int i = 1; isGood && i <= header[0]; ++i ){
+			isGood = header[i] >= 0 && header[i] <= header[i + 1] && header[i + 1] <= size;
+		}
+		if( !isGood ) FreeMemZero( font );
+	}
+	File_Close( file );
+	return font;
+}
+
 //----- (00418F41) --------------------------------------------------------
 void __fastcall Font_DrawChar(int aXpos, int aYpos, char* aFontPtr, int aCharIndex, int aFontSize, int outlineColor /*= -1*/)
 {
 	// (th4) Same guard as DrawLetter: a negative index means "no glyph" and must not
-	// reach FontTable[aCharIndex] below.
-	if( aCharIndex < 0 ) return;
+	// reach FontTable[aCharIndex] below. (thmod) Nor an index past the end of the font.
+	if( !FontHasGlyph( aFontPtr, aCharIndex ) ) return;
 	int Ypos;               // ebx@1
 	char* PictPtr;			// edx@3
 	uchar* DstPosPtr;       // ecx@3

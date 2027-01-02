@@ -21,7 +21,7 @@ void FreeSpeechPanelPtrs()
 //----- (0042E519) --------------------------------------------------------
 void LoadSpeechPanelData()
 {
-	FontSpriteMid = (char*)LoadFile( is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? "Data\\medtexts_RUS.cel" : "Data\\MedTextS.CEL" ); // (th4)
+	FontSpriteMid = LoadFontCel( is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? "Data\\medtexts_RUS.cel" : "Data\\MedTextS.CEL" ); // (th4)
 	TextBoxCel = (char*)LoadFile("Data\\TextBox.CEL");
 	Speech_IsPanelVisible = 0;
 }
@@ -47,8 +47,8 @@ void __fastcall DrawLetterInSpeech( int xPos, int yPos, void* fontSet, int lette
 {
 	// (th4) Same guard as DrawLetter and Font_DrawChar. ChiLetterID returns -1 for
 	// Arabic, and letterIndex would then be -2 -- a negative index into the frame
-	// offset table.
-	if( letterNumber < 1 ) return;
+	// offset table. (thmod) Nor a letter past the end of the font (font pack missing or out of date).
+	if( !FontHasGlyph( (const char*)fontSet, letterNumber ) ) return;
 	int letterIndex = letterNumber - 1;
 	int* fontData = (int*)fontSet;
 	int* lettersOffsets = &fontData[1];

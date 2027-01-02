@@ -134,7 +134,7 @@ void Menu_Init()
 	CurMenuSize = 0;
 	IsMenuVisible = false;
 	Hf_logo3CELPtr = LoadMenuLogo(); // (thmod)
-	FontSpriteBig = (char*)LoadFile("Data\\BigTGold.CEL");
+	FontSpriteBig = LoadFontCel("Data\\BigTGold.CEL"); // (thmod) was LoadFile
 	PentSpinCELPtr = (char*)LoadFile("Data\\PentSpin.CEL");
 	OptionCELPtr = (char*)LoadFile("Data\\option.CEL");
 	OptbarCELPtr = (char*)LoadFile("Data\\optbar.CEL");
