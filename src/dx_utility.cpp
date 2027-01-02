@@ -1952,6 +1952,7 @@ static void Retro_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 #include "NpcMarkPixel.h"
 #include "Grass.h"
 #include "GrassCompose.h"
+#include "GrassPersp.h" // (thmod)
 #include "SnowGround.h"
 #include "IceRiver.h"
 static IDirect3DPixelShader9* CloudsPS[2] = { 0, 0 };
@@ -1966,6 +1967,7 @@ static IDirect3DPixelShader9* NpcMarkPS[2] = { 0, 0 };	// (th4) NPC MARKS (below
 static IDirect3DPixelShader9* NpcMarkPixelPS[2] = { 0, 0 };	// (Sanctuary) its pixel-art looks (QuestMarkerType)
 static LPDIRECT3DTEXTURE9 NpcMarkTex[2] = { 0, 0 };		// their cover cells, L8, DYNAMIC (default pool), only grows
 static IDirect3DPixelShader9* GrassPS[2] = { 0, 0 };	// (th4) GRASS (below, Grass_Present)
+static IDirect3DPixelShader9* GrassPerspPS[2] = { 0, 0 };	// (thmod) the blades while Perspective is on (GrassPersp.hlsl)
 static IDirect3DPixelShader9* GrassComposePS[2] = { 0, 0 };	// its GrassResolution 1 / 2 compose pass (GrassCompose.hlsl)
 static LPDIRECT3DTEXTURE9 GrassLowTex[2] = { 0, 0 };		// the grass layer at game / half game resolution (render target)
 static int GrassLowW[2], GrassLowH[2];
@@ -2017,7 +2019,7 @@ static const float LEVELUP_SEC = 1.6f;
 
 static void Atmos_Release( int slot )
 {
-	IDirect3DPixelShader9** ps[] = { &CloudsPS[slot], &TrailsPS[slot], &TrailsShowPS[slot], &LevelUpPS[slot], &TreeSwayPS[slot], &WetPS[slot], &BreathPS[slot], &FlameGlowPS[slot], &SunRaysPS[slot], &NpcMarkPS[slot], &NpcMarkPixelPS[slot], &GrassPS[slot], &GrassComposePS[slot], &SnowGroundPS[slot], &IceRiverPS[slot] };
+	IDirect3DPixelShader9** ps[] = { &CloudsPS[slot], &TrailsPS[slot], &TrailsShowPS[slot], &LevelUpPS[slot], &TreeSwayPS[slot], &WetPS[slot], &BreathPS[slot], &FlameGlowPS[slot], &SunRaysPS[slot], &NpcMarkPS[slot], &NpcMarkPixelPS[slot], &GrassPS[slot], &GrassPerspPS[slot], &GrassComposePS[slot], &SnowGroundPS[slot], &IceRiverPS[slot] };
 	LPDIRECT3DTEXTURE9* sw[] = { &SwayL1Tex[slot], &SwayL2Tex[slot], &SwayPalTex[slot], &WetTex[slot], &SunGroundTex[slot], &NpcMarkTex[slot], &GrassLayTex[slot], &GrassBlkTex[slot], &GrassCellTex[slot], &GrassIdxTex[slot], &GrassWorldTex[slot], &GrassPalTex[slot], &GrassGameTex[slot], &GrassLowTex[slot], &SnowLayTex[slot], &SnowLutTex[slot], &IceRiverTex[slot], &IceNoiseTex[slot] };
 	IceRiverTexW[slot] = IceRiverTexH[slot] = 0; IceRiverMapOk[slot] = false;
 	GrassLayW[slot] = GrassLayH[slot] = GrassBlkW[slot] = GrassBlkH[slot] = GrassCellW[slot] = GrassCellH[slot] = 0; GrassCellGen[slot] = 0;
@@ -3153,7 +3155,12 @@ static void Grass_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 	uint gen = 0;
 	const uchar* cells = TownWater_GrassCells( gen );
 	if( !cells ) return;
-	if( !Atmos_Shader( dev, GrassPS[slot], g_ps30_main_grass ) ) return;
+	// (thmod) THE PERSPECTIVE (Grass.hlsl c6): the layer below is made before Draw.cpp warps the frame, so its shaders undo
+	// the warp. Without that the blades were drawn over the heroes and the townsfolk.
+	float pa = 0, pb = 0; Perspective_GetParams( pa, pb );
+	const bool persp = pa > 0 || pb > 0;
+	IDirect3DPixelShader9*& bladesPS = persp ? GrassPerspPS[slot] : GrassPS[slot];
+	if( !( persp ? Atmos_Shader( dev, bladesPS, g_ps30_main_grasspersp ) : Atmos_Shader( dev, bladesPS, g_ps30_main_grass ) ) ) return;
 	if( !Grass_Upload( dev, GrassLayTex[slot], GrassLayW[slot], GrassLayH[slot], lw, lh, lay, lw ) ) return;
 	if( !Grass_Upload( dev, GrassBlkTex[slot], GrassBlkW[slot], GrassBlkH[slot], bw, bh, blk, bw ) ) return;
 	if( !Grass_Upload( dev, GrassIdxTex[slot], GrassIdxW[slot], GrassIdxH[slot], lw, lh, idx, lw ) ) return;
@@ -3209,13 +3216,15 @@ static void Grass_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 	if( hmax > GRASS_HEIGHT_MAX ) hmax = (float)GRASS_HEIGHT_MAX;
 	const float wind = Wind_Weather();
 	const float vz = View_Z();	// game px on screen per layer px (Alt+Z or the wheel; THE VIEW)
-	float c[6][4] = {
+	float c[8][4] = {
 		{ (float)ScreenWidth, (float)ScreenHeight, vz, WindSec },
 		{ (float)c00[0], (float)c00[1], GRASS_SWAY * hmax * wind, vz * (float)w / ScreenWidth },
 		{ (float)lw, (float)lh, ViewSX, ViewSY },
 		{ hmax, 1.0f / hmax, hmax + 2.0f, 1.0f / block },
 		{ (float)bw, (float)bh, wind, 1.0f },
 		{ SUN_DIR_X, SUN_DIR_Y - 1.0f, GRASS_SHADOW, 0 },	// SHADOWS ON THE BLADES: the ground spot a point's sunlight comes from, per px of height (the art's light, SUN RAYS above); w THE MODE
+		{ pa, pb, ViewZ, (float)zoom },	// (thmod) THE PERSPECTIVE, these two
+		{ 1.0f + pa, ( 1.0f + pa ) * ( 1.0f + pa ), 4.0f * pa / ScreenHeight, 2.0f / ScreenHeight },
 	};
 	dev->SetTexture( 2, GrassLayTex[slot] );
 	dev->SetTexture( 3, GrassCellTex[slot] );
@@ -3228,6 +3237,7 @@ static void Grass_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 		const float kx = (float)tw / ScreenWidth, ky = (float)th / ScreenHeight;
 		int x0 = (int)floorf( ( box[0] * vz + ViewSX ) * kx ), x1 = (int)ceilf( ( box[2] * vz + ViewSX ) * kx );
 		int y0 = (int)floorf( ( box[1] * vz + ViewSY ) * ky ), y1 = (int)ceilf( ( box[3] * vz + ViewSY ) * ky );
+		if( persp ){ x0 = y0 = 0; x1 = tw; y1 = th; }	// (thmod) the box is warped too; the BLOCK map skips the rest
 		if( x0 < 0 ) x0 = 0; if( y0 < 0 ) y0 = 0; if( x1 > tw ) x1 = tw; if( y1 > th ) y1 = th;
 		if( x0 >= x1 || y0 >= y1 ) return;
 		struct V { float x, y, z, rhw, u, v; };
@@ -3244,14 +3254,16 @@ static void Grass_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 	// world itself is drawn at the game's resolution and stretched, so at 1 the blades match it. DEFAULT 2 (Mordor, 2026-10-09:
 	// players on built-in graphics lost the town's frame rate to the grass; GPU timestamp queries measured ~4 ms
 	// a frame at window resolution on an RX 6900 XT).
-	bool low = GrassResolution == 1 || GrassResolution == 2;
-	const int tw = GrassResolution == 2 ? ( ScreenWidth + 1 ) / 2 : ScreenWidth, th = GrassResolution == 2 ? ( ScreenHeight + 1 ) / 2 : ScreenHeight;
+	const bool windowRes = !( GrassResolution == 1 || GrassResolution == 2 );
+	bool low = !windowRes || persp;	// (thmod) with the perspective always two passes, for 0 with a layer of the window's size
+	const int tw = windowRes ? w : GrassResolution == 2 ? ( ScreenWidth + 1 ) / 2 : ScreenWidth, th = windowRes ? h : GrassResolution == 2 ? ( ScreenHeight + 1 ) / 2 : ScreenHeight;
 	LPDIRECT3DSURFACE9 lowSurf = 0;
 	if( low && ( !Atmos_Shader( dev, GrassComposePS[slot], g_ps30_main_grasscompose )
 	          || !Fsr_EnsureTex( dev, GrassLowTex[slot], GrassLowW[slot], GrassLowH[slot], tw, th, D3DFMT_A8R8G8B8 )
 	          || D3D_OK != GrassLowTex[slot]->GetSurfaceLevel( 0, &lowSurf ) ) ) low = false;	// then the window-resolution pass
-	dev->SetPixelShader( GrassPS[slot] );
-	if( !low ){
+	dev->SetPixelShader( bladesPS );
+	if( !low && persp ){	// (thmod) no layer, no blades: that shader cannot draw over the frame
+	}else if( !low ){
 		dev->SetRenderTarget( 0, dst );
 		dev->SetPixelShaderConstantF( 0, &c[0][0], 6 );
 		drawBox( w, h );
@@ -3260,7 +3272,7 @@ static void Grass_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 		dev->Clear( 0, 0, D3DCLEAR_TARGET, 0, 1.0f, 0 );	// no blade = transparent
 		c[1][3] = vz * (float)tw / ScreenWidth;	// target px per layer px: the anti-aliasing at the target's size
 		c[5][3] = 1.0f;
-		dev->SetPixelShaderConstantF( 0, &c[0][0], 6 );
+		dev->SetPixelShaderConstantF( 0, &c[0][0], 8 );
 		drawBox( tw, th );
 		lowSurf->Release();
 		dev->SetRenderTarget( 0, dst );
@@ -3273,7 +3285,7 @@ static void Grass_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 		dev->SetSamplerState( 8, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );
 		dev->SetSamplerState( 8, D3DSAMP_SRGBTEXTURE, FALSE );
 		c[5][3] = 2.0f;
-		dev->SetPixelShaderConstantF( 0, &c[0][0], 6 );
+		dev->SetPixelShaderConstantF( 0, &c[0][0], 8 );
 		drawBox( w, h );
 		dev->SetTexture( 8, 0 );
 	}

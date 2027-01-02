@@ -844,6 +844,9 @@
     <FxCompile Include="src\GrassCompose.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
+    <FxCompile Include="src\GrassPersp.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
     <FxCompile Include="src\Grass.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
