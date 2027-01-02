@@ -355,6 +355,7 @@ int TitleList[ 2 ] = { ID_CAPTION, 0 };
 int CharParamNameList[] = { 0 };
 int CharParamValueList[] = { ID_HERO_INFO, 0 };
 int ClassDescriptionList[] = { ID_CLASS_DESCRIPTION, 0 };
+int ModeDescriptionList[] = { ID_MODE_DESCRIPTION, 0 }; // (thmod) Select Game Mode, see SelHero_ModeLayout
 int IpxJoinSelectList[ 3 ] = { ID_CAPTION, ID_SUBCAPTION, 0 };
 int IxpDescTitleList[ 2 ] = { ID_SOME_LABEL, 0 };
 int IpxText1List[ 2 ] = { ID_IPX_GAME_DESCRIPTION, 0 };
@@ -13981,6 +13982,24 @@ static int HeroInfo_Height( const HeroInfoLine* lines, int from, int n )
 }
 
 //----- (thmod) -----------------------------------------------------------
+static void HeroInfo_DrawLine( TextWin* field, const HeroInfoLine& line, int y )
+{
+	int x = 0;
+	char style = line.style;
+	for( const char* q = line.begin; q < line.end; ++q ){
+		if( (uchar) *q < ' ' ){ style = *q; continue; }
+		const DiabloFont& f = HeroInfoFonts[ style - 1 ];
+		const uchar c = (uchar) *q;
+		if( c != ' ' && f.charWidth[ c ] && f.trans[ c ] ){
+			if( x + f.charWidth[ c ] <= field->size.cx ) STransBlt( field->surface, x, y, field->size.cx, f.trans[ c ] );
+			x += f.charWidth[ c ];
+		}else{
+			x += f.spaceWidth;
+		}
+	}
+}
+
+//----- (thmod) -----------------------------------------------------------
 static void HeroInfo_UpdateScroll( HWND scrollDlg )
 {
 	if( HeroInfoTop > HeroInfoMax ) HeroInfoTop = HeroInfoMax;
@@ -14023,19 +14042,7 @@ static void HeroInfo_Draw( HWND parent, HWND scrollDlg )
 			const HeroInfoLine& line = lines[ i ];
 			if( ! line.gap ){
 				if( y + HeroInfoFontH > field->size.cy ) break;
-				int x = 0;
-				char style = line.style;
-				for( const char* q = line.begin; q < line.end; ++q ){
-					if( (uchar) *q < ' ' ){ style = *q; continue; }
-					const DiabloFont& f = HeroInfoFonts[ style - 1 ];
-					const uchar c = (uchar) *q;
-					if( c != ' ' && f.charWidth[ c ] && f.trans[ c ] ){
-						if( x + f.charWidth[ c ] <= field->size.cx ) STransBlt( field->surface, x, y, field->size.cx, f.trans[ c ] );
-						x += f.charWidth[ c ];
-					}else{
-						x += f.spaceWidth;
-					}
-				}
+				HeroInfo_DrawLine( field, line, y );
 			}
 			y += HeroInfo_LineH( line );
 			++HeroInfoPage;
@@ -14059,6 +14066,60 @@ static void HeroInfo_Draw( HWND parent, HWND scrollDlg )
 	}
 	InvalidateRect( elem, 0, 0 );
 	HeroInfo_UpdateScroll( scrollDlg );
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Colour tags in menu descriptions: {g} gold, {w} bright silver, {/} back to silver. A tag holds until
+// the next one, also over line breaks. Other text in braces is left as it is.
+// out: the text with the tags turned into style bytes, or without them (keepStyles = false).
+// Returns whether there were any tags.
+bool MenuText_ParseTags( const char* text, char* out, size_t outSize, bool keepStyles )
+{
+	bool any = false;
+	size_t len = 0;
+	for( const char* p = text; *p && len + 1 < outSize; ){
+		if( p[ 0 ] == '{' && p[ 1 ] && p[ 2 ] == '}' ){
+			const char style = p[ 1 ] == 'g' ? HI_HEADER : p[ 1 ] == 'w' ? HI_VALUE : p[ 1 ] == '/' ? HI_LABEL : 0;
+			if( style ){
+				any = true;
+				if( keepStyles ) out[ len++ ] = style;
+				p += 3;
+				continue;
+			}
+		}
+		if( (uchar) *p >= ' ' || *p == '\n' ) out[ len++ ] = *p;	// no stray control byte
+		++p;
+	}
+	out[ len ] = 0;
+	return any;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Draws a description with colour tags into elemId of `parent`, lines before g_MenuTextSkipLines are
+// skipped and g_MenuTextLineCount is set, like DrawFontString does. Returns false when there is nothing
+// to colour (no tags, or a language whose menu font has one colour): then use the stock drawing.
+// Uses the fonts of the hero panel, so only for dialogs inside SELHERO_DIALOG.
+bool MenuText_DrawTagged( HWND parent, int elemId, const char* text )
+{
+	static char rich[ MENU_TEXT_CAP ];
+	static HeroInfoLine lines[ 128 ];
+	if( ! MenuText_ParseTags( text, rich, sizeof(rich), true ) || ! HeroInfo_Rich() ) return false;
+	const HWND elem = GetDlgItem( parent, elemId );
+	TextWin* field = elem ? (TextWin*) GetWindowLongA( elem, GWL_USERDATA ) : nullptr;
+	if( ! field || ! field->surface ) return false;
+	SetDialogBmpToElem( parent, elem );		// the background under the field
+	SetCurFont( 1 );						// the same line height as the stock drawing
+	const int lineH = std::max( HeroInfoFontH, (int) GetCurFontHeight() );
+	const int n = HeroInfo_Layout( rich, field->size.cx, lines, 128 );
+	for( int i = std::max( 0, g_MenuTextSkipLines ), y = 0; i < n && y + lineH <= field->size.cy; ++i, y += lineH ){
+		HeroInfo_DrawLine( field, lines[ i ], y );
+	}
+	g_MenuTextLineCount = n;
+	// the same as the stock drawing leaves: no window text, or Windows would paint it over the field
+	MenuText_ParseTags( text, field->text, sizeof(field->text), false );
+	SetWindowTextA( elem, "" );
+	InvalidateRect( elem, 0, 0 );
+	return true;
 }
 
 //----- (thmod) -----------------------------------------------------------
@@ -14191,6 +14252,78 @@ static void HeroList_TallFrame( uchar* surface, int width, int height )
 	const uchar* above = surface + ( TOP - 1 ) * width;		// and the row above it (the two side
 	for( int y = TOP; y < TOP + SHIFT; ++y )					// edges, empty between) fills the gap
 		memcpy( surface + y * width + left, above + left, right - left + 1 );
+}
+
+//----- (thmod) -----------------------------------------------------------
+// The background of the Select Game Mode screen, made from ui_art\\selhero.pcx as the other screens use it
+// (after HeroList_NarrowFrame / HeroList_TallFrame). Left column: the frames of the portrait (y 209..288)
+// and of the text (y 299..463), x 28..211, become one frame, WIDER px wider. Right: the left edge of the
+// list frame (2 px at x 247) moves as far. False, and nothing changed, when the frames are not there.
+static bool SelHero_ModeBackground( uchar* surface, int width )
+{
+	constexpr int WIDER = 75;							// 30 dialog units, see SELGAMEMODE_LIST_DIALOG in thehell4.rc
+	constexpr int X = 28, W = 184, TOP = 205, BOTTOM = 467;	// the left column
+	constexpr int GAP = 285, GAP_H = 18, SIDES = 255;	// rows between the two frames; rows with side edges only
+	constexpr int LIST = 247, LIST_TOP = 205, LIST_BOTTOM = 435;
+	const uchar* mid = surface + X + W / 2;
+	const uchar bg = mid[ SIDES * width ];
+	if( mid[ 287 * width ] == bg || mid[ 300 * width ] == bg || surface[ 300 * width + LIST ] == bg ) return false;
+
+	for( int y = LIST_TOP; y < LIST_BOTTOM; ++y ){
+		uchar* row = surface + y * width;
+		memcpy( row + LIST + WIDER, row + LIST, 2 );
+		memset( row + LIST, bg, WIDER );				// the old edge and the lines left of the new one
+	}
+	for( int y = 0; y < GAP_H; ++y ) memcpy( surface + ( GAP + y ) * width + X, surface + ( SIDES + y ) * width + X, W );
+	for( int y = TOP; y < BOTTOM; ++y ){				// the right half moves, the middle is repeated
+		uchar* row = surface + y * width + X;
+		memmove( row + W / 2 + WIDER, row + W / 2, W / 2 );
+		memcpy( row + W / 2, row + W / 2 - WIDER, WIDER );
+	}
+	return true;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// SELECT GAME MODE LAYOUT: no portrait, one tall description in the whole left column, wider than on the
+// other screens. The screen shares the background and the controls with the other screens inside
+// SELHERO_DIALOG, so everything is put back when it closes (on = false).
+void SelHero_ModeLayout( HWND parent, bool on )
+{
+	static std::vector<uchar> saved;	// the background of the other screens
+	static bool active = false;
+	if( on == active ) return;
+	active = on;
+
+	const TextWin* dlg = (TextWin*) GetWindowLongA( parent, GWL_USERDATA );
+	if( dlg && dlg->surface && dlg->size.cx >= 640 && dlg->size.cy >= 480 ){
+		const size_t bytes = dlg->size.cx * dlg->size.cy;
+		if( on ){
+			saved.assign( dlg->surface, dlg->surface + bytes );
+			SelHero_ModeBackground( dlg->surface, dlg->size.cx );
+		}else if( saved.size() == bytes ){
+			memcpy( dlg->surface, saved.data(), bytes );
+		}
+	}
+	if( ! on ) saved.clear();
+
+	if( on ){
+		MenuPortrait_Clear();
+		ShowWindowList( parent, CharParamNameList, SW_HIDE );
+		ShowWindowList( parent, CharParamValueList, SW_HIDE );
+		ShowWindowList( parent, ClassDescriptionList, SW_HIDE );
+	}else{
+		// the next screen fills the field and the portrait; until then no old text in it
+		const HWND desc = GetDlgItem( parent, ID_CLASS_DESCRIPTION );
+		if( TextWin* field = desc ? (TextWin*) GetWindowLongA( desc, GWL_USERDATA ) : nullptr ){
+			field->text[ 0 ] = 0;
+			SetWindowTextA( desc, "" );
+			SetDialogBmpToElem( parent, desc );
+		}
+		ShowWindowList( parent, ClassDescriptionList, SW_SHOW );
+	}
+	ShowWindow( GetDlgItem( parent, ID_PLAYER_PORTRAIT ), on ? SW_HIDE : SW_SHOW );
+	ShowWindowList( parent, ModeDescriptionList, on ? SW_SHOW : SW_HIDE );
+	InvalidateRect( parent, NULL, FALSE );		// hiding a control does not clear its pixels
 }
 
 // The arrow scrollbar is gold (ui_art\\sb_*.pcx); the hero panel one is silver like the frames of the
@@ -14520,12 +14653,15 @@ int __stdcall DialogSelectHero( HWND hdlg, unsigned int Msg, WPARAM wParam, LPAR
 			InitTextElemList( hdlg, CharParamNameList, 1 );
 			InitTextElemList( hdlg, CharParamValueList, 1 );
             InitTextElemList( hdlg, ClassDescriptionList, 1 );
+			InitTextElemList( hdlg, ModeDescriptionList, 1 ); // (thmod)
+			ShowWindowList( hdlg, ModeDescriptionList, SW_HIDE );
 			ClearHeroInfoText( hdlg );
 			PostMessageA( hdlg, MSG_BEGIN_FADE, 0, 0 );
 			return 0;
 		}
 		case WM_DESTROY:
 		{
+            DeleteElementListData( hdlg, ModeDescriptionList ); // (thmod)
             DeleteElementListData( hdlg, ClassDescriptionList );
 			DeleteElementListData( hdlg, CharParamValueList );
 			DeleteElementListData( hdlg, CharParamNameList );

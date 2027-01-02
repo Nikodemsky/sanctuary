@@ -1,5 +1,4 @@
 #include "stdafx.h"
-#include "MenuPortrait.h"
 
 GAME_MODE GameMode = GM_NORMAL;
 int GameModeFilter = -1;
@@ -12,14 +11,14 @@ struct Mode
 };
 
 Mode Modes[GM_count] = {
-	{ GM_NORMAL,    "Normal",    "Normal mode is a classic set of rules since the original The Hell mod. This is the default difficulty and the intended way to play. For more info, see README file." },
-	{ GM_HARDCORE,	"Hardcore",  "In Hardcore mode death is permanent. If you die, your character file is erased. Level of difficulty is average." },
-	{ GM_IRONMAN,	"Ironman",   "Ironman rules, bosses drop Identify relicts, repair oils, magic find is +100%, increased experience, saving allowed after clearing dungeon levels 4/8/12/16/20/24." },
-	{ GM_NIGHTMARE,	"Nightmare", "Nightmare: saving allowed only after beating level 24, death is permanent. Magic find is +100%, bosses drop 2 ID relicts and one oil, increased experience." },
-	{ GM_EASY,		"Easy",      "Easy is a variation of Normal. Without features like battle lockdowns and inescapable quest locations. Monsters are less aggressive. Recommended for new players." },
-	{ GM_SURVIVAL,	"Survival",  "Survival is a Normal mode variation, no town backtracking, saving is allowed once every level. Battle pause is allowed. +50% MF, +(50+CLVL)% XP." },
-	{ GM_HARD,		"Hard",      "Hard mode is the most difficult challenge of this mod. Monsters are aggressive and dangerous. Prepare to get brutalized. Level of difficulty is extreme." },
-	{ GM_SPEEDRUN,	"Speedrun",  "Nightmare variation. Saving allowed only after beating level 24, no Vise, no pause, 200% MF, increased experience, and a timer which stops with your death or His." },
+	{ GM_NORMAL,    "Normal",    "Normal mode is a classic set of rules since the original The Hell mod. This is the default difficulty and the intended way to play.\n\nBattle lockdowns in singleplayer.\n\nInability to save/leave in quest areas until it's cleared." },
+	{ GM_HARDCORE,	"Hardcore",  "In Hardcore mode death is permanent. If you die, your character file is erased. Level of difficulty is average.\n\n{g}Modifiers{/}\nGold find: {w}+10%{/}\nMagic find: {w}+20%{/}\n\nGem drops\nHorror: {w}+0.15%{/}\nPurgatory-Torment: {w}+0.25%{/}\nAgony and above: {w}+0.5%{/}\n\nSocket roll: {w}+1.5%{/}\nCursed affix chance: {w}+20%{/}\nElixirs drop chances: {w}+0.05%{/}\n(Purgatory and above)" },
+	{ GM_IRONMAN,	"Ironman",   "Ironman rules (TH), bosses drop Identify relicts, repair oils, saving allowed after clearing dungeon levels 4/8/12/16/20/24.\n\n{g}Modifiers{/}\nExperience: {w}+25%{/}\nMagic find: {w}+100%{/}\nGold find: {w}+30%{/}\nElixirs drop chances: {w}+0.03%{/}\n(Purgatory and above)" },
+	{ GM_NIGHTMARE,	"Nightmare", "You can't save at all unless you have killed Uber Diablo. Some shrines have different effects. Death is permanent. Bosses drop 2 ID relicts and one oil. Amount of level-up stats is random. Monsters can roll critical hits, beware!\n\n{g}Modifiers{/}\nExp: up to {w}+1000%{/} at lvl60\nMagic find: {w}+100%{/}\nGold find: {w}+30%{/}\nElixirs drop chances: {w}+0.03%{/}\n(Purgatory and above)" },
+	{ GM_EASY,		"Easy",      "Easy is a variation of Normal. Without features like battle lockdowns and inescapable quest locations. Monsters are less aggressive.\n\nRecommended for new players.\n\n{g}Modifiers{/}\nGold find: {w}-20%{/}" },
+	{ GM_SURVIVAL,	"Survival",  "Survival is a Normal mode variation, no town backtracking, saving is allowed once every level. Battle pause is allowed.\n\nExperience: {w}+(50+CLVL)%{/}\nMagic find: {w}+50%{/}\nGold find: {w}+20%{/}\nElixirs drop chances: {w}+0.12%{/}\n(Purgatory and above)" },
+	{ GM_HARD,		"Hard",      "Hard mode is the most difficult challenge of this mod. Monsters are aggressive and dangerous. Prepare to get brutalized. Level of difficulty is extreme.\n\n{g}Modifiers{/}\nMonsters damage: {w}+20%{/}\nMonsters HP: {w}+50%{/}\n\nGold find: {w}+20%{/}\n\nGem drops\nHorror: {w}+0.25%{/}\nPurgatory-Torment: {w}+0.5%{/}\nAgony and above: {w}+1%{/}\n\nSocket roll: {w}+3%{/}\nCursed affix chance: {w}+29%{/}\nElixirs drop chances: {w}+0.10%{/}\n(Purgatory and above)" },
+	{ GM_SPEEDRUN,	"Speedrun",  "Nightmare variation. Saving allowed only after beating level 24, no Vise, no pause, 200% MF, increased experience, and a timer which stops with your death or His.\n\n{g}Modifiers{/}\nExp: up to {w}+987%{/} at lvl60\nMagic find: {w}+200%{/}\nGold find: {w}+30%{/}\nElixirs drop chances: {w}+0.03%{/}\n(Purgatory and above)" },
 	{ GM_REMOVED_8,  "", "" },	// (thmod) removed game modes, see enums.h
 	{ GM_REMOVED_9,  "", "" },
 	{ GM_REMOVED_10, "", "" },
@@ -90,28 +89,14 @@ void __fastcall AdjustScrollRect( RECT *rect, int newLeft, int newTop );
 void __cdecl CheckEnter(uint& msg, WPARAM& wParam, LPARAM& lParam);
 void __fastcall InitButtonListProc( HWND hwnd, int *elemList );
 LPARAM IsMultiplayer();
+bool MenuText_ParseTags( const char* text, char* out, size_t outSize, bool keepStyles );
+bool MenuText_DrawTagged( HWND parent, int elemId, const char* text );
 
 extern CharSaveInfo NewSaveInfo;
 extern int CharParamNameList[];
 extern int CharParamValueList[];
-extern int ClassDescriptionList[];
-
-//----- (th3) ---------------------------------------------------------------
-Portrait getGameModePortrait( GAME_MODE gameMode )
-{
-    Portrait portrait;
-    switch( gameMode ){
-        case GM_NORMAL:     portrait = PcxTraits[56]; break;
-        case GM_HARDCORE:	portrait = PcxTraits[ 8]; break;
-        case GM_IRONMAN:	portrait = PcxTraits[80]; break;
-        case GM_NIGHTMARE:	portrait = PcxTraits[ 4]; break;
-        case GM_EASY:	    portrait = PcxTraits[78]; break;
-        case GM_SURVIVAL:	portrait = PcxTraits[54]; break;
-        case GM_HARD:	    portrait = PcxTraits[55]; break;
-		case GM_SPEEDRUN:   portrait = PcxTraits[53]; break;
-    }
-    return portrait;
-}
+extern int ModeDescriptionList[];
+void SelHero_ModeLayout( HWND parent, bool on );
 
 //----- (th3) ---------------------------------------------------------------
 const char* getGameModeDescription( GAME_MODE gameMode )
@@ -257,37 +242,27 @@ static void ModeDescUpdateScroll( HWND scrollDlg, TextWin* field, int totalLines
 // no scrollbar (none today) may omit it; the description then simply does not scroll.
 void __fastcall SetGameModeInfoText( HWND parent, const GAME_MODE gameMode, HWND scrollDlg = nullptr )
 {
-    ShowWindowList( parent, CharParamNameList, SW_HIDE );
-    ShowWindowList( parent, CharParamValueList, SW_HIDE );
-    ShowWindowList( parent, ClassDescriptionList, SW_SHOW );
-    
-    Portrait portrait = getGameModePortrait( gameMode );
+    // (thmod) no portrait here: the description takes the whole left column, see SelHero_ModeLayout
     const char* description = getGameModeDescription( gameMode );
     
-    SetWindowTextA( GetDlgItem( parent, ID_CLASS_DESCRIPTION ), description );
+    // (thmod) the description may have colour tags ({g} {w} {/}), the window text is without them
+    static char plain[ MENU_TEXT_CAP ];
+    MenuText_ParseTags( description, plain, sizeof( plain ), false );
+    SetWindowTextA( GetDlgItem( parent, ID_MODE_DESCRIPTION ), plain );
     ModeDescNoteShown( description );   // (th4) reset the scroll only on a real change
 
     // (th4) The draw is told how many wrapped lines to skip and reports how many the
     // text has in all; the scrollbar is sized from that. Skip is reset straight after
     // so no other menu text inherits it.
     g_MenuTextSkipLines = g_ModeDescTop;
-    DrawTextToElemList( parent, ClassDescriptionList, is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? 0 : 1 );
+    if( !MenuText_DrawTagged( parent, ID_MODE_DESCRIPTION, description ) ){
+        DrawTextToElemList( parent, ModeDescriptionList, is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? 0 : 1 );
+    }
     g_MenuTextSkipLines = 0;
     {
-        const HWND field = GetDlgItem( parent, ID_CLASS_DESCRIPTION );
+        const HWND field = GetDlgItem( parent, ID_MODE_DESCRIPTION );
         ModeDescUpdateScroll( scrollDlg, field ? (TextWin*) GetWindowLongA( field, GWL_USERDATA ) : nullptr, g_MenuTextLineCount );
     }
-    
-    const HWND portraitWin = GetDlgItem( parent, ID_PLAYER_PORTRAIT );
-    struct tagRECT rect;
-    InvalidateRect( portraitWin, 0, 0 );
-    GetClientRect( portraitWin, &rect );
-    AdjustScrollRect( &rect, 0, rect.bottom * portrait.id );
-	SDlgSetBitmap( portraitWin, 0, "Static", -1, 1, portrait.pcx->data, &rect, portrait.pcx->size.cx, portrait.pcx->size.cy, -1 );
-	// (th4) Every paint of ID_PLAYER_PORTRAIT must report, including the sheets that
-	// have no true-colour strip: all five sites share ONE control, so a site that
-	// stays silent leaves the previous sheet on screen over its own art.
-	MenuPortrait_Set( portrait.pcx ? portrait.pcx->name : 0, portrait.id, portraitWin, portrait.pcx ? portrait.pcx->data : 0, portrait.pcx ? (int) portrait.pcx->size.cx : 0 );
 }
 
 //----- (th3) ---------------------------------------------------------------
@@ -587,6 +562,7 @@ int __stdcall DialogSelectGameMode( HWND hdlg, unsigned int Msg, WPARAM wParam, 
 				SDlgEndDialog( hdlg, lParam == 1 ? -1 : 0 );
                 return SDlgDefDialogProc_(hdlg, Msg, wParam, lParam);
             }
+            SelHero_ModeLayout( GetParent( hdlg ), true );   // (thmod)
             for( int i = 0; GameModeButtonList[i] != 0; ++i ){
                 int saveButtonId = GameModeButtonList[i];
                 HWND saveButton = GetDlgItem( hdlg, saveButtonId );
@@ -617,6 +593,7 @@ int __stdcall DialogSelectGameMode( HWND hdlg, unsigned int Msg, WPARAM wParam, 
             InitSelectionAndLoadPentagram( "ui_art\\focus16.pcx" );
             SDlgSetTimer( hdlg, 1, 55, 0 );
             InitScroll( hdlg, ID_DESC_SCROLL );                          // (th4) description scrollbar
+            HeroInfo_SilverScroll( hdlg, ID_DESC_SCROLL );               // (thmod) like the Select Hero panel one
             ShowWindow( GetDlgItem( hdlg, ID_DESC_SCROLL ), SW_HIDE );   // shown by the first draw if needed
             InitScroll( hdlg, ID_SCROLL );
             if( GetAvailableGameModes().size() <= 6 ){
@@ -634,6 +611,7 @@ int __stdcall DialogSelectGameMode( HWND hdlg, unsigned int Msg, WPARAM wParam, 
             DeleteElementListData( hdlg, GameModeButtonList );
             DeleteElementListData( hdlg, GameModeOkCancelList );
             DeleteElementListData( hdlg, GameModeTitleList );
+            SelHero_ModeLayout( GetParent( hdlg ), false );              // (thmod)
             WriteAndDrawDialogTitle( GetParent( hdlg ), 0 );
             break;
         }
