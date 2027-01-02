@@ -187,6 +187,7 @@
 #define ID_GAME_CHANGER_6               1229
 #define ID_GAME_CHANGER_7               1230
 #define ID_GAME_CHANGER_8               1231
+#define ID_MODE_DESCRIPTION             1232   // (thmod) tall description of the Select Game Mode screen (on SELHERO_DIALOG)
 #define ID_SELECT_DIF_1					1199
 #define ID_SELECT_DIF_2					1200
 #define ID_SELECT_DIF_3					1201

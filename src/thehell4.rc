@@ -720,17 +720,20 @@ STYLE DS_SETFONT | WS_POPUP | WS_VISIBLE
 EXSTYLE WS_EX_TRANSPARENT
 FONT 13, "Times New Roman", 700, 0, 0x1
 BEGIN
+// (thmod) the description is 30 units wider and the list as much narrower than on the other screens,
+// the frames are moved by SelHero_ModeLayout (Hell.cpp, WIDER = 75 px): change both together
 PUSHBUTTON      "Cancel",ID_CANCEL_BUTTON,196,180,48,15,BS_NOTIFY | WS_DISABLED | NOT WS_TABSTOP
-PUSHBUTTON      "",ID_GAME_MODE_1,106,106,128,11,BS_NOTIFY
-PUSHBUTTON      "",ID_GAME_MODE_2,106,118,128,11,BS_NOTIFY
-PUSHBUTTON      "",ID_GAME_MODE_3,106,130,128,11,BS_NOTIFY
-PUSHBUTTON      "",ID_GAME_MODE_4,106,142,128,11,BS_NOTIFY
-PUSHBUTTON      "",ID_GAME_MODE_5,106,154,128,11,BS_NOTIFY
-PUSHBUTTON      "",ID_GAME_MODE_6,106,166,128,11,BS_NOTIFY
-PUSHBUTTON      "OK",ID_OK_BUTTON,96,180,48,15,WS_DISABLED | NOT WS_TABSTOP
-CTEXT           "Select Game Mode",ID_CAPTION,106,89,128,14,WS_DISABLED
+PUSHBUTTON      "",ID_GAME_MODE_1,136,106,98,11,BS_NOTIFY
+PUSHBUTTON      "",ID_GAME_MODE_2,136,118,98,11,BS_NOTIFY
+PUSHBUTTON      "",ID_GAME_MODE_3,136,130,98,11,BS_NOTIFY
+PUSHBUTTON      "",ID_GAME_MODE_4,136,142,98,11,BS_NOTIFY
+PUSHBUTTON      "",ID_GAME_MODE_5,136,154,98,11,BS_NOTIFY
+PUSHBUTTON      "",ID_GAME_MODE_6,136,166,98,11,BS_NOTIFY
+PUSHBUTTON      "OK",ID_OK_BUTTON,128,180,44,15,WS_DISABLED | NOT WS_TABSTOP
+CTEXT           "Select Game Mode",ID_CAPTION,131,89,112,14,WS_DISABLED
 CONTROL         "",ID_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,234,103,10,78
-CONTROL         "",ID_DESC_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,85,130,10,62
+// (thmod) silver, full height of the left column, like the Select Hero panel one
+CONTROL         "",ID_DESC_SCROLL,"Static",SS_BLACKFRAME | WS_DISABLED,117,88,10,108
 END
 
 SELGAMECHANGER_LIST_DIALOG DIALOGEX 0, 0, 256, 203
@@ -829,6 +832,9 @@ BEGIN
     // drawn by HeroInfo_Draw in Hell.cpp; it replaces the Level/Strength/... label + value pairs
     LTEXT           "",ID_HERO_INFO,15,128,66,67,WS_DISABLED
     LTEXT           "",ID_CLASS_DESCRIPTION,14,130,68,62,WS_DISABLED
+    // (thmod) Select Game Mode: the whole left column, shown instead of the portrait and the field
+    // above only while that screen is open (SelHero_ModeLayout in Hell.cpp)
+    LTEXT           "",ID_MODE_DESCRIPTION,14,91,98,102,WS_DISABLED
     CONTROL         "",ID_PLAYER_PORTRAIT,"Static",SS_BLACKFRAME | WS_DISABLED,12,89,72,32
     CONTROL         "",ID_BACKGROUND,"Static",SS_BLACKFRAME | WS_DISABLED,0,0,256,65
     CTEXT           "Single Player Characters",ID_CAPTION,10,68,236,15,WS_DISABLED

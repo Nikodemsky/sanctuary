@@ -25,6 +25,21 @@ The script stops with a file and line number when it cannot read something, and 
 `%s` / `%i` codes differ from the English text. The game skips such rows and shows them in English,
 because a wrong code could crash it.
 
+## Line breaks and colours in game mode descriptions
+
+The descriptions in `Modes[]` (`src/GameModes.cpp`) and their translations can use:
+
+| Write | Result |
+|---|---|
+| `\n` | new line (`\n\n`: an empty line between paragraphs) |
+| `{g}` | gold text from here |
+| `{w}` | bright silver text from here |
+| `{/}` | back to the normal silver |
+
+For example `"Hard mode.\n\n{g}+20%{/} gold find"`. A colour holds until the next tag, also over line breaks.
+Chinese, Japanese, Korean, Arabic, Hindi, Russian, Ukrainian and Bulgarian have one menu colour: there the
+tags are left out of the text. Other descriptions (traits, game changers) do not know the tags.
+
 ## In the code
 
 - `src/LangPack.cpp` reads one `lang\<name>.dat` from the archive; `Localization.cpp` looks texts up there.
