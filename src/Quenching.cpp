@@ -457,20 +457,23 @@ void __fastcall Quench_MouseMove()
 //----- (th3) -------------------------------------------------------------
 void Quench_RetrieveAllItems()
 {
+    if( QuenchItem.ItemCode == IC_M1_NONE ) return;
+
     Item& cur = Players[CurrentPlayerIndex].ItemOnCursor;
-    bool retrievedAny = false;
-    if( QuenchItem.ItemCode != IC_M1_NONE ){
-		Item prevCur;
-        prevCur = cur;
-        cur = QuenchItem;
-        if( ! AutoPutCursorToInventoryOrDrop(false) ){
-            InvPutItem(CurrentPlayerIndex);
-        }
-        QuenchItem.ItemCode = IC_M1_NONE;
+    // (thmod) ITEM DUPLICATION FIX, same rule as in Craft_RetrieveAllItems: the cursor holds an item only
+    // if it has an item graphic. After an item is put into an empty inventory cell, ItemOnCursor still has
+    // its data (PutCursorItemToInv only resets the graphic); restoring it here made a second copy.
+    const bool cursorHasItem = Cur.GraphicsID >= CM_12_ITEMS_PICS_START;
+    const Item prevCur = cur;
+    cur = QuenchItem;
+    QuenchItem.ItemCode = IC_M1_NONE;
+    const bool placed = AutoPutCursorToInventoryOrDrop(false) || InvPutItem(CurrentPlayerIndex) != -1;
+    if( cursorHasItem ){
         cur = prevCur;
-        retrievedAny = true;
-    }
-    if( retrievedAny && cur.ItemCode != IC_M1_NONE ){
+    }else if( placed ){
+        cur.ItemCode = IC_M1_NONE;
+    } // else: no room in the inventory or on the ground, the item stays on the free cursor
+    if( cur.ItemCode != IC_M1_NONE ){
         SetCursorGraphics(cur.GraphicValue + CM_12_ITEMS_PICS_START);
         FixItemCursor(-1);
     }
