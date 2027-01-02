@@ -635,8 +635,10 @@ bool __fastcall GetMaxSizeForRoom(int floorTilesIndex, int starRow, int startCol
 	}
 
 	// (rt) determine the maximum possible room size
-	int minimumRowSize = (uint)rowSizesTable;
-	int minimumColSize = (uint)colSizesTable;
+	// (thmod) was the address of the tables, as a "very big number": above 2 GB it is negative and became the room size.
+	// No entry of the tables is bigger than maxSizeOfRooms, and the first ones are always read, so the rooms stay the same.
+	int minimumRowSize = maxSizeOfRooms;
+	int minimumColSize = maxSizeOfRooms;
 	for( int curSizeIndex = 0; curSizeIndex < maxSizeOfRooms; curSizeIndex++ ){
 		int curRowSize = rowSizesTable[curSizeIndex];
 		if( curRowSize < minSizeOfRooms ){
