@@ -199,6 +199,8 @@ void __fastcall AssignNewSpellToKey( int a1	);//	Panel
 void __fastcall AssignNewSpellToKeyExpanded( int key );//	Panel		
 void __fastcall SelectSpellByHotKey( int a1	);//	Panel		
 int __fastcall SelectSpellByHotKeyExpanded( int keyOffset );//	Panel		
+bool FontHasGlyph( const char* font, int letterID );//	Engine (thmod)
+char* LoadFontCel( const char* fileName );//	Engine (thmod)
 void __fastcall DrawLetter( int aSurfaceOffset, int letterID, char fontColor, bool outline = false	);//	Panel		
 void DrawLetterOutline( uchar* dst, char mask, int colorIndex );//	Panel (th) the small font's outline of one font pixel: black on its 4 neighbours (DrawLetter, Speeches.cpp DrawLetterInSpeech)
 void __fastcall InfoPanel_AddLine( const char *str, int centered, const char* str2 = 0	);//	Panel		

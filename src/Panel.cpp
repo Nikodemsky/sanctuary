@@ -791,7 +791,8 @@ void __fastcall DrawLetter(int surfaceOffset, int letterID, char fontColor, bool
 	// a stored pair is a base letter and the font holds forms. Without this guard the
 	// line below indexes FontSpriteSmall at a NEGATIVE offset and the game dies --
 	// which is exactly what pressing ESC in an Arabic game did.
-	if( letterID < 0 ) return;
+	// (thmod) The same for a letter past the end of the font (font pack missing or out of date).
+	if( !FontHasGlyph( FontSpriteSmall, letterID ) ) return;
 	const LetterStruct* letterPtr = (LetterStruct*)&FontSpriteSmall[4 * letterID];
 	uchar* dst = &WorkingSurface[surfaceOffset];
 	uchar* curPtr = (unsigned char*)&FontSpriteSmall[letterPtr->StartOffset];
@@ -1081,7 +1082,7 @@ void MayBeViewInit()
 	// ctrlpan\ ; we pick by language. English/Latin -> stock smaltext.cel.
 	// Russian -> smaltext_mod_01.cel (Cyrillic glyph CEL, frames 67..83 = Б..Я).
 	// See src/Localization_Cyrillic_NOTES.h. Add more scripts here as needed.
-	FontSpriteSmall = (char*)LoadFile(
+	FontSpriteSmall = LoadFontCel( // (thmod) was LoadFile
 		is(GameLanguage, LANG_RU, LANG_BG, LANG_UK) ? "CtrlPan\\smaltext_mod_01.cel" : "CtrlPan\\SmalText.CEL" );
 	Monster_Bar_Border = (char*)LoadFile("data\\monsterbar\\status_bar_border.CEL");
 	char* monsterBarTRNname[3] = { "base.trn", "blue.trn", "gray.trn" };
