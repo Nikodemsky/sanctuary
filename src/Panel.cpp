@@ -224,16 +224,8 @@ __forceinline void FormatedOutputRelicString(int currentSpellNumber, int help = 
 	Player& player = Players[CurrentPlayerIndex];
 
 	// Check if the current relic being displayed IS the Self-Repair Module
-	bool isSelfRepair = false;
-	if (player.gameChanger & BIT(GC_27_TERMINATOR)) {
-		for (int i = 0; i < player.InvItemCount; i++) {
-			Item& item = player.InventorySlots[i];
-			if (item.baseItemIndex == BI_2888_SELF_REPAIR_MODULE && item.SpellIndex == currentSpellNumber) {
-				isSelfRepair = true;
-				break;
-			}
-		}
-	}
+	bool isSelfRepair = (player.gameChanger & BIT(GC_27_TERMINATOR)) && currentSpellNumber == PS_2_HEALING
+		&& IsSelfRepairModuleNextHealingRelic(player); // (thmod) the item that the cast will use up, the belt too
 
 	if (help) {
 		sprintf(InfoPanelBuffer, isSelfRepair ? L("Self-Repair Module") : RelixToScrolls ? L("Scroll of %s") : L("Relict of %s"), getSpellName(currentSpellNumber));

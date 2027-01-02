@@ -2266,33 +2266,57 @@ int __fastcall SyncPutItem( uint playerIndex, int row, int col, LastItemInfo inf
 }
 
 //----- (thmod) -----------------------------------------------------------
-// Would casting Healing from a relic use up a Self-Repair Module? Same search order and
-// conditions as MinusRelictFromInventoryOrBelt below: inventory first, then belt.
+// Can this item pay for Healing cast from a relic (same conditions as in MinusRelictFromInventoryOrBelt below)?
+static bool IsUsableHealingRelic(const Player& player, const Item& item)
+{
+	return item.ItemCode != IC_M1_NONE
+		&& is(item.MagicCode, MC_21_RELIC_NEED_NO_TARGET, MC_22_RELIC_NEED_TARGET)
+		&& item.SpellIndex == PS_2_HEALING
+		&& player.CurMagic >= item.RequiredMagic
+		&& player.CurStrength >= item.RequiredStrength
+		&& player.CurDexterity >= item.RequiredDexterity;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// The item that Healing cast from a relic will use up: inventory first, then belt.
+// Terminator: a Self-Repair Module from anywhere goes before a Relict of Healing.
+// Returns the index in the inventory or on the belt (isBelt), -1 if there is none.
+static int FindHealingRelicToUse(const Player& player, bool& isBelt)
+{
+	const bool modulesFirst = player.gameChanger & BIT(GC_27_TERMINATOR);
+	for( int modulesOnly = modulesFirst; modulesOnly >= 0; --modulesOnly ){
+		auto fits = [&](const Item& item){
+			return IsUsableHealingRelic(player, item) && (!modulesOnly || item.baseItemIndex == BI_2888_SELF_REPAIR_MODULE);
+		};
+		isBelt = false;
+		for( int i = 0; i < player.InvItemCount; i++ ) if( fits(player.InventorySlots[i]) ) return i;
+		isBelt = true;
+		for( int i = 0; i < IS_8_Belt_Count; i++ ) if( fits(player.BeltInventory[i]) ) return i;
+	}
+	return -1;
+}
+
+//----- (thmod) -----------------------------------------------------------
+// Would casting Healing from a relic use up a Self-Repair Module?
 bool IsSelfRepairModuleNextHealingRelic(const Player& player)
 {
-	auto fits = [&player](const Item& item){
-		return item.ItemCode != IC_M1_NONE
-			&& is(item.MagicCode, MC_21_RELIC_NEED_NO_TARGET, MC_22_RELIC_NEED_TARGET)
-			&& item.SpellIndex == PS_2_HEALING
-			&& player.CurMagic >= item.RequiredMagic
-			&& player.CurStrength >= item.RequiredStrength
-			&& player.CurDexterity >= item.RequiredDexterity;
-	};
-	for( int i = 0; i < player.InvItemCount; i++ ){
-		const Item& item = player.InventorySlots[i];
-		if( fits(item) ) return item.baseItemIndex == BI_2888_SELF_REPAIR_MODULE;
-	}
-	for( int i = 0; i < IS_8_Belt_Count; i++ ){
-		const Item& item = player.BeltInventory[i];
-		if( fits(item) ) return item.baseItemIndex == BI_2888_SELF_REPAIR_MODULE;
-	}
-	return false;
+	bool isBelt;
+	const int i = FindHealingRelicToUse(player, isBelt);
+	return i != -1 && (isBelt ? player.BeltInventory[i] : player.InventorySlots[i]).baseItemIndex == BI_2888_SELF_REPAIR_MODULE;
 }
 
 //----- (00422B23) --------------------------------------------------------
 bool __fastcall MinusRelictFromInventoryOrBelt(int playerIndex)
 {
 	Player& player = Players[playerIndex];
+	if( player.spellIndex == PS_2_HEALING ){ // (thmod) Terminator: Self-Repair Module before Relict of Healing
+		bool isBelt;
+		const int i = FindHealingRelicToUse(player, isBelt);
+		if( i == -1 ) return false;
+		if( isBelt ) ClearBeltSlot(playerIndex, i); else ClearInventorySlot(playerIndex, i);
+		UpdateRelictsState(player);
+		return true;
+	}
 	// (rt) Look for the relic in the inventory
 	for( int i = 0; i < Players[playerIndex].InvItemCount; i++){
 		Item& item = player.InventorySlots[i];
