@@ -18,6 +18,10 @@ If you want to play in your native language (meaning one, that Diablo was actual
 
 Usually, you don't need to download whole `.7z` package again, just grab the latest .exe file from the releases (or direct URL) and assets package (Sanctuary.mpq), if needed and you're good to go.
 
+Each release will be deployed with full package and update files respectively.
+
+Config.ini updates itself with introduction of new options, so there's no need to edit it manually.
+
 In future, there will be an auto-updater, to make the process even less painful (meaning, the assets for .mpq will be downloaded independently and the auto-updater will repack the whole package) this means ~50MB of downloads instead of 1GB+.
 
 ## Features
@@ -136,6 +140,14 @@ Info formatting:
 - monsters left (only if monster count is enabled)
 - items on ground (either total/detailed, depending on the config option)
 
+16. **Revamped difficulty selection menu**
+
+- Description box is wider/higher and has adjusted scrollbar
+- Changed wording in some cases
+- Added visible modifiers
+
+![Difficulty menu](/github-repo-assets/img/diff-menu.png)
+
 ### Mechanics:
 
 01. **New GC for Hydramancer - Inquisitor's favour**, converts Acid element to holy one for hydras;
@@ -224,6 +236,20 @@ Shows small previews of the area.
 * Available through "Ambidextrous" perk
 * Uses custom sprites
 
+### Balance
+
+01. **Sigils now can be dropped from bosses**
+02. **Adjusted sigil drop chances for each of difficulty modes** (it's rather small, but noticable buff - biggest change was made for Hard mode)
+03. **Added Gold find modifiers to each of the difficulty modes**
+04. **Adjusted magic find modifiers for Hard/Hardcore**
+05. **Adjusted drop chances for gems per each of the difficulty modes**
+06. **Adjusted socket rolls chances per each of the difficulty modes**
+07. **Adjusted elixirs drop chances per each of the difficulty modes**
+08. **Added gem drop modifiers for Hard/Hardcode**
+09. **Added socket chance roll modifiers for Hard/Hardcode**
+10. **Added elixir drop chance modifiers per each of the difficulty modes (purgatory and above)**
+11. **Added DLVL modifier for experience: `4% + (DLVL x CLVL / 10)% + 10% per difficulty above Horror, up to +125%`**
+
 _________________
 
 ### TO DO's
@@ -238,13 +264,14 @@ _________________
 - [ ] Further optimizations on native TH assets package (meaning mostly duplicates removal at this point)
 - [ ] Blender export template for easy batching of spritesheets
 - [ ] Share source models/anims for easy edits
-- [ ] Replace original TH music with something else, presumably something on licence that allows sharing
+- [ ] Replace TH music with something else, presumably something on licence that allows sharing
 - [ ] Replace terminator music with something else
 - [ ] Readjust minions moving behaviour (probably same-ish implementation, as in Godroll)
 - [ ] Buff effects should last between areas
 - [ ] Buyback (either native TH4 implementation, or custom-made)
 - [ ] Allow casting in cleared areas (Town Portal, Teleport, Telekinesis, Phasing and Warp), idea taken from Godroll
 - [ ] Prevent of wasting charges on relicts before actual usage, idea taken from [Gorvex in TH4 discord](https://discord.com/channels/1261720897975357460/1290074250853748779/1582724687912509441)
+- [ ] Replace some of the bosses sprites (for example Andariel) or Corrupt Order with custom-made sprites
 
 ## Under Consideration
 
@@ -288,6 +315,7 @@ and more.
 - [ ] More custom sprites for characters
 - [ ] Auto-updater (probably Windows only, maybe with some kind of compability layer for Linux)
 - [ ] Change the engine to actually draw interface and fonts, instead of upscaling static images for every single thing
+- [ ] That's rather BIG "if", but if it became somehow achievable through AI tools or other means, I would like to produce actual high-res assets for the game, at this point is pretty much out of the question because of the really low res native assets and lack of reference images for medium/heavy armour variants for vanilla characters (if by any chance you have access to those, and I mean "no-AI-upscaled" images, but rather some old photos from gaming magazines or something shared by original Diablo creators - for example 3D renders, then please contact me, if possible)
 
 ## Finished
 
@@ -320,7 +348,7 @@ _________________
 
 * Possible issues on Cosmic desktop Enviroment (linux); might be fixed later, for now use "Emulate desktop" option for your compability layer of choosing (be it Proton or Wine)
 * Some of the bugs, that was left in TH4 v.774+ might be still in here; those will be either fixed later with the new source or plucked by hand
-* There might be some issues with languages other than english - there's a lot of new texts, that might not be covered in non-standard language of your choosing - if you find any, please report those as issues tagged appropriately
+* There might be some issues with languages other than english
 
 _________________
 
@@ -344,7 +372,7 @@ Sure. Not saying, it WILL be implemented, but I happily consider anything put as
 <details>
 <summary>Progression feels different, than in vanilla TH4 - is that normal?</summary>
 
-Yes, by design. As player, I operate on different principle - fully developed character shouldn't take year+ to grind in my opinion; progression shouldn't be crippled by sudden difficulty spike, but rather through new content to finish, that you would actually like to repeat/farm.
+Yes, by design. As player, I operate on different principle - fully developed character shouldn't take year+ to grind; progression shouldn't be crippled by sudden difficulty spike, but rather through new content to finish, that you would actually like to repeat/farm.
 
 The hard grind is starting way too fast in The Hell 4 and in my opinion it correlates with early character abandonment and in many cases - loosing interest in the game itself.
 
@@ -360,7 +388,7 @@ Those have been removed in v0.10 and <ins>will not be comming back</ins>.
 </details>
 
 <details>
-<summary>Do you plan on adding FPS mode from The Hell 4?</summary>
+<summary>Do you plan on adding Extra modes (FPS, Monster Clickers, Dungeon Defence, Frozen Hell) from The Hell 4?</summary>
 
 No.
 
