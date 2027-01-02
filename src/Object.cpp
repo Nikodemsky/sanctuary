@@ -5953,7 +5953,7 @@ void __fastcall ActivateWeaponRack( int playerIndex, int objectIndex, int isCurr
 			}
 		}
 		else if (player.fullClassId == PFC_GUARDIAN) {
-			if (HasTrait(playerIndex, TraitId::Pistoleer)) {
+			if (HasTrait(CurrentPlayerIndex, TraitId::Pistoleer)) { // (thmod) like all of this function: the player on this computer, not the one who opened the rack
 				if (/*MaxCountOfPlayersInGame == 1 && */player.gameChanger & BIT(GC_27_TERMINATOR)) {
 					itemCode = IC_23_PISTOL; flag |= IF_TERMINATOR_GUNS;
 				}
