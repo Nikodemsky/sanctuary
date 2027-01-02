@@ -1597,133 +1597,81 @@ static void Frost_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 	if( sb ){ sb->Apply(); }	// kept for the next frame (FrostStateBlock)
 }
 
-// (th4) RETRO MODES (config RetroMode 0 = off, 1..19; RetroPixel 0 = the mode's own pixel size,
-// 1..8 = forced). The WHOLE screen -- world, panels, text, cursor -- redrawn in the look of an old
-// machine. Purely local, nothing synced. Called from PostFxPresent after the mist / rain / glow /
-// frost passes and before the PostFx.hlsl pass, so CRT, film grain and the rest lay ON TOP of the
+// (th4) RETRO MODES (config RetroMode 0 = off, else the id of a RetroModes[] row; RetroPixel 0 = the
+// mode's own pixel size, 1..8 = forced). The WHOLE screen -- world, panels, text, cursor -- redrawn in the
+// look of an old machine. Purely local, nothing synced. Called from PostFxPresent after the mist / rain /
+// glow / frost passes and before the PostFx.hlsl pass, so CRT, film grain and the rest lay ON TOP of the
 // retro image (RetroMode 9 + CRT = a green-screen terminal). In game only (gbRunGame); the meta
 // menus are not touched. Surface mode (DrawMode 0) has no shaders and no retro modes.
 // Two passes per frame:
-//   1. Retro.hlsl (colour families) or RetroCell.hlsl (ZX / ASCII / Teletext; the same body, split
-//      only for the ps_3_0 slot limit): the window-size frame copy (PostTex) -> RetroTex at LOW
-//      resolution, one texel per retro pixel = B x B game pixels.
+//   1. Retro.hlsl: the window-size frame copy (PostTex) -> RetroTex at LOW resolution, one texel per
+//      retro pixel = B x B game pixels.
 //   2. RetroUp.hlsl: RetroTex -> back buffer, "sharp bilinear" (crisp blocks, one blended seam).
 // EVERY mode's numbers are in RetroModes[] below -- palette, family (kind), default block size,
-// dither, gamma lift / gain (Diablo is dark: without the lift a 4-colour mode is mostly its
-// darkest entry), PAL dither spread, halftone cell. The shader header (Retro.hlsl) explains the
-// families. To add a mode: append a row here (RetroMode N = row N), then extend the RetroMode
-// description in Config.cpp. RETRO_MODES follows the table. Row 19, VHS (kind 8), is not a palette look: it
-// has its own one-pass shader (Vhs.hlsl, Vhs_Present below) and Retro_Present hands it over.
-// KNOWN-GOOD CHECK: RetroMode 13 (pixelate) must show the normal picture in 4x4 blocks with the
-// UI included; RetroMode 1 must show only four greens. If nothing changes at all, a shader failed
-// to create (check the fxc output for Retro.hlsl / RetroCell.hlsl / RetroUp.hlsl).
+// dither, gamma lift (Diablo is dark), PAL dither spread. The shader header (Retro.hlsl) explains the
+// families. The unreadable looks of TH4 (Game Boy, CGA, C64, ZX Spectrum, ASCII ...) were removed; the others
+// keep their TH4 ids, so an old config.ini still means the same and a removed id is simply off. To add a
+// mode: add a row with a new id, then extend the RetroMode texts in Config.cpp, ConfigTemplate.cpp and
+// OptionsMenu.cpp. VHS (kind 3) is not a palette look: it has its own one-pass shader (Vhs.hlsl,
+// Vhs_Present below) and Retro_Present hands it over.
+// KNOWN-GOOD CHECK: RetroMode 9 must show the whole screen, UI included, in shades of green. If nothing
+// changes at all, a shader failed to create (check the fxc output for Retro.hlsl / RetroUp.hlsl).
 // Resources are per device (slot 0 = D3dDevice, 1 = SecDevice), released in SharpScale_Release.
 #include "Retro.h"
-#include "RetroCell.h"
 #include "RetroUp.h"
 static IDirect3DPixelShader9* RetroPS[2] = { 0, 0 };
-static IDirect3DPixelShader9* RetroCellPS[2] = { 0, 0 };
 static IDirect3DPixelShader9* RetroUpPS[2] = { 0, 0 };
 static IDirect3DPixelShader9* VhsPS[2] = { 0, 0 };		// (th4) RetroMode 19, VHS TAPE (Vhs_Present)
 static LPDIRECT3DTEXTURE9 RetroTex[2] = { 0, 0 };		// low-res image, default pool render target
 static int RetroTexW[2], RetroTexH[2];
 static LPDIRECT3DTEXTURE9 RetroPalTex[2] = { 0, 0 };	// 64 x 1 palette of the current mode, managed
-static LPDIRECT3DTEXTURE9 RetroGlyphTex[2] = { 0, 0 };	// 80 x 8 ASCII glyphs, managed
 static const void* RetroPalFor[2] = { 0, 0 };			// which mode's palette RetroPalTex holds
 
 // palettes, 0xRRGGBB, dark -> bright for the RAMP family
-static const uint RetroPalGB[] = { 0x0F380F, 0x306230, 0x8BAC0F, 0x9BBC0F };
-static const uint RetroPalGBP[] = { 0x1E1E1E, 0x5A5A5A, 0x9C9C9C, 0xD6D6CE };
-static const uint RetroPalVB[] = { 0x000000, 0xB00000, 0xFF2A2A };
-static const uint RetroPalCGA[] = { 0x000000, 0x55FFFF, 0xFF55FF, 0xFFFFFF };	// mode 4, palette 1, high intensity
-static const uint RetroPalEGA[] = { 0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xAA5500, 0xAAAAAA,
-	0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF };
-static const uint RetroPalC64[] = { 0x000000, 0xFFFFFF, 0x68372B, 0x70A4B2, 0x6F3D86, 0x588D43, 0x352879, 0xB8C76F,
-	0x6F4F25, 0x433900, 0x9A6759, 0x444444, 0x6C6C6C, 0x9AD284, 0x6C5EB5, 0x959595 };	// "Pepto"
-static const uint RetroPalNES[] = { 0x000000,
-	0x7C7C7C, 0x0000FC, 0x0000BC, 0x4428BC, 0x940084, 0xA80020, 0xA81000, 0x881400, 0x503000, 0x007800, 0x006800, 0x005800, 0x004058,
-	0xBCBCBC, 0x0078F8, 0x0058F8, 0x6844FC, 0xD800CC, 0xE40058, 0xF83800, 0xE45C10, 0xAC7C00, 0x00B800, 0x00A800, 0x00A844, 0x008888,
-	0xF8F8F8, 0x3CBCFC, 0x6888FC, 0x9878F8, 0xF878F8, 0xF85898, 0xF87858, 0xFCA044, 0xF8B800, 0xB8F818, 0x58D854, 0x58F898, 0x00E8D8, 0x787878,
-	0xFCFCFC, 0xA4E4FC, 0xB8B8F8, 0xD8B8F8, 0xF8B8F8, 0xF8A4C0, 0xF0D0B0, 0xFCE0A8, 0xF8D878, 0xD8F878, 0xB8F8B8, 0xB8F8D8, 0x00FCFC, 0xF8D8F8 };
 static const uint RetroPalAmber[] = { 0x000000, 0x5A2A00, 0xC07000, 0xFFB000, 0xFFE0A0 };
 static const uint RetroPalGreen[] = { 0x000000, 0x0A3A12, 0x1E9A3A, 0x33FF66, 0xC0FFC8 };
 static const uint RetroPalSepia[] = { 0x1A120A, 0x5C4127, 0xA88A63, 0xE8D6B0, 0xFFF6E0 };
-static const uint RetroPalMono[] = { 0x000000, 0xFFFFFF };
 static const uint RetroPalPC98[] = { 0x000000, 0x221111, 0x442222, 0x663322, 0x884433, 0xAA6644, 0xCC9966, 0xFFDDAA,
 	0x112244, 0x224466, 0x336688, 0x6699BB, 0x660000, 0xBB2200, 0x557733, 0xEEEEEE };	// a dark-fantasy 16 of 4096
-// ZX: entries 0..7 normal, 8..15 BRIGHT -- the shader relies on this split (ink and paper share one half)
-static const uint RetroPalZX[] = { 0x000000, 0x0000D7, 0xD70000, 0xD700D7, 0x00D700, 0x00D7D7, 0xD7D700, 0xD7D7D7,
-	0x000000, 0x0000FF, 0xFF0000, 0xFF00FF, 0x00FF00, 0x00FFFF, 0xFFFF00, 0xFFFFFF };
-// Teletext: entry 0 black, 1..7 the foreground colours (the shader searches 1..7)
-static const uint RetroPalTTX[] = { 0x000000, 0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF, 0xFF00FF, 0x00FFFF, 0xFFFFFF };
 
-// ASCII glyphs, 8x8, bit 7 = left; ordered by ink coverage (Retro.hlsl picks glyph = brightness * 10)
-static const uchar RetroGlyphs[10][8] = {
-	{ 0, 0, 0, 0, 0, 0, 0, 0 },						// ' '
-	{ 0, 0, 0, 0, 0, 0x18, 0x18, 0 },				// '.'
-	{ 0, 0, 0, 0x7E, 0, 0, 0, 0 },					// '-'
-	{ 0, 0x18, 0x18, 0, 0, 0x18, 0x18, 0 },			// ':'
-	{ 0, 0, 0x7E, 0, 0x7E, 0, 0, 0 },				// '='
-	{ 0, 0x18, 0x18, 0x7E, 0x18, 0x18, 0, 0 },		// '+'
-	{ 0, 0xC6, 0xCC, 0x18, 0x30, 0x66, 0xC6, 0 },	// '%'
-	{ 0, 0x66, 0x3C, 0xFF, 0x3C, 0x66, 0, 0 },		// '*'
-	{ 0x6C, 0x6C, 0xFE, 0x6C, 0xFE, 0x6C, 0x6C, 0 },	// '#'
-	{ 0x7C, 0xC6, 0xDE, 0xDE, 0xDE, 0xC0, 0x78, 0 },	// '@'
-};
-
-// kind: 0 RAMP, 1 PAL, 2 PIX, 3 QUANT, 4 HALF, 5 ZX, 6 ASCII, 7 TTX (Retro.hlsl header), 8 VHS (Vhs.hlsl --
-// its own pass, Vhs_Present; the other numbers of its row are unused);
-// block: default retro pixel size in game px; dither: 0 none / smooth, 1 Bayer 8x8, 2 Bayer 4x4, 3 noise;
+// id: the RetroMode value in config.ini (TH4 numbering, with gaps);
+// kind: 0 RAMP, 1 PAL, 2 QUANT (Retro.hlsl header), 3 VHS (Vhs.hlsl -- its own pass, Vhs_Present; the other
+// numbers of its row are unused);
+// block: default retro pixel size in game px; dither (PAL, QUANT): 1 Bayer 8x8, 2 Bayer 4x4;
 // palN: palette entries (QUANT: levels per channel)
-struct RetroModeDef { const char* name; int kind, block, dither; float gamma, gain, spread, cell; int palN; const uint* pal; };
+struct RetroModeDef { int id; const char* name; int kind, block, dither; float gamma, spread; int palN; const uint* pal; };
 #define RETRO_PAL( a ) (int)( sizeof( a ) / sizeof( a[0] ) ), a
 static const RetroModeDef RetroModes[] = {
-	{ "Game Boy",            0, 3, 1, 0.60f, 1.0f, 0.00f, 0, RETRO_PAL( RetroPalGB ) },	// 1
-	{ "Game Boy Pocket",     0, 3, 1, 0.60f, 1.0f, 0.00f, 0, RETRO_PAL( RetroPalGBP ) },	// 2
-	{ "Virtual Boy",         0, 2, 0, 0.70f, 1.0f, 0.00f, 0, RETRO_PAL( RetroPalVB ) },	// 3
-	{ "CGA",                 1, 3, 0, 0.50f, 1.3f, 0.00f, 0, RETRO_PAL( RetroPalCGA ) },	// 4
-	{ "EGA",                 1, 2, 0, 0.55f, 1.25f, 0.00f, 0, RETRO_PAL( RetroPalEGA ) },	// 5
-	{ "C64",                 1, 3, 0, 0.55f, 1.25f, 0.00f, 0, RETRO_PAL( RetroPalC64 ) },	// 6
-	{ "NES",                 1, 3, 0, 0.55f, 1.25f, 0.00f, 0, RETRO_PAL( RetroPalNES ) },	// 7
-	{ "amber monitor",       0, 1, 0, 0.70f, 1.0f, 0.00f, 0, RETRO_PAL( RetroPalAmber ) },	// 8
-	{ "green monitor",       0, 1, 0, 0.70f, 1.0f, 0.00f, 0, RETRO_PAL( RetroPalGreen ) },	// 9
-	{ "sepia",               0, 1, 0, 0.85f, 1.0f, 0.00f, 0, RETRO_PAL( RetroPalSepia ) },	// 10
-	{ "1-bit Mac",           0, 2, 3, 0.60f, 1.0f, 0.00f, 0, RETRO_PAL( RetroPalMono ) },	// 11
-	{ "newspaper halftone",  4, 1, 0, 0.50f, 1.3f, 0.00f, 6, 0, 0 },						// 12
-	{ "pixelate",            2, 4, 0, 1.00f, 1.0f, 0.00f, 0, 0, 0 },						// 13
-	{ "PS1",                 3, 2, 2, 1.00f, 1.0f, 0.00f, 0, 32, 0 },						// 14 (32 levels = 15-bit colour)
-	{ "PC-98",               1, 1, 1, 0.80f, 1.0f, 0.22f, 0, RETRO_PAL( RetroPalPC98 ) },	// 15
-	{ "ZX Spectrum",         5, 2, 1, 0.55f, 1.3f, 0.00f, 0, RETRO_PAL( RetroPalZX ) },	// 16
-	{ "ASCII",               6, 1, 0, 0.60f, 1.2f, 0.00f, 0, 0, 0 },						// 17
-	{ "Teletext",            7, 4, 0, 0.60f, 1.2f, 0.00f, 0, RETRO_PAL( RetroPalTTX ) },	// 18
-	{ "VHS tape",            8, 1, 0, 1.00f, 1.0f, 0.00f, 0, 0, 0 },						// 19 (Vhs_Present; not in Classic)
+	{  8, "amber monitor", 0, 1, 0, 0.70f, 0.00f, RETRO_PAL( RetroPalAmber ) },
+	{  9, "green monitor", 0, 1, 0, 0.70f, 0.00f, RETRO_PAL( RetroPalGreen ) },
+	{ 10, "sepia",         0, 1, 0, 0.85f, 0.00f, RETRO_PAL( RetroPalSepia ) },
+	{ 14, "PS1",           2, 2, 2, 1.00f, 0.00f, 32, 0 },						// 32 levels = 15-bit colour
+	{ 15, "PC-98",         1, 1, 1, 0.80f, 0.22f, RETRO_PAL( RetroPalPC98 ) },
+	{ 19, "VHS tape",      3, 1, 0, 1.00f, 0.00f, 0, 0 },						// Vhs_Present; not in Classic
 };
 #undef RETRO_PAL
-static const int RETRO_MODES = (int)( sizeof( RetroModes ) / sizeof( RetroModes[0] ) );
+
+// row of the chosen mode, 0 = off or an id that does not exist (any more)
+static const RetroModeDef* Retro_Current()
+{
+	for( const RetroModeDef& m : RetroModes ) if( m.id == RetroMode ) return &m;
+	return 0;
+}
 
 static void Retro_Release( int slot )
 {
-	IDirect3DPixelShader9** ps[] = { &RetroPS[slot], &RetroCellPS[slot], &RetroUpPS[slot], &VhsPS[slot] };
+	IDirect3DPixelShader9** ps[] = { &RetroPS[slot], &RetroUpPS[slot], &VhsPS[slot] };
 	for( auto p : ps ) if( *p ){ (*p)->Release(); *p = 0; }
-	LPDIRECT3DTEXTURE9* tx[] = { &RetroTex[slot], &RetroPalTex[slot], &RetroGlyphTex[slot] };
+	LPDIRECT3DTEXTURE9* tx[] = { &RetroTex[slot], &RetroPalTex[slot] };
 	for( auto t : tx ) if( *t ){ (*t)->Release(); *t = 0; }
 	RetroTexW[slot] = RetroTexH[slot] = 0;
 	RetroPalFor[slot] = 0;
 }
 
-// palette of mode m in RetroPalTex (refilled when the mode changes) + the glyph texture
-static bool Retro_EnsureLookups( LPDIRECT3DDEVICE9 dev, int slot, const RetroModeDef& m )
+// palette of mode m in RetroPalTex (refilled when the mode changes)
+static bool Retro_EnsurePalette( LPDIRECT3DDEVICE9 dev, int slot, const RetroModeDef& m )
 {
 	D3DLOCKED_RECT lr;
-	if( !RetroGlyphTex[slot] ){
-		if( D3D_OK != dev->CreateTexture( 80, 8, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &RetroGlyphTex[slot], 0 ) ){ RetroGlyphTex[slot] = 0; return false; }
-		if( D3D_OK != RetroGlyphTex[slot]->LockRect( 0, &lr, 0, 0 ) ){ RetroGlyphTex[slot]->Release(); RetroGlyphTex[slot] = 0; return false; }
-		for( int y = 0; y < 8; ++y ){
-			uint* row = (uint*)( (uchar*)lr.pBits + y * lr.Pitch );
-			for( int x = 0; x < 80; ++x ) row[x] = ( RetroGlyphs[ x / 8 ][ y ] & ( 0x80 >> ( x % 8 ) ) ) ? 0xFFFFFFFF : 0xFF000000;
-		}
-		RetroGlyphTex[slot]->UnlockRect( 0 );
-	}
 	if( !RetroPalTex[slot] ){
 		if( D3D_OK != dev->CreateTexture( 64, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &RetroPalTex[slot], 0 ) ){ RetroPalTex[slot] = 0; return false; }
 		RetroPalFor[slot] = 0;
@@ -1738,7 +1686,7 @@ static bool Retro_EnsureLookups( LPDIRECT3DDEVICE9 dev, int slot, const RetroMod
 	return true;
 }
 
-// (th4) VHS TAPE -- RetroMode 19 (the "VHS tape" row of RetroModes[], kind 8). Not a palette look like the
+// (th4) VHS TAPE -- RetroMode 19 (the "VHS tape" row of RetroModes[], kind 3). Not a palette look like the
 // other rows, so Retro_Present hands it to this pass instead of its two: Vhs.hlsl redraws the window-size frame
 // copy as a worn tape on an old VCR (its header lists what it imitates and how). RetroPixel does not apply.
 // Never in Classic (Mordor: Classic keeps the original look). Purely local, nothing synced.
@@ -1816,12 +1764,11 @@ static void Vhs_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int slot
 // dst = back buffer (window size)
 static void Retro_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int slot )
 {
-	if( RetroMode <= 0 || RetroMode > RETRO_MODES || !gbRunGame ) return;
-	const RetroModeDef& m = RetroModes[ RetroMode - 1 ];
-	if( m.kind == 8 ){ Vhs_Present( dev, dst, slot ); return; }	// (th4) VHS tape: its own pass (above)
-	const bool cell = m.kind >= 5;
-	IDirect3DPixelShader9*& ps = cell ? RetroCellPS[slot] : RetroPS[slot];
-	if( !ps && D3D_OK != dev->CreatePixelShader( (DWORD*)( cell ? g_ps30_main_retrocell : g_ps30_main_retro ), &ps ) ){ ps = 0; return; }
+	const RetroModeDef* const mode = Retro_Current();
+	if( !mode || !gbRunGame ) return;
+	const RetroModeDef& m = *mode;
+	if( m.kind == 3 ){ Vhs_Present( dev, dst, slot ); return; }	// (th4) VHS tape: its own pass (above)
+	if( !RetroPS[slot] && D3D_OK != dev->CreatePixelShader( (DWORD*)g_ps30_main_retro, &RetroPS[slot] ) ){ RetroPS[slot] = 0; return; }
 	if( !RetroUpPS[slot] && D3D_OK != dev->CreatePixelShader( (DWORD*)g_ps30_main_retroup, &RetroUpPS[slot] ) ){ RetroUpPS[slot] = 0; return; }
 	D3DSURFACE_DESC dd;
 	if( D3D_OK != dst->GetDesc( &dd ) ) return;
@@ -1831,7 +1778,7 @@ static void Retro_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 	const int lw = ( ScreenWidth + b - 1 ) / b, lh = ( ScreenHeight + b - 1 ) / b;
 	if( !Fsr_EnsureTex( dev, PostTex[slot], PostTexW[slot], PostTexH[slot], w, h, D3DFMT_X8R8G8B8 ) ) return;
 	if( !Fsr_EnsureTex( dev, RetroTex[slot], RetroTexW[slot], RetroTexH[slot], lw, lh, D3DFMT_X8R8G8B8 ) ) return;
-	if( !Retro_EnsureLookups( dev, slot, m ) ) return;
+	if( !Retro_EnsurePalette( dev, slot, m ) ) return;
 	LPDIRECT3DSURFACE9 copySurf = 0, lowSurf = 0;
 	if( D3D_OK != PostTex[slot]->GetSurfaceLevel( 0, &copySurf ) ) return;
 	const bool ok = D3D_OK == dev->StretchRect( dst, 0, copySurf, 0, D3DTEXF_NONE );
@@ -1843,8 +1790,8 @@ static void Retro_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 	dev->SetRenderState( D3DRS_ZENABLE, FALSE );
 	dev->SetRenderState( D3DRS_CULLMODE, D3DCULL_NONE );
 	dev->SetRenderState( D3DRS_SRGBWRITEENABLE, FALSE );
-	for( int st = 0; st < 3; ++st ){
-		// s0 frame copy: linear (game px -> window px is fractional); s1 palette, s2 glyphs: exact texels
+	for( int st = 0; st < 2; ++st ){
+		// s0 frame copy: linear (game px -> window px is fractional); s1 palette: exact texels
 		const DWORD f = st == 0 ? D3DTEXF_LINEAR : D3DTEXF_POINT;
 		dev->SetSamplerState( st, D3DSAMP_MINFILTER, f );
 		dev->SetSamplerState( st, D3DSAMP_MAGFILTER, f );
@@ -1853,20 +1800,19 @@ static void Retro_Present( LPDIRECT3DDEVICE9 dev, LPDIRECT3DSURFACE9 dst, int sl
 		dev->SetSamplerState( st, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );
 		dev->SetSamplerState( st, D3DSAMP_SRGBTEXTURE, FALSE );
 	}
-	// pass 1: frame copy -> low-res retro image (Retro.hlsl / RetroCell.hlsl constants c0..c2)
+	// pass 1: frame copy -> low-res retro image (Retro.hlsl constants c0..c2)
 	const float c[3][4] = {
 		{ (float)lw, (float)lh, (float)b, (float)m.kind },
 		{ 1.0f / ScreenWidth, 1.0f / ScreenHeight, m.gamma, (float)m.dither },
-		{ (float)m.palN, m.spread, m.cell, m.gain },
+		{ (float)m.palN, m.spread, 0, 0 },
 	};
 	dev->SetRenderTarget( 0, lowSurf );
-	dev->SetPixelShader( ps );
+	dev->SetPixelShader( RetroPS[slot] );
 	dev->SetPixelShaderConstantF( 0, &c[0][0], 3 );
 	dev->SetTexture( 0, PostTex[slot] );
 	dev->SetTexture( 1, RetroPalTex[slot] );
-	dev->SetTexture( 2, RetroGlyphTex[slot] );
 	Fsr_Quad( dev, lw, lh );
-	dev->SetTexture( 1, 0 ); dev->SetTexture( 2, 0 );
+	dev->SetTexture( 1, 0 );
 	// pass 2: low-res image -> window, sharp bilinear (RetroUp.hlsl constants c0..c1)
 	const float u[2][4] = {
 		{ (float)lw, (float)lh, (float)ScreenWidth / b, (float)ScreenHeight / b },

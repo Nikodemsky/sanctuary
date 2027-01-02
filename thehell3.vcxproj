@@ -541,14 +541,6 @@
       <ObjectFileOutput>
       </ObjectFileOutput>
     </FxCompile>
-    <FxCompile Include="src\RetroCell.hlsl">
-      <ShaderType>Pixel</ShaderType>
-      <EntryPointName>main_retrocell</EntryPointName>
-      <ShaderModel>3.0</ShaderModel>
-      <HeaderFileOutput>$(ProjectDir)\src\RetroCell.h</HeaderFileOutput>
-      <ObjectFileOutput>
-      </ObjectFileOutput>
-    </FxCompile>
     <FxCompile Include="src\RetroUp.hlsl">
       <ShaderType>Pixel</ShaderType>
       <EntryPointName>main_retroup</EntryPointName>

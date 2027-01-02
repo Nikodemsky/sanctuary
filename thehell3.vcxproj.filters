@@ -796,9 +796,6 @@
     <FxCompile Include="src\Retro.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
-    <FxCompile Include="src\RetroCell.hlsl">
-      <Filter>Shaders</Filter>
-    </FxCompile>
     <FxCompile Include="src\RetroUp.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>

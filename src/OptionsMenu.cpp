@@ -39,7 +39,7 @@ namespace {
 	const Choice LootCountChoices[] = { { "off", "Off", 0 }, { "total", "Total", 1 }, { "detailed", "Detailed", 2 }, { nullptr } };
 	const Choice QuestMarkerTypeChoices[] = { { "0", "Default", 0 }, { "1", "Exclamation mark - static", 1 }, { "2", "Exclamation mark - animated", 2 }, { "3", "Crown - static", 3 }, { "4", "Crown - animated", 4 }, { "5", "Star - static", 5 }, { "6", "Star - animated", 6 }, { nullptr } };
 	const Choice FullscreenFXChoices[] = { { "0", "None", 0 }, { "1", "Vignette", 1 }, { "2", "Fog of war", 2 }, { "3", "Both", 3 }, { "5", "Bloom", 5 }, { nullptr } };
-	const Choice RetroModeChoices[] = { { "0", "Off", 0 }, { "1", "Game Boy", 1 }, { "2", "Game Boy Pocket", 2 }, { "3", "Virtual Boy", 3 }, { "4", "CGA", 4 }, { "5", "EGA", 5 }, { "6", "C64", 6 }, { "7", "NES", 7 }, { "8", "Amber monitor", 8 }, { "9", "Green monitor", 9 }, { "10", "Sepia", 10 }, { "11", "1-bit Mac", 11 }, { "12", "Newspaper", 12 }, { "13", "Pixelate", 13 }, { "14", "PS1", 14 }, { "15", "PC-98", 15 }, { "16", "ZX Spectrum", 16 }, { "17", "ASCII", 17 }, { "18", "Teletext", 18 }, { "19", "VHS", 19 }, { nullptr } };
+	const Choice RetroModeChoices[] = { { "0", "Off", 0 }, { "8", "Amber monitor", 8 }, { "9", "Green monitor", 9 }, { "10", "Sepia", 10 }, { "14", "PS1", 14 }, { "15", "PC-98", 15 }, { "19", "VHS", 19 }, { nullptr } };
 
 	const char* const SectionNames[] = { "Sound", "Display", "Controls", "Interface", "Combat", "Indicators", "Game", "Effects", "Weather" };
 
@@ -188,7 +188,7 @@ namespace {
 	{ 7, OT_LEVEL, AT_ONCE, "Perspective", "Tilted view, as in Diablo II", "The ground leans away from you." },
 	{ 7, OT_LEVEL, AT_ONCE, "TiltShift", "Miniature look", "Blurs the top and the bottom of the view." },
 	{ 7, OT_LEVEL, AT_ONCE, "CRT", "Old monitor look", "Scanlines and a visible pixel mask." },
-	{ 7, OT_CHOICE, AT_ONCE, "RetroMode", "Look of an old machine", "Game Boy, C64, NES, VHS and 15 more.", RetroModeChoices },
+	{ 7, OT_CHOICE, AT_ONCE, "RetroMode", "Look of an old machine", "Amber or green monitor, sepia, PS1, PC-98 or VHS.", RetroModeChoices },
 	{ 7, OT_NUMBER, AT_ONCE, "RetroPixel", "Pixel size of the old machine look", "Auto or 1 to 8.", nullptr, 0, 8, 1 },
 
 	// Weather
