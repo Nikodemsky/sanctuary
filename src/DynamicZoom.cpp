@@ -273,11 +273,8 @@ void DynZoom_OnRedScreen( const uchar* xlat, int minIndex )
 {
 	if( !s_SnapValid || !xlat ) return;
 	s_Red = true;
-	const size_t top = (size_t)WorkingWidth * Screen_TopBorder + Screen_LeftBorder;
-	for( int y = 0; y < ScreenHeight; ++y ){
-		uchar* p = s_SnapIdx + top + (size_t)y * WorkingWidth;
-		for( int x = 0; x < ScreenWidth; ++x ) if( p[x] >= minIndex ) p[x] = xlat[ p[x] ];
-	}
+	void RemapIndices( uchar* p, int pitch, int w, int h, const uchar* xlat, int minIndex );	// (thmod) Panel.cpp RED SCREEN
+	RemapIndices( s_SnapIdx + (size_t)WorkingWidth * Screen_TopBorder + Screen_LeftBorder, WorkingWidth, ScreenWidth, ScreenHeight, xlat, minIndex );
 }
 
 // ---- present side (dx_utility.cpp) ------------------------------------------------------------------

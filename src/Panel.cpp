@@ -2425,6 +2425,32 @@ void __fastcall DrawOneDamagedItemPic(const Item& item, int& screenX, int picNum
 	screenX -= DAMAGED_ITEMS_PICS_INDENT + DAMAGED_ITEMS_PICS_WIDTH;
 }
 
+// (thmod) RED SCREEN: every index of a w x h rectangle through xlat, those below minIndex kept. One pixel at a time on one
+// thread it cost 2.3 ms of every 8.5 ms frame while the Terminator's Seeing was on (profiler, 2027-01-02). Now four pixels
+// per write, in horizontal bands on the lighting worker pool (Draw.cpp PPLBandsDispatch). Used here and by DynamicZoom.cpp.
+static struct { uchar* p; int pitch, w, h; uchar map[256]; } RemapJob;
+static const int REMAP_BANDS = 16;
+static void Remap_Band(int band)
+{
+	const uchar* const map = RemapJob.map;
+	const int w = RemapJob.w, y1 = (RemapJob.h * (band + 1)) / REMAP_BANDS;
+	for (int y = (RemapJob.h * band) / REMAP_BANDS; y < y1; ++y) {
+		uchar* const p = RemapJob.p + (ptrdiff_t)y * RemapJob.pitch;
+		int x = 0;
+		for (; x + 4 <= w; x += 4) {
+			const uint v = *(const uint*)(p + x);
+			*(uint*)(p + x) = (uint)map[v & 0xFF] | ((uint)map[(v >> 8) & 0xFF] << 8) | ((uint)map[(v >> 16) & 0xFF] << 16) | ((uint)map[v >> 24] << 24);
+		}
+		for (; x < w; ++x) p[x] = map[p[x]];
+	}
+}
+void RemapIndices(uchar* p, int pitch, int w, int h, const uchar* xlat, int minIndex)
+{
+	RemapJob.p = p; RemapJob.pitch = pitch; RemapJob.w = w; RemapJob.h = h;
+	for (int i = 0; i < 256; ++i) RemapJob.map[i] = i >= minIndex ? xlat[i] : (uchar)i;
+	if (!MultiThreadPixelLight || !PPLBandsDispatch(Remap_Band, REMAP_BANDS)) for (int b = 0; b < REMAP_BANDS; ++b) Remap_Band(b);
+}
+
 //----- (00406AB8) -------------------------------------------------------- interface
 int DrawRedScreen()
 {
@@ -2434,61 +2460,18 @@ int DrawRedScreen()
 	// is red-dominant, so the heads classified as fill and vanished. No-op unless
 	// the orbs are actually up.
 	AnimOrbs_CaptureKeyBand();
-	int _EAX;          // eax@1
-	int v1;            // edx@2
-	unsigned char* v3; // edi@2
-	int v4;            // ecx@3
-	int v5;            // edx@7
-	unsigned char* v7; // edi@7
-	int v8;            // ecx@8
-	int v9;            // eax@1
-	int v10;           // [sp+8h] [bp-4h]@1
-	v9 = -(Light4Levels != 0);
-	LOWORD_IDA(v9) = v9 & 0xF400;
-	_EAX = v9 + 4608;
-	v10 = _EAX;
-	_EAX = 0;
-	if (Dungeon->genType == DT_4_HELL) {
-		v7 = (unsigned char*)&WorkingSurface[WorkingWidth * Screen_TopBorder + Screen_LeftBorder];
-		unsigned int _EBX = (unsigned)&LightTable[v10];
-		v5 = ScreenHeight;
-		do {
-			v8 = ScreenWidth;
-			do {
-				LOBYTE_IDA(_EAX) = *v7;
-				if ((unsigned __int8)*v7 >= 0x20u)
-					LOBYTE_IDA(_EAX) = ((uchar*)_EBX)[_EAX & 0xFF]; // XLAT
-				*v7++ = _EAX;
-				--v8;
-			} while (v8);
-			v7 += Screen_LeftBorder + Screen_RightBorder;
-			--v5;
-		} while (v5);
-	}
-	else {
-		v3 = (unsigned char*)&WorkingSurface[WorkingWidth * Screen_TopBorder + Screen_LeftBorder];
-		unsigned int _EBX = (unsigned)&LightTable[v10];
-		v1 = ScreenHeight;
-		do {
-			v4 = ScreenWidth;
-			do {
-				LOBYTE_IDA(_EAX) = *v3;
-				LOBYTE_IDA(_EAX) = ((uchar*)_EBX)[_EAX & 0xFF]; // XLAT
-				*v3++ = _EAX;
-				--v4;
-			} while (v4);
-			v3 += Screen_LeftBorder + Screen_RightBorder;
-			--v1;
-		} while (v1);
-	}
+	// (thmod) LightTable row 18, or 6 with Light4Levels; Hell keeps its animated colours (indices below 0x20)
+	const int row = Light4Levels ? 256 * 6 : 256 * 18;
+	RemapIndices(&WorkingSurface[WorkingWidth * Screen_TopBorder + Screen_LeftBorder], WorkingWidth, ScreenWidth, ScreenHeight,
+		&LightTable[row], Dungeon->genType == DT_4_HELL ? 0x20 : 0);
 	// (th4) True-colour item icons (ItemOverlay.cpp) are not on this surface, so the XLAT
 	// above never reaches them -- and their cover snapshots no longer match it. Hand the
 	// overlay the SAME row and threshold used above (Hell skips indices < 0x20). Must stay
 	// AFTER both loops. See ItemOverlay_OnRedScreen.
-	ItemOverlay_OnRedScreen(&LightTable[v10], Dungeon->genType == DT_4_HELL ? 0x20 : 0);
-	DynZoom_OnRedScreen(&LightTable[v10], Dungeon->genType == DT_4_HELL ? 0x20 : 0);	// (th4) DYNAMIC ZOOM: same remap on the world copy
-	NpcMark_OnRedScreen(&LightTable[v10], Dungeon->genType == DT_4_HELL ? 0x20 : 0);	// (th4) NPC MARKS: same remap on their cover copies (NpcMark.cpp)
-	return _EAX;
+	ItemOverlay_OnRedScreen(&LightTable[row], Dungeon->genType == DT_4_HELL ? 0x20 : 0);
+	DynZoom_OnRedScreen(&LightTable[row], Dungeon->genType == DT_4_HELL ? 0x20 : 0);	// (th4) DYNAMIC ZOOM: same remap on the world copy
+	NpcMark_OnRedScreen(&LightTable[row], Dungeon->genType == DT_4_HELL ? 0x20 : 0);	// (th4) NPC MARKS: same remap on their cover copies (NpcMark.cpp)
+	return 0;
 }
 
 //----- (00406B42) -------------------------------------------------------- player spell
