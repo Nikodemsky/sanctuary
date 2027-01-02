@@ -61,7 +61,7 @@ int CrtEffect = 0;           // (th4) post effect, CRT scanlines and phosphor ma
 int Perspective = 0;         // (th4) pseudo-perspective world view, 0..10, 0 = off (Draw.cpp Perspective_WarpWorld)
 int FilmGrain = 0;           // (th4) post effect, 0..10, 0 = off
 int IceFrost = 7;            // (th4) post effect, Ice Age frost creeping in from the screen edges, 0..10, DEFAULT ON (dx_utility.cpp Frost_Present)
-int RetroMode = 0;           // (th4) post effect, whole-screen old-machine look, 0 = off, 1..19 = dx_utility.cpp RetroModes[] row
+int RetroMode = 0;           // (th4) post effect, whole-screen old-machine look, 0 = off, else the id of a dx_utility.cpp RetroModes[] row
 int RetroPixel = 0;          // (th4) RetroMode pixel size in game px, 0 = the mode's own, 1..8
 int SpellTrails = 0;         // (th4) post effect, afterimages behind missiles and spells, 0..10 = trail length; DISABLED FOR NOW (row commented out), dx_utility.cpp ATMOSPHERE
 bool LevelUpGlow = false;    // (th4) post effect, golden ring + pillar of light on a level-up
@@ -271,7 +271,7 @@ ConfigLine ConfigStructure[] = {
 	{ cfgString, MO_INT, "IceFrost", "Ice Age, Glacial Caverns and Frozen Loch: frost creeps in from the screen edges while you stand still and melts when you move or fight: off, on (= 7), or 1 ... 10 (how far it can reach)", &cfg<IceFrost> },
 	{ cfgString, MO_BOOL, "IceAgeTreeSnow", "Ice Age: the trees in Tristram and Ravenholm are covered in snow and hoarfrost", &cfg<IceAgeTreeSnow>, ON },
 	{ cfgString, MO_BOOL, "IceAgeRiverMirror", "Ice Age: by day the river in Tristram mirrors a blue winter sky with drifting clouds; off = the old frozen river", &cfg<IceAgeRiverMirror>, OFF },
-	{ cfgString, MO_INT, "RetroMode", "Old machine look for the whole screen: off, or 1 Game Boy, 2 Game Boy Pocket, 3 Virtual Boy, 4 CGA, 5 EGA, 6 C64, 7 NES, 8 amber monitor, 9 green monitor, 10 sepia, 11 1-bit Mac, 12 newspaper, 13 pixelate, 14 PS1, 15 PC-98, 16 ZX Spectrum, 17 ASCII, 18 Teletext", &cfg<RetroMode> },
+	{ cfgString, MO_INT, "RetroMode", "Old machine look for the whole screen: off, or 8 amber monitor, 9 green monitor, 10 sepia, 14 PS1, 15 PC-98, 19 old VHS tape", &cfg<RetroMode> },
 	// (th4) SpellTrails disabled for now (code kept in dx_utility.cpp); restore the row and its parse line to bring it back
 	//{ cfgString, MO_INT, "SpellTrails", "Spells and missiles leave fading afterimages: off, on (= 5), or 1 ... 10 (how long they last)", &cfg<SpellTrails> },
 	{ cfgString, MO_BOOL, "LevelUpGlow", "A golden ring bursts out from the hero and a pillar of light rises on a level-up", &cfg<LevelUpGlow>, OFF },
@@ -552,7 +552,7 @@ void GetUserParameters()
 	Perspective         = fxLevel( cfg<Perspective>, 5 );
 	ChromaticAberration = fxLevel( cfg<ChromaticAberration>, 3 );
 	FilmGrain           = fxLevel( cfg<FilmGrain>, 3 );
-	RetroMode           = fxLevel( cfg<RetroMode>, 1 );	// (th4) default off; clamped in dx_utility.cpp Retro_Present
+	RetroMode           = fxLevel( cfg<RetroMode>, 9 );	// (th4) default off; an unknown or removed mode is off too (dx_utility.cpp Retro_Current)
 	RetroPixel          = atoi( cfg<RetroPixel> );	// absent = 0 = the mode's own size
 	//SpellTrails       = fxLevel( cfg<SpellTrails>, 5 );	// (th4) disabled with its row: stays 0
 	{ const char* v = cfg<TreeSway>; TreeSway = ( !v || !*v ) ? 4 : fxLevel( v, 4 ); }	// (th4) on by default: an absent key and "on" are 4 (Mordor's choice)

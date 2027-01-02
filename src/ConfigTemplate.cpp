@@ -140,8 +140,7 @@ set ShowBattleMarkers off // red squares on the automap for every monster that i
 set IceFrost 7 // frost creeps in from the screen edges while you stand still (Ice Age, Glacial Caverns, Frozen Loch): off, on (= 7), or 1 ... 10
 set IceAgeTreeSnow on // Ice Age: the trees in Tristram and Ravenholm are covered in snow and hoarfrost. On by default.
 
-// old machine look for the whole screen: off, or 1 Game Boy, 2 Game Boy Pocket, 3 Virtual Boy, 4 CGA, 5 EGA, 6 C64, 7 NES, 8 amber monitor, 9 green monitor,
-// 10 sepia, 11 1-bit Mac, 12 newspaper, 13 pixelate, 14 PS1, 15 PC-98, 16 ZX Spectrum, 17 ASCII, 18 Teletext, 19 old VHS tape. Default is off. (Note: try 9 with CRT)
+// old machine look for the whole screen: off, or 8 amber monitor, 9 green monitor, 10 sepia, 14 PS1, 15 PC-98, 19 old VHS tape. Default is off. (Note: try 9 with CRT)
 set RetroMode 0
 set RetroPixel 0 // pixel size for RetroMode: 0 = the mode's own size, or 1 ... 8. Default is 0.
 

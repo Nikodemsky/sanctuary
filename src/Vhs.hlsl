@@ -1,5 +1,5 @@
 // Vhs.hlsl -- (new by th4) RetroMode 19 "VHS tape": the whole screen as a worn video tape on an old VCR.
-// Driver: dx_utility.cpp Vhs_Present, called by Retro_Present for the VHS row of RetroModes[] (kind 8). Window
+// Driver: dx_utility.cpp Vhs_Present, called by Retro_Present for the VHS row of RetroModes[] (kind 3). Window
 // size, one pass: the frame copy in s0 (LINEAR) is redrawn. Fully procedural, nothing is kept between frames.
 // WHAT A TAPE DOES TO A PICTURE, and what this shader does about each part:
 //   - LUMA (brightness) is recorded at ~240 lines per picture height: soft sideways, and the VCR's sharpening
