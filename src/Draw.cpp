@@ -5558,6 +5558,7 @@ void __fastcall DrawSceneDungeonTop( int row, int col, int offsetX, int offsetY,
 				g_WallBaseTopRow = -1;
 				}
 				if( Dungeon == DUN_44_RAVENHOLM ) TownWater_CellEnd();	// (th4) ICE TREES (pairs with the CellBegin above)
+				TownTrees_Save( row, col, offsetX, offsetY );	// (Sanctuary) TREES IN FRONT (TownMap.cpp): Ravenholm's trees; no-op elsewhere
 #if OPTION_C_DIAG_LIGHTSURFACEBASE
 				// Diagnostic: check FULL cell footprint (all layers) after wall layers.
 				{
@@ -5568,6 +5569,7 @@ void __fastcall DrawSceneDungeonTop( int row, int col, int offsetX, int offsetY,
 				}
 #endif
 				DrawDynamicObjects(&WorkingSurface[offsetX + yOfs], row, col, screenCellRow, tileInCellIndex, offsetX, offsetY, 1);
+				TownTrees_Cover( row, col, offsetX, offsetY );	// (Sanctuary) TREES IN FRONT
 #if OPTION_C_DIAG_LIGHTSURFACEBASE
 				// Diagnostic: check FULL cell footprint (all layers) after dynamic objects.
 				{

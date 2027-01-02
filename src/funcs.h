@@ -2087,6 +2087,8 @@ void __fastcall DrawMostTopTile( uchar* dst, int a2, int a3, int a4, int a5, int
 void __fastcall DrawDynamicObjectsTown( uchar* surfaceDest, int row, int col, int screenCellRow, int tileInCellIndex, int playerOffsetX, int playerOffsetY, int firstDraw	);//	TownMap		
 void __fastcall DrawSceneTownTop( int row, int col, int offsetX, int offsetY, int horCellDrawCount, int screenCellRow, int oddCell	);//	TownMap		
 void  InitIsometricTileMap( );//	TownMap		
+void TownTrees_Save( int row, int col, int x, int y );//	TownMap (Sanctuary) TREES IN FRONT
+void TownTrees_Cover( int row, int col, int x, int y );//	TownMap (Sanctuary) TREES IN FRONT
 void __fastcall LoadTownSector( TileSquare* tilesFilePtr, char* dunFilePtr, int startRow, int startCol, int endRow, int endCol	);//	TownMap		
 void __fastcall SetTileSquare( TileSquare* tiles, int row, int col, int tileNumber	);//	TownMap		
 void  FillDMap3OpenedAbyss( );//	TownMap		
