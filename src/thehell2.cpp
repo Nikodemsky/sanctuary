@@ -3663,7 +3663,7 @@ void CheckPanelClick()
 	 || IsPerksPanelVisible       && CursorIntoDisplayObject(PerksPanelPos)
 	 || IsInfoWindowVisible       && CursorIntoDisplayObject(InfoWindowRect)
 	 || IsChatHistoryVisible      && CursorIntoDisplayObject(ChatHistoryRect)
-	 || IsPerksPanelVisible       && getPlayerPerksPointsLeft(PERK_TYPE_COMMON) > 0 && !SelectCurSpellMode && CursorIntoPerkUpButton()
+	 || !IsPerksPanelVisible      && getPlayerPerksPointsLeft(PERK_TYPE_COMMON) > 0 && !SelectCurSpellMode && CursorIntoPerkUpButton()
 	 || Players[ CurrentPlayerIndex ].AvailableLvlPoints && !SelectCurSpellMode && CursorIntoLevelUpButton();
 	if( prevPanelClick != PanelClick && PanelClick && IsShiftPressed && !ShiftReleasedEvent ){
 		EnteredPanelWithAutoClick = true;
@@ -3679,6 +3679,9 @@ void Repeat_Mouse_LButtonDown()
 	// (thmod) Easy click: letting go of Shift before the button sent a second click and a plain walk, which
 	// cancelled the way to the towner. Nothing repeats on a towner anyway, so wait for the next click.
 	if( TownerClickHeld ) return;
+	// (thmod) The button was pressed on "Perks" / "Stats": nothing for the world until it is released. Without
+	// this Shift (held or just let go of after a Shift-attack) made the hero attack or walk towards the button.
+	if( IsCursorOnPerkUpButton || IsCursorOnLevelUpButton ) return;
 	if( MouseButtonPressed == MBP_1_LEFT ){
 		if( ! RButtonEvent && (EasyClick || IsShiftPressed) ){ // (rt) sort out these conditions below; possibly move !EasyClick higher
 			// (rt) Mouse_LButtonDown handles interface clicks even with the "special" check; trying to fix it
