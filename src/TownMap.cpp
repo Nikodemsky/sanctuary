@@ -252,8 +252,148 @@ void __fastcall DrawDynamicObjectsTown(uchar* surfaceDest, int row, int col, int
 	if( FlagMap[row][col] & CF_1_SPELL_CAST ){
 		DrawMissileInTile(row, col, playerOffsetX, playerOffsetY, 0, tileInCellIndex, 0);
 	}
-	if( ArchGraphicsMap[row][col] ){
-		ActNullSpell((int)surfaceDest);
+	// (Sanctuary) the trees' overlays (ArchGraphicsMap) are drawn by TREES IN FRONT (below), from DrawSceneTownTop
+}
+
+//----- (Sanctuary) -------------------------------------------------------
+// TREES IN FRONT. Three kinds of trees have their trunk and crown in cells the hero can walk into (e.g. piece 128: the
+// trunk is drawn by the walkable cell, while the blocked cell is the one below it). Sprites are drawn after their cell's
+// tiles, so a hero "behind" such a tree was painted over its trunk. The original game kept those parts as overlays in
+// TownS.CEL (ArchGraphicsMap = the frame); this code base had lost the call that draws them.
+// The overlay's SHAPE comes from TownS.CEL; its pixels are the ones the cell's tiles have just put on the screen (colour,
+// light, wall mark: TownTrees_Save), put back later over the sprites (TownTrees_Cover). So the tree sway, the snow on the
+// trees and the light see the same tree as with nobody there.
+// WHEN: after the sprites of the cell straight below on the screen (row + 1, col + 1), as DevilutionX does: then a sprite
+// stepping out of the tree's cell, or standing right beside the trunk, does not jump in front of the crown.
+// Pixels that the tiles of the three cells drawn in between cover (a fence, a roof) are left out of the cell's shape.
+// Works for the town and Ravenholm (same pieces). Pairs are matched by their place on the screen, no per-frame reset.
+namespace {
+struct TreeFront
+{
+	std::vector<ushort> px;		// shape: 64 * ( rows up from the cell's bottom row ) + x
+	std::vector<uchar> save;	// 3 bytes per pixel: palette entry, light, wall mark
+	int x = 0, y = 0;			// where the cell was drawn
+	bool ready = false;			// saved, not put back yet
+};
+std::vector<TreeFront> TreeFronts;
+short TreeFrontOf[ FineMap_112 ][ FineMap_112 ];	// index in TreeFronts + 1, 0 = none
+const int TREE_FRONT_ROWS = 256;	// 8 layers x 32 rows
+
+// marks in "mask" (64 x TREE_FRONT_ROWS, bottom row first) what the upper layers of a cell draw, moved by dx, dy (up)
+void TreeFront_MarkTiles( std::vector<uchar>& mask, int row, int col, int dx, int dy )
+{
+	if( !In112( row, col ) || !FineMap[ row ][ col ] ) return;
+	const TileColumn& t = TileMap[ IsometricMapOffset( row, col ) ];
+	for( int layer = 1; layer < 8; ++layer ){
+		for( int side = 0; side < 2; ++side ){
+			const int id = side ? t.Layer[ layer ].Right : t.Layer[ layer ].Left;
+			if( !id ) continue;
+			const int type = ( id >> 12 ) & 7;	// as PutTile: 0 square, 1 runs, 2 / 3 triangles, 4 / 5 trapezoids
+			const signed char* s = (const signed char*)CurrentLevelCELFile + CurrentLevelCELFile[ id & 0xFFF ];
+			auto mark = [&]( int x, int up, int n ){
+				up += layer * 32 + dy; x += side * 32 + dx;
+				if( up < 0 || up >= TREE_FRONT_ROWS ) return;
+				for( ; n > 0; --n, ++x ) if( x >= 0 && x < 64 ) mask[ up * 64 + x ] = 1;
+			};
+			for( int up = 0; up < 32; ++up ){
+				if( type == 1 ){
+					for( int x = 0; x < 32; ){
+						const int run = *s++;
+						if( run >= 0 ){ mark( x, up, run ); s += run; x += run; }
+						else x -= run;
+					}
+				}else{
+					int w = 32;
+					if( type >= 2 ) w = up < 16 ? 2 * up + 2 : type >= 4 ? 32 : 62 - 2 * up;
+					mark( type == 2 || type == 4 ? 32 - w : 0, up, w );
+				}
+			}
+		}
+	}
+}
+}
+
+// works out the shapes of the map's trees; needs ArchGraphicsMap, TileMap and the level's CEL files
+static void TownTrees_Build()
+{
+	TreeFronts.clear();
+	memzero( TreeFrontOf );
+	if( Dungeon->graphType != DT_0_TOWN || !CurrentLevelSCELFile || !CurrentLevelCELFile ) return;
+	const uint* header = (const uint*)CurrentLevelSCELFile;
+	const int frames = (int)header[ 0 ];
+	std::vector<uchar> block;
+	for( int row = 0; row < FineMap_112 - 1; ++row ){
+		for( int col = 0; col < FineMap_112 - 1; ++col ){
+			const int frame = ArchGraphicsMap[ row ][ col ];
+			if( frame <= 0 || frame > frames || !FineMap[ row ][ col ] ) continue;
+			block.assign( 64 * TREE_FRONT_ROWS, 0 );
+			TreeFront_MarkTiles( block, row, col + 1, -32, -16 );
+			TreeFront_MarkTiles( block, row + 1, col, 32, -16 );
+			TreeFront_MarkTiles( block, row + 1, col + 1, 0, -32 );
+			TreeFront tree;
+			const char* s = CurrentLevelSCELFile + header[ frame ];
+			const char* end = CurrentLevelSCELFile + header[ frame + 1 ];
+			if( is( *(const short*)s, 10, 12 ) ) s += *s;	// optional header, as RleDraw
+			for( int up = 0; up < TREE_FRONT_ROWS && s < end; ++up ){
+				for( int x = 0; x < 64 && s < end; ){
+					const int run = (signed char)*s++;
+					if( run <= 0 ){ x -= run; if( !run ) break; continue; }
+					for( int i = 0; i < run && x < 64; ++i, ++x ){
+						if( !block[ up * 64 + x ] ) tree.px.push_back( ushort( up * 64 + x ) );
+					}
+					s += run;
+				}
+			}
+			if( tree.px.empty() ) continue;
+			tree.save.resize( tree.px.size() * 3 );
+			TreeFronts.push_back( std::move( tree ) );
+			TreeFrontOf[ row ][ col ] = (short)TreeFronts.size();
+		}
+	}
+}
+
+// the cell's tiles (and the snow on them) are drawn, its sprites are not: remember the tree. x, y = the cell's dst
+void TownTrees_Save( int row, int col, int x, int y )
+{
+	if( TreeFronts.empty() || !In112( row, col ) || !TreeFrontOf[ row ][ col ] ) return;
+	TreeFront& tree = TreeFronts[ TreeFrontOf[ row ][ col ] - 1 ];
+	const uchar* dst = &WorkingSurface[ x ] + YOffsetHashTable[ y ];
+	const bool light = g_A8L8Lighting && LightSurface && SoftSrcSurfacePtr;
+	uchar* save = tree.save.data();
+	for( const ushort p : tree.px ){
+		const uchar* d = dst - ( p >> 6 ) * WorkingWidth + ( p & 63 );
+		if( d >= WorkingSurfaceDrawBegin && d < WorkingSurfaceDrawEnd ){
+			save[ 0 ] = *d;
+			if( light ){
+				save[ 1 ] = LightSurface[ d - SoftSrcSurfacePtr ];
+				if( WallOcclusionSurface ) save[ 2 ] = WallOcclusionSurface[ d - SoftSrcSurfacePtr ];
+			}
+		}
+		save += 3;
+	}
+	tree.x = x; tree.y = y; tree.ready = true;
+}
+
+// the sprites of cell (row, col) are drawn: put back the tree of the cell straight above it on the screen
+void TownTrees_Cover( int row, int col, int x, int y )
+{
+	if( TreeFronts.empty() || row < 1 || col < 1 || !In112( row, col ) || !TreeFrontOf[ row - 1 ][ col - 1 ] ) return;
+	TreeFront& tree = TreeFronts[ TreeFrontOf[ row - 1 ][ col - 1 ] - 1 ];
+	if( !tree.ready || tree.x != x || tree.y != y - 32 ) return;
+	tree.ready = false;
+	uchar* dst = &WorkingSurface[ x ] + YOffsetHashTable[ y - 32 ];
+	const bool light = g_A8L8Lighting && LightSurface && SoftSrcSurfacePtr;
+	const uchar* save = tree.save.data();
+	for( const ushort p : tree.px ){
+		uchar* d = dst - ( p >> 6 ) * WorkingWidth + ( p & 63 );
+		if( d >= WorkingSurfaceDrawBegin && d < WorkingSurfaceDrawEnd ){
+			*d = save[ 0 ];
+			if( light ){
+				LightSurface[ d - SoftSrcSurfacePtr ] = save[ 1 ];
+				if( WallOcclusionSurface ) WallOcclusionSurface[ d - SoftSrcSurfacePtr ] = save[ 2 ];
+			}
+		}
+		save += 3;
 	}
 }
 
@@ -294,12 +434,14 @@ void __fastcall DrawSceneTownTop(int row, int col, int offsetX, int offsetY, int
 					leftTileDst -= 32 * WorkingWidth;
 				}
 				TownWater_CellEnd();
+				TownTrees_Save( row, col, offsetX, offsetY );	// (Sanctuary) TREES IN FRONT (above)
 			}else{
 				DrawTileFill(&WorkingSurface[ offsetX ] + YOffsetHashTable[ offsetY ]);
 			}
 			// (rt) draw the remaining objects above the tile
 			// (rt) including the object above the cell to the hero's left that limits his movement
 			DrawDynamicObjectsTown(&WorkingSurface[offsetX + yOfs], row, col, screenCellRow, tileInCellIndex, offsetX, offsetY, 1);
+			TownTrees_Cover( row, col, offsetX, offsetY );	// (Sanctuary) TREES IN FRONT: the tree one cell up, over the sprites
 		}else{
 			// (rt) this function evidently fills in the places where the map is missing
 			DrawTileFill(&WorkingSurface[offsetX] + YOffsetHashTable[offsetY]);
@@ -329,6 +471,7 @@ void InitIsometricTileMap()
 			}
 		}
 	}
+	TownTrees_Build();	// (Sanctuary) TREES IN FRONT
 }
 
 //----- (0047509F) --------------------------------------------------------
