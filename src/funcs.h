@@ -3035,6 +3035,7 @@ void RestrictMouseToWindow(HWND wWindow);
 void RestrictMouseToMenu(HWND mWindow, const RECT& menuRect);// Main (th4) ClipCursor to the meta menu
 void ModifyAuraDamageForCoop(int& damage);
 int GetNumberOfRelicWithCurrentSpell(int currentSpellNumber);
+bool IsSelfRepairModuleNextHealingRelic(const Player& player); // (thmod)
 void BackupSaveIfNeed( int slotIndex );
 int MaxDurability(Item& item);
 int ResistColor(float resistPercent);

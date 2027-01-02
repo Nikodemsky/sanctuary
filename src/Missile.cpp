@@ -5795,13 +5795,17 @@ void __fastcall CastHealing( int missileIndex, int casterRow, int casterCol, int
 
 	healingPoints += healingPoints * (PerkValue(PERK_AUGMENTED_HEALING, casterIndex) + PerkValue(PERK_HEALING_MASTERY, casterIndex) + PerkValue(PERK_MAINTENANCE, casterIndex)) / 100;
 
+	// (thmod) A cast queued while the previous module was still healing: keep the module if health is full by now
+	const bool keepModule = casterIndex == CurrentPlayerIndex && player.readySpellType == SO_2_RELIC
+		&& player.CurLife >= player.MaxCurLife && IsSelfRepairModuleNextHealingRelic(player);
+
 	// 00433E8D
 	player.CurLife  += healingPoints;
 	LimitToMax(player.CurLife, player.MaxCurLife);
 	player.BaseLife  += healingPoints;
 	LimitToMax(player.BaseLife, player.MaxBaseLife);
 	// 00433ED9
-	MinusManaOrChargeOrRelicByPriceOfSSpell(casterIndex, PS_2_HEALING);
+	if( !keepModule ) MinusManaOrChargeOrRelicByPriceOfSSpell(casterIndex, PS_2_HEALING);
 	missile.IsDeleted = true;
 }
 
