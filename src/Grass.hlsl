@@ -70,6 +70,16 @@
 //      modes 1 + 2 at the window's own size would give mode 0's picture. The measured cost (GPU timestamps,
 //      2026-10-09, RX 6900 XT, 1080p): mode 0 about 4 ms of GPU a frame, 15 x every other town effect together --
 //      on built-in graphics that was the town's frame rate.
+// c6 = (thmod) THE PERSPECTIVE, xy its coefficients a / b (0 = off), z the DYNAMIC ZOOM factor, w Alt+Z's 1 or 2 (c0.z = z * w)
+//      THE PERSPECTIVE (config Perspective, Draw.cpp Perspective_WarpWorld): the frame is warped after the layer was
+//      made, so the layer -- what is ground and what a hero -- lay beside the heroes on screen, and the blades were drawn
+//      over them. The warp is undone here to find a pixel's layer texel, in the CPU's own whole-pixel steps (warpedTo).
+//      The blades stay in layer px: fixed to their spot of ground, and they lean and grow with the picture.
+//      It always makes the GRASS LAYER (w THE MODE 1); for mode 0 the layer has the window's size.
+//      Own shader (main_grasspersp: GrassPersp.hlsl = #define GRASS_PERSP + #include this file), for the slot limit and so
+//      that the blades without the perspective cost what they did. main_grasscompose does both.
+// c7 = (thmod) worked out on the CPU for THE PERSPECTIVE (instruction slots): x 1 + a, y (1 + a)^2, z 4 a / game height,
+//      w 2 / game height
 // s5 = the floor's palette index of each layer texel (right on all visible ground), POINT
 // s6 = the palette shown now, 256 x 1, POINT
 // s7 = the frame at game resolution (or the window frame, when it was not stretched), POINT
@@ -88,6 +98,22 @@ float4 ls : register(c2);
 float4 k : register(c3);
 float4 bs : register(c4);
 float4 sun : register(c5);
+#if defined(GRASS_PERSP) || defined(GRASS_COMPOSE)
+float4 pp : register(c6);
+float4 pq : register(c7);
+
+// THE PERSPECTIVE: screen game px gp (continuous) -> the layer texel the CPU put there; L = the same place in layer px, continuous
+float2 warpedTo(float2 gp, out float2 L)
+{
+	float2 f = (gp - ls.zw) / pp.z;			// off with the DYNAMIC ZOOM: px of the drawn (warped) frame
+	float2 fi = floor(f);
+	float u = fi.y * pq.w * 0.5;
+	float inv = 1.0 / (1.0 + pp.y * u);
+	float2 w = float2(g.x * 0.5 + (fi.x - g.x * 0.5) * inv, g.y * u * (pq.x - pp.x * u)) + 0.5;
+	L = (w + (f - fi - 0.5) * float2(inv, pq.x - 2.0 * pp.x * u)) / pp.w;	// within the pixel: along the slope
+	return floor(floor(w) / pp.w);
+}
+#endif
 
 // (th4) HASH WITHOUT SINE (Dave Hoskins, MIT), 2 -> 4. The point is wrapped to 0..1008 first (exact for the
 // WHOLE numbers passed here), so the products stay small and every GPU gets the same blades -- the same
@@ -109,7 +135,13 @@ float3 gameAt(float2 gp) { return tex2Dlod(game, float4((floor(gp) + 0.5) / g.xy
 // the screen colour of layer texel t: the frame where the world shows there, else its palette colour times lit
 float3 groundColour(float2 t, float lit)
 {
+#ifdef GRASS_PERSP
+	float2 w = (t + 0.5) * pp.w - 0.5;		// THE PERSPECTIVE: px of the unwarped frame, then the warp (a u^2 - (1 + a) u + v = 0)
+	float u = w.y * pq.w / (pq.x + sqrt(pq.y - w.y * pq.z));
+	float2 gp = (float2(g.x * 0.5 + (w.x - g.x * 0.5) * (1.0 + pp.y * u), g.y * u) + 0.5) * pp.z + ls.zw;
+#else
 	float2 gp = (t + 0.5) * g.z + ls.zw;	// game px of the texel's centre on screen
+#endif
 	if (isWorld(gp)) return gameAt(gp);
 	return palAt(t) * lit;
 }
@@ -128,25 +160,42 @@ float4 main_grasscompose(float2 uv : TEXCOORD0) : COLOR	// THE MODE 2: the grass
 {
 	float3 c = tex2D(frame, uv).rgb;
 	float2 P = floor((uv * g.xy - ls.zw) / g.z);
+	float2 L, Q = warpedTo(uv * g.xy, L);
+	if (pp.x + pp.y > 0.0) P = Q;			// THE PERSPECTIVE
 	if (P.x < 0.0 || P.y < 0.0 || P.x >= ls.x || P.y >= ls.y) return float4(c, 1.0);
 	if (codeAt(P) < 0.5 || !isWorld(uv * g.xy)) return float4(c, 1.0);	// not visible ground, or the UI: no grass
 	float4 gl = tex2D(low, uv);
 	return float4(c * (1.0 - gl.a) + gl.rgb, 1.0);
 }
 #else
+#ifdef GRASS_PERSP
+#define main_grass main_grasspersp
+#endif
 float4 main_grass(float2 uv : TEXCOORD0) : COLOR
 {
+#ifdef GRASS_PERSP
+	float4 none = float4(0, 0, 0, 0);	// THE PERSPECTIVE: always THE MODE 1 (at the window's size for mode 0)
+#else
 	bool layerOut = sun.w > 0.5;	// THE MODE 1: the grass layer, not over the frame
 	float3 c = tex2D(frame, uv).rgb;
 	float4 none = layerOut ? float4(0, 0, 0, 0) : float4(c, 1.0);
+#endif
+#ifdef GRASS_PERSP
+	float2 L, P = warpedTo(uv * g.xy, L);	// THE PERSPECTIVE
+#else
 	float2 L = (uv * g.xy - ls.zw) / g.z;	// layer px, continuous (texel i covers [i, i + 1))
 	float2 P = floor(L);
+#endif
 	if (P.x < 0.0 || P.y < 0.0 || P.x >= ls.x || P.y >= ls.y) return none;	// off the layer (the wheel zoom's edges)
 	if (tex2Dlod(blk, float4((floor(P * k.w) + 0.5) / bs.xy, 0, 0)).r < 0.5) return none;	// no blade reaches this block
 	if (codeAt(P) < 0.5) return none;		// not visible ground: a blade never covers it
 	if (!isWorld(uv * g.xy)) return none;	// UI over the world
 	// how this pixel is lit: its screen colour against its palette colour (for roots under the UI, groundColour)
+#ifdef GRASS_PERSP
+	float lit = clamp(lum(gameAt(uv * g.xy)) / max(lum(palAt(P)), 0.03), 0.0, 2.0);
+#else
 	float lit = clamp(lum(gameAt((P + 0.5) * g.z + ls.zw)) / max(lum(palAt(P)), 0.03), 0.0, 2.0);
+#endif
 	float t = g.w;
 	float px = a.w;
 	float3 acc = float3(0, 0, 0); float cover = 0.0;	// the blades laid so far: premultiplied colour, coverage (THE MODE)
@@ -201,6 +250,10 @@ float4 main_grass(float2 uv : TEXCOORD0) : COLOR
 			cover = lerp(cover, 1.0, cov);
 		}
 	}
+#ifdef GRASS_PERSP
+	return float4(acc, cover);
+#else
 	return layerOut ? float4(acc, cover) : float4(c * (1.0 - cover) + acc, 1.0);
+#endif
 }
 #endif

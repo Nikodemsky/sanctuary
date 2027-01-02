@@ -669,6 +669,14 @@
       <ObjectFileOutput>
       </ObjectFileOutput>
     </FxCompile>
+    <FxCompile Include="src\GrassPersp.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>main_grasspersp</EntryPointName>
+      <ShaderModel>3.0</ShaderModel>
+      <HeaderFileOutput>$(ProjectDir)\src\GrassPersp.h</HeaderFileOutput>
+      <ObjectFileOutput>
+      </ObjectFileOutput>
+    </FxCompile>
     <FxCompile Include="src\Grass.hlsl">
       <ShaderType>Pixel</ShaderType>
       <EntryPointName>main_grass</EntryPointName>
