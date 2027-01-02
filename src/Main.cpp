@@ -4540,6 +4540,11 @@ bool __fastcall SpellCasting()
 		break;
 	case SO_2_RELIC:
 		checkCastRequirementPassed = IsHasRelicForSpell();
+		// (thmod) Self-Repair Module picked as the current spell: not wasted at full health
+		if (checkCastRequirementPassed && currentSpellNumber == PS_2_HEALING
+			&& player.CurLife >= player.MaxCurLife && IsSelfRepairModuleNextHealingRelic(player)) {
+			return false;
+		}
 		break;
 	case SO_3_EQUIPED_ITEM:
 		checkCastRequirementPassed = IsHasChargesForSpell(currentSpellNumber);

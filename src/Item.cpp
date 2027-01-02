@@ -2265,6 +2265,30 @@ int __fastcall SyncPutItem( uint playerIndex, int row, int col, LastItemInfo inf
 	return itemIndex;
 }
 
+//----- (thmod) -----------------------------------------------------------
+// Would casting Healing from a relic use up a Self-Repair Module? Same search order and
+// conditions as MinusRelictFromInventoryOrBelt below: inventory first, then belt.
+bool IsSelfRepairModuleNextHealingRelic(const Player& player)
+{
+	auto fits = [&player](const Item& item){
+		return item.ItemCode != IC_M1_NONE
+			&& is(item.MagicCode, MC_21_RELIC_NEED_NO_TARGET, MC_22_RELIC_NEED_TARGET)
+			&& item.SpellIndex == PS_2_HEALING
+			&& player.CurMagic >= item.RequiredMagic
+			&& player.CurStrength >= item.RequiredStrength
+			&& player.CurDexterity >= item.RequiredDexterity;
+	};
+	for( int i = 0; i < player.InvItemCount; i++ ){
+		const Item& item = player.InventorySlots[i];
+		if( fits(item) ) return item.baseItemIndex == BI_2888_SELF_REPAIR_MODULE;
+	}
+	for( int i = 0; i < IS_8_Belt_Count; i++ ){
+		const Item& item = player.BeltInventory[i];
+		if( fits(item) ) return item.baseItemIndex == BI_2888_SELF_REPAIR_MODULE;
+	}
+	return false;
+}
+
 //----- (00422B23) --------------------------------------------------------
 bool __fastcall MinusRelictFromInventoryOrBelt(int playerIndex)
 {
@@ -11251,6 +11275,10 @@ bool __fastcall UsePotionOrScroll(int playerIndex, Item* item) // UseItem
 		break;
 	case MC_21_RELIC_NEED_NO_TARGET:
 	case MC_22_RELIC_NEED_TARGET:
+		if( item->baseItemIndex == BI_2888_SELF_REPAIR_MODULE && Players[playerIndex].CurLife >= Players[playerIndex].MaxCurLife ){
+			used = false; // (thmod) not wasted at full health, same as healing potions
+			break;
+		}
 		if( item->SpellIndex == PS_5_IDENTIFY ){
 			UseIdentifyRelic(playerIndex, item->MagicCode, item->seed, item->baseItemIndex);
 			used = false;
