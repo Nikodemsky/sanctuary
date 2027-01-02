@@ -193,7 +193,7 @@ Recipe Recipes[TR_count] = {
 						   IR( return item.MagicCode == MC_24_BOOKS; ),
 						   IR( return item.baseItemIndex == BI_300_MORGANITE; ) },
 						 IR( return 100 + player.CharLevel * 10; ),
-						 Do<TR_BOOK>, true },
+						 Do<TR_BOOK>, true, BIT(GC_27_TERMINATOR) }, // (thmod) Terminator can learn only Town Portal from books
 };
 
 
